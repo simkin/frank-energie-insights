@@ -16,6 +16,8 @@ CONF_AUTO_ARCHIVE = "auto_archive_invoices"
 CONF_INTERVAL_ACCOUNT = "interval_account"
 CONF_INTERVAL_PRICES = "interval_prices"
 CONF_INTERVAL_DEVICES = "interval_devices"
+CONF_IMPORT_STATS = "import_statistics"
+CONF_STATS_DAYS = "statistics_backfill_days"
 
 WRITE_CATEGORIES = {
     "billing": CONF_WRITE_BILLING,
@@ -33,6 +35,8 @@ DEFAULTS: dict[str, Any] = {
     CONF_INTERVAL_ACCOUNT: 60,
     CONF_INTERVAL_PRICES: 30,
     CONF_INTERVAL_DEVICES: 15,
+    CONF_IMPORT_STATS: True,
+    CONF_STATS_DAYS: 60,
 }
 
 # minutes: (minimum, maximum)
@@ -40,6 +44,7 @@ INTERVAL_LIMITS = {
     CONF_INTERVAL_ACCOUNT: (15, 720),
     CONF_INTERVAL_PRICES: (15, 240),
     CONF_INTERVAL_DEVICES: (5, 120),
+    CONF_STATS_DAYS: (1, 365),
 }
 
 # Which category a change belongs to. Matching is by prefix; the first hit wins.

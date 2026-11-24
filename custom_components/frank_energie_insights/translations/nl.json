@@ -486,6 +486,10 @@
     "save_invoices": {
       "name": "Facturen in de cache zetten",
       "description": "Zorgt dat factuur-PDF's in de cache <config>/frank_invoices staan (alle, of één op id). Bestaande, ongewijzigde bestanden worden overgeslagen tenzij force aan staat."
+    },
+    "import_statistics": {
+      "name": "Statistieken importeren",
+      "description": "Importeert het verbruik en de kosten per uur van Frank als langetermijnstatistieken voor het Energie-dashboard (ontbrekende dagen; de laatste 3 dagen worden altijd opnieuw gecontroleerd). full: negeer eerdere imports en schrijf de periode opnieuw."
     }
   },
   "options": {
@@ -501,7 +505,9 @@
           "auto_archive_invoices": "Nieuwe facturen automatisch in de cache zetten (<config>/frank_invoices)",
           "interval_account": "Verversing: account, facturen, contract (minuten)",
           "interval_prices": "Verversing: prijzen (minuten)",
-          "interval_devices": "Verversing: slimme apparaten (minuten)"
+          "interval_devices": "Verversing: slimme apparaten (minuten)",
+          "import_statistics": "Verbruik en kosten importeren als statistieken voor het Energie-dashboard",
+          "statistics_backfill_days": "Statistieken: aantal dagen bij de eerste import"
         }
       }
     }

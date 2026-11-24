@@ -486,6 +486,10 @@
     "save_invoices": {
       "name": "Cache invoices as PDF",
       "description": "Makes sure invoice PDFs are in the cache <config>/frank_invoices (all, or one by id). Cached, unchanged files are skipped unless force is on."
+    },
+    "import_statistics": {
+      "name": "Import statistics",
+      "description": "Imports the hourly usage and costs of Frank as long-term statistics for the Energy dashboard (missing days; the last 3 days are always re-checked). full: ignore what was imported before and rewrite the period."
     }
   },
   "options": {
@@ -501,7 +505,9 @@
           "auto_archive_invoices": "Cache new invoices automatically in <config>/frank_invoices",
           "interval_account": "Update interval: account, invoices, contract (minutes)",
           "interval_prices": "Update interval: prices (minutes)",
-          "interval_devices": "Update interval: smart devices (minutes)"
+          "interval_devices": "Update interval: smart devices (minutes)",
+          "import_statistics": "Import usage and costs as statistics for the Energy dashboard",
+          "statistics_backfill_days": "Statistics: days to import the first time"
         }
       }
     }

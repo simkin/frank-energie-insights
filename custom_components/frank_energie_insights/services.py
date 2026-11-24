@@ -146,6 +146,17 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         except HomeAssistantError:
             raise
 
+    async def import_statistics_service(call: ServiceCall) -> dict[str, Any]:
+        from .stats_import import async_run
+
+        runtime = _runtime(hass, call)
+        try:
+            return await async_run(
+                hass, runtime, days=call.data.get("days"), full=bool(call.data.get("full"))
+            )
+        except FrankEnergieException as err:
+            raise HomeAssistantError(f"Statistics import failed: {err}") from err
+
     reg = hass.services.async_register
     resp = SupportsResponse.ONLY
     reg(
@@ -179,4 +190,8 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         vol.Schema({vol.Required("limit"): vol.Coerce(float), **ENTRY}), supports_response=resp)
     reg(DOMAIN, "save_invoices", save_invoices_service,
         vol.Schema({vol.Optional("invoice_id"): str, vol.Optional("force", default=False): bool, **ENTRY}),
+        supports_response=resp)
+    reg(DOMAIN, "import_statistics", import_statistics_service,
+        vol.Schema({vol.Optional("days"): vol.All(vol.Coerce(int), vol.Range(min=1, max=365)),
+                    vol.Optional("full", default=False): bool, **ENTRY}),
         supports_response=resp)

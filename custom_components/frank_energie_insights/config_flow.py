@@ -37,9 +37,11 @@ from .api import TodayClient
 from .models import site_label
 from .settings import (
     CONF_AUTO_ARCHIVE,
+    CONF_IMPORT_STATS,
     CONF_INTERVAL_ACCOUNT,
     CONF_INTERVAL_DEVICES,
     CONF_INTERVAL_PRICES,
+    CONF_STATS_DAYS,
     CONF_WRITE_ACCOUNT,
     CONF_WRITE_BILLING,
     CONF_WRITE_MESSAGES,
@@ -196,6 +198,10 @@ class FrankInsightsOptionsFlow(OptionsFlow):
                 vol.Required(CONF_WRITE_MESSAGES, default=cur(CONF_WRITE_MESSAGES)): BooleanSelector(),
                 vol.Required(CONF_WRITE_ACCOUNT, default=cur(CONF_WRITE_ACCOUNT)): BooleanSelector(),
                 vol.Required(CONF_AUTO_ARCHIVE, default=cur(CONF_AUTO_ARCHIVE)): BooleanSelector(),
+                vol.Required(CONF_IMPORT_STATS, default=cur(CONF_IMPORT_STATS)): BooleanSelector(),
+                vol.Required(CONF_STATS_DAYS, default=cur(CONF_STATS_DAYS)): NumberSelector(
+                    NumberSelectorConfig(min=1, max=365, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="days")
+                ),
                 vol.Required(CONF_INTERVAL_ACCOUNT, default=cur(CONF_INTERVAL_ACCOUNT)): interval(CONF_INTERVAL_ACCOUNT),
                 vol.Required(CONF_INTERVAL_PRICES, default=cur(CONF_INTERVAL_PRICES)): interval(CONF_INTERVAL_PRICES),
                 vol.Required(CONF_INTERVAL_DEVICES, default=cur(CONF_INTERVAL_DEVICES)): interval(CONF_INTERVAL_DEVICES),

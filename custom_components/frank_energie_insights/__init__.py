@@ -10,7 +10,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import TodayClient
 from .const import CONF_AUTH_TOKEN, CONF_REFRESH_TOKEN
-from dataclasses import dataclass
+import asyncio
+from dataclasses import dataclass, field
+from datetime import date
 
 from .account import FrankAccountCoordinator
 from .prices import FrankPricesCoordinator
@@ -30,6 +32,8 @@ class FrankRuntime:
     account: FrankAccountCoordinator
     prices: FrankPricesCoordinator
     devices: FrankDevicesCoordinator
+    stats_last_run: date | None = None
+    stats_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
 
 
 type FrankInsightsConfigEntry = ConfigEntry[FrankRuntime]
@@ -63,6 +67,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: FrankInsightsConfigEntry
     await devices.async_config_entry_first_refresh()
     entry.runtime_data = FrankRuntime(coordinator, account, prices, devices)
     entry.async_on_unload(entry.add_update_listener(_options_changed))
+    from .stats_import import schedule_if_due
+
+    runtime = entry.runtime_data
+    entry.async_on_unload(coordinator.async_add_listener(lambda: schedule_if_due(hass, runtime)))
+    schedule_if_due(hass, runtime)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
