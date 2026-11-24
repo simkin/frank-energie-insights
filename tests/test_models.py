@@ -288,3 +288,47 @@ def test_dutch_labels_never_hide_unknown_values():
     assert ns["nl_label"](ns["NL_ERE"], "SOMETHING_NEW") == "SOMETHING_NEW"
     assert ns["nl_label"](ns["NL_METER"], None) is None
     assert ns["nl_write"]("off") == "Uit" and ns["nl_write"]("billing, smart") == "facturering, slimme apparaten"
+
+
+def test_cheapest_window_hourly_quarterly_gaps_and_not_before():
+    from datetime import UTC, datetime, timedelta
+    from custom_components.frank_energie_insights import models as m
+
+    t0 = datetime(2026, 11, 24, tzinfo=UTC)
+    def hourly(vals, start=0):
+        return [m.PricePoint(t0 + timedelta(hours=start + h), t0 + timedelta(hours=start + h + 1), None, None, v) for h, v in enumerate(vals)]
+    pts = hourly([0.5, 0.4, 0.1, 0.1, 0.3, 0.9])
+    w = m.cheapest_window(pts, 2)
+    assert w.start == t0 + timedelta(hours=2) and w.end == t0 + timedelta(hours=4) and abs(w.average - 0.1) < 1e-9
+    assert m.cheapest_window(pts, 2, expensive=True).start == t0 + timedelta(hours=4)
+    # windows that already ended are skipped
+    later = m.cheapest_window(pts, 2, not_before=t0 + timedelta(hours=4))  # the best window ends at 4:00, so it is skipped
+    assert later.start == t0 + timedelta(hours=3) and abs(later.average - 0.2) < 1e-9
+    # a gap breaks a window: 2h needs two adjacent slots
+    gapped = hourly([0.1], 0) + hourly([0.1], 2) + hourly([0.5, 0.5], 4)
+    assert m.cheapest_window(gapped, 2).start == t0 + timedelta(hours=4)
+    # quarter-hour slots
+    q = [m.PricePoint(t0 + timedelta(minutes=15 * n), t0 + timedelta(minutes=15 * (n + 1)), None, None, v) for n, v in enumerate([0.9, 0.1, 0.1, 0.1, 0.1, 0.9])]
+    qw = m.cheapest_window(q, 1)
+    assert qw.start == t0 + timedelta(minutes=15) and abs(qw.average - 0.1) < 1e-9
+    assert m.cheapest_window(pts, 10) is None and m.cheapest_window([], 1) is None
+
+
+def test_rewards_congestion_panels_brands_links_feed_in_day_history():
+    from custom_components.frank_energie_insights import models as m
+
+    r = m.parse_rewards({"activeFriendsCount": 2, "activeConnectionsCount": 3, "acceptedRewards": [{"awardedDiscount": 5, "awardedTreesAmount": 1, "acceptedOn": "2026-01-01"}, "x"], "upcomingRewards": None})
+    assert (r.friends, r.connections, len(r.accepted), r.upcoming) == (2, 3, 1, []) and m.parse_rewards(None).friends is None
+    assert m.parse_congestion_consent({"isEligible": True, "hasConsented": True}) == "consented"
+    assert m.parse_congestion_consent({"isEligible": True, "hasConsented": False}) == "not_consented"
+    assert m.parse_congestion_consent({"isEligible": False}) == "not_eligible" and m.parse_congestion_consent(None) is None
+    g = m.parse_panel_groups({"SmartPvSystemPanelGroups": [{"position": "roof", "azimuth": 180, "tilt": 35, "capacityKwp": 4.2, "annualKwh": 3900, "panelCount": 12}, 5]})
+    assert g[0].capacity_kwp == 4.2 and g[0].panel_count == 12 and len(g) == 1 and m.parse_panel_groups({}) == []
+    b = m.parse_brands([{"brand": "Zeta", "connectMode": "OAUTH", "provider": "p"}, {"brand": "alpha"}, {"x": 1}])
+    assert [x["brand"] for x in b] == ["alpha", "Zeta"]
+    assert m.parse_connect_requests([{"id": "1", "brand": "b", "status": "PENDING", "error": None}, 3])[0]["status"] == "PENDING"
+    assert len(m.parse_links([{"label": "a", "url": "https://x"}, {"label": "no url"}], None, [{"url": "https://y"}])) == 2
+    d = m.parse_feed_in_day({"date": "2026-11-23", "savings": 1.0, "bonus": 0.5, "intervals": [{"intervalStart": "2026-11-23T00:00:00Z", "generatedVolume": 0.1, "price": 0.2}, {}]})
+    assert d.result == 1.5 and len(d.intervals) == 1 and m.parse_feed_in_day(None).result is None
+    h = m.parse_volume_history([{"submittedAt": "2026-06-01", "status": "OK", "electricity": {"invoicingVolume": 3000}, "gas": None}])
+    assert h[0]["electricity"] == 3000.0 and h[0]["gas"] is None and m.parse_volume_history(None) == []

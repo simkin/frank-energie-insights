@@ -54,3 +54,22 @@ import_statistics:
     days: {selector: {number: {min: 1, max: 365, mode: box, unit_of_measurement: days}}}
     full: {default: false, selector: {boolean: {}}}
     config_entry_id: {selector: {config_entry: {integration: frank_energie_insights}}}
+update_battery_settings:
+  fields:
+    device_id: {selector: {text: {}}}
+    battery_mode: {selector: {text: {}}}
+    self_consumption_threshold_price: {selector: {number: {min: 0, max: 1, step: 0.01, mode: box}}}
+    imbalance_trading_strategy: {selector: {text: {}}}
+    config_entry_id: {selector: {config_entry: {integration: frank_energie_insights}}}
+update_hvac_temperatures:
+  fields:
+    device_id: {selector: {text: {}}}
+    lower: {selector: {number: {min: 5, max: 35, step: 0.5, unit_of_measurement: "°C"}}}
+    upper: {selector: {number: {min: 5, max: 35, step: 0.5, unit_of_measurement: "°C"}}}
+    config_entry_id: {selector: {config_entry: {integration: frank_energie_insights}}}
+update_invoicing_volumes:
+  fields:
+    electricity: {selector: {number: {min: 0, max: 100000, mode: box, unit_of_measurement: kWh}}}
+    gas: {selector: {number: {min: 0, max: 100000, mode: box, unit_of_measurement: "m³"}}}
+    feed_in: {selector: {number: {min: 0, max: 100000, mode: box, unit_of_measurement: kWh}}}
+    config_entry_id: {selector: {config_entry: {integration: frank_energie_insights}}}

@@ -12,7 +12,7 @@ can give a provisional cost (`costsProvisional`) per hour.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 CATEGORIES = ("electricity", "gas", "feedIn")
@@ -938,4 +938,229 @@ def price_levels(points: list[PricePoint]) -> dict[datetime, str]:
         if p.all_in is None:
             continue
         out[p.start] = "low" if p.all_in < low else "high" if p.all_in >= high else "normal"
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Cheapest window
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class PriceWindow:
+    """A run of consecutive slots and its average price."""
+
+    start: datetime
+    end: datetime
+    average: float
+
+
+def cheapest_window(
+    points: list[PricePoint], hours: float, not_before: datetime | None = None, *, expensive: bool = False
+) -> PriceWindow | None:
+    """The cheapest (or most expensive) run of consecutive slots covering at least ``hours``.
+
+    Slots may be hourly or quarter-hourly; a window must be gap-free. Only windows that have not ended before
+    ``not_before`` are considered, so this answers "when should I run it next".
+    """
+    slots = sorted((p for p in points if p.all_in is not None), key=lambda p: p.start)
+    need = timedelta(hours=hours)
+    best: PriceWindow | None = None
+    for i in range(len(slots)):
+        total = timedelta()
+        weighted = 0.0
+        j = i
+        while j < len(slots) and total < need:
+            if j > i and slots[j].start != slots[j - 1].end:
+                break  # a gap: not a continuous window
+            length = slots[j].end - slots[j].start
+            total += length
+            weighted += slots[j].all_in * length.total_seconds()  # type: ignore[operator]
+            j += 1
+        if total < need:
+            continue
+        window = PriceWindow(slots[i].start, slots[j - 1].end, weighted / total.total_seconds())
+        if not_before is not None and window.end <= not_before:
+            continue
+        if best is None or (window.average > best.average if expensive else window.average < best.average):
+            best = window
+    return best
+
+
+# ---------------------------------------------------------------------------
+# More account facts the app shows: rewards, grid congestion, PV details, brands, links, feed-in day
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class Rewards:
+    friends: int | None = None
+    connections: int | None = None
+    accepted: list[dict[str, Any]] = field(default_factory=list)
+    upcoming: list[dict[str, Any]] = field(default_factory=list)
+
+
+def _rewards(items: Any) -> list[dict[str, Any]]:
+    if not isinstance(items, list):
+        return []
+    return [
+        {
+            "discount": _f(x.get("awardedDiscount")),
+            "trees": _f(x.get("awardedTreesAmount")),
+            "accepted_on": x.get("acceptedOn"),
+            "available_on": x.get("availableForAcceptanceOn"),
+        }
+        for x in items
+        if isinstance(x, dict)
+    ]
+
+
+def parse_rewards(raw: Any) -> Rewards:
+    if not isinstance(raw, dict):
+        return Rewards()
+    f, c = _f(raw.get("activeFriendsCount")), _f(raw.get("activeConnectionsCount"))
+    return Rewards(
+        int(f) if f is not None else None,
+        int(c) if c is not None else None,
+        _rewards(raw.get("acceptedRewards")),
+        _rewards(raw.get("upcomingRewards")),
+    )
+
+
+def parse_congestion_consent(raw: Any) -> str | None:
+    """consented / not_consented / not_eligible (None when unknown)."""
+    if not isinstance(raw, dict):
+        return None
+    if raw.get("isEligible") is False or raw.get("isAvailableInCountry") is False:
+        return "not_eligible"
+    if raw.get("hasConsented") is True:
+        return "consented"
+    return "not_consented" if raw.get("hasConsented") is False else None
+
+
+@dataclass
+class PanelGroup:
+    position: str | None
+    azimuth: float | None
+    tilt: float | None
+    capacity_kwp: float | None
+    annual_kwh: float | None
+    panel_count: int | None
+
+
+def parse_panel_groups(raw: Any) -> list[PanelGroup]:
+    groups = raw.get("SmartPvSystemPanelGroups") if isinstance(raw, dict) else None
+    if not isinstance(groups, list):
+        return []
+    out = []
+    for g in groups:
+        if not isinstance(g, dict):
+            continue
+        n = _f(g.get("panelCount"))
+        out.append(
+            PanelGroup(
+                g.get("position"),
+                _f(g.get("azimuth")),
+                _f(g.get("tilt")),
+                _f(g.get("capacityKwp")),
+                _f(g.get("annualKwh")),
+                int(n) if n is not None else None,
+            )
+        )
+    return out
+
+
+def parse_brands(raw: Any) -> list[dict[str, Any]]:
+    """Brands that can be connected: brand, how (connect mode) and through which provider."""
+    if not isinstance(raw, list):
+        return []
+    return sorted(
+        (
+            {"brand": x.get("brand"), "mode": x.get("connectMode"), "provider": x.get("provider")}
+            for x in raw
+            if isinstance(x, dict) and x.get("brand")
+        ),
+        key=lambda b: str(b["brand"]).lower(),
+    )
+
+
+def parse_connect_requests(raw: Any) -> list[dict[str, Any]]:
+    if not isinstance(raw, list):
+        return []
+    return [
+        {"id": x.get("id"), "brand": x.get("brand"), "status": x.get("status"), "error": x.get("error")}
+        for x in raw
+        if isinstance(x, dict)
+    ]
+
+
+def parse_links(*raws: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for raw in raws:
+        if isinstance(raw, list):
+            out += [
+                {"label": x.get("label"), "subtitle": x.get("subtitle"), "url": x.get("url"), "icon": x.get("icon")}
+                for x in raw
+                if isinstance(x, dict) and x.get("url")
+            ]
+    return out
+
+
+@dataclass
+class FeedInDay:
+    """One smart feed-in session (a day) with its price/volume intervals."""
+
+    date: str | None = None
+    status: str | None = None
+    generated: float | None = None
+    injected: float | None = None
+    savings: float | None = None
+    bonus: float | None = None
+    price_type: str | None = None
+    intervals: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def result(self) -> float | None:
+        if self.savings is None and self.bonus is None:
+            return None
+        return (self.savings or 0.0) + (self.bonus or 0.0)
+
+
+def parse_feed_in_day(raw: Any) -> FeedInDay:
+    if not isinstance(raw, dict):
+        return FeedInDay()
+    iv = raw.get("intervals")
+    return FeedInDay(
+        raw.get("date"),
+        raw.get("status"),
+        _f(raw.get("generatedVolume")),
+        _f(raw.get("injectedVolume")),
+        _f(raw.get("savings")),
+        _f(raw.get("bonus")),
+        raw.get("intervalPriceType"),
+        [
+            {"start": i.get("intervalStart"), "generated": _f(i.get("generatedVolume")), "price": _f(i.get("price"))}
+            for i in (iv if isinstance(iv, list) else [])
+            if isinstance(i, dict) and i.get("intervalStart")
+        ],
+    )
+
+
+def parse_volume_history(raw: Any) -> list[dict[str, Any]]:
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for x in raw:
+        if not isinstance(x, dict):
+            continue
+        out.append(
+            {
+                "submitted_at": x.get("submittedAt"),
+                "status": x.get("status"),
+                **{
+                    k: (_f((x.get(src) or {}).get("invoicingVolume")) if isinstance(x.get(src), dict) else None)
+                    for k, src in (("electricity", "electricity"), ("gas", "gas"), ("feed_in", "feedIn"))
+                },
+            }
+        )
     return out

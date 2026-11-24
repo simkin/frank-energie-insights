@@ -11,6 +11,7 @@ from homeassistant.util import dt as dt_util
 
 from .models import (
     PricePoint,
+    cheapest_window,
     price_levels,
     day_slots,
     parse_tariff_components,
@@ -152,6 +153,34 @@ def _price(key: str, unit_key: str, fn, *, tick: bool = True, **kw: Any) -> Insi
     )
 
 
+WINDOW_HOURS = (2, 3, 4)
+
+
+def _window(hours: int):  # noqa: ANN202
+    def best(data: PriceData):  # noqa: ANN202
+        return cheapest_window(data.prices.electricity, hours, _now())
+
+    def value(data: PriceData) -> datetime | None:
+        w = best(data)
+        return w.start if w else None
+
+    def attrs(data: PriceData) -> dict[str, Any]:
+        w = best(data)
+        if not w:
+            return {}
+        now = _now()
+        return {
+            "hours": hours,
+            "end": w.end.isoformat(),
+            "average_price": round(w.average, 5),
+            "local_start": dt_util.as_local(w.start).strftime("%H:%M"),
+            "local_end": dt_util.as_local(w.end).strftime("%H:%M"),
+            "active": w.start <= now < w.end,
+        }
+
+    return value, attrs
+
+
 def _build() -> tuple[InsightsSensorDescription, ...]:
     d: list[InsightsSensorDescription] = []
     for k in ("electricity", "gas"):
@@ -181,6 +210,19 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
                 available_fn=lambda data, kk=k: bool(_today(data, kk)),
             ),
         ]
+    for hours in WINDOW_HOURS:
+        value, attrs = _window(hours)
+        d.append(
+            InsightsSensorDescription(
+                key=f"electricity_cheapest_window_{hours}h",
+                translation_key=f"electricity_cheapest_window_{hours}h",
+                device_class=SensorDeviceClass.TIMESTAMP,
+                value_fn=value,
+                attrs_fn=attrs,
+                available_fn=lambda data, v=value: v(data) is not None,
+                tick=True,
+            )
+        )
     d.append(
         InsightsSensorDescription(
             key="electricity_price_level",

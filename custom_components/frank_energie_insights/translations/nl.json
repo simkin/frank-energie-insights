@@ -21,17 +21,27 @@
         "data": {
           "password": "Wachtwoord"
         }
+      },
+      "reconfigure": {
+        "title": "Login wijzigen",
+        "description": "Log opnieuw in, bijvoorbeeld met een nieuw e-mailadres of wachtwoord. Het moet hetzelfde Frank Energie-adres zijn. Het wachtwoord wordt niet opgeslagen.",
+        "data": {
+          "email": "E-mail",
+          "password": "Wachtwoord"
+        }
       }
     },
     "error": {
       "invalid_auth": "Onjuist e-mailadres of wachtwoord",
       "cannot_connect": "Kan Frank Energie niet bereiken",
       "rate_limited": "Frank Energie meldt: te veel verzoeken, probeer later opnieuw",
-      "no_sites": "Geen adres gevonden bij dit account"
+      "no_sites": "Geen adres gevonden bij dit account",
+      "wrong_account": "Deze login hoort bij een ander adres"
     },
     "abort": {
       "already_configured": "Dit adres is al ingesteld",
-      "reauth_successful": "Opnieuw ingelogd"
+      "reauth_successful": "Opnieuw ingelogd",
+      "reconfigure_successful": "Login bijgewerkt"
     }
   },
   "entity": {
@@ -434,6 +444,41 @@
       },
       "write_access": {
         "name": "Schrijftoegang"
+      },
+      "electricity_cheapest_window_2h": {
+        "name": "Goedkoopste 2-uursvenster (start)"
+      },
+      "electricity_cheapest_window_3h": {
+        "name": "Goedkoopste 3-uursvenster (start)"
+      },
+      "electricity_cheapest_window_4h": {
+        "name": "Goedkoopste 4-uursvenster (start)"
+      },
+      "friends_active": {
+        "name": "Actieve vrienden"
+      },
+      "grid_congestion_consent": {
+        "name": "Toestemming netcongestie",
+        "state": {
+          "consented": "Toestemming gegeven",
+          "not_consented": "Geen toestemming",
+          "not_eligible": "Niet beschikbaar"
+        }
+      },
+      "pv_capacity": {
+        "name": "Zonnepaneelvermogen"
+      },
+      "pv_annual_estimate": {
+        "name": "Zonnestroom jaarschatting"
+      },
+      "feed_in_yesterday_result": {
+        "name": "Slim terugleveren resultaat (gisteren)"
+      },
+      "frank_links": {
+        "name": "Frank-links"
+      },
+      "volume_updates": {
+        "name": "Wijzigingen facturatievolume"
       }
     },
     "select": {
@@ -490,6 +535,18 @@
     "import_statistics": {
       "name": "Statistieken importeren",
       "description": "Importeert het verbruik en de kosten per uur van Frank als langetermijnstatistieken voor het Energie-dashboard (ontbrekende dagen; de laatste 3 dagen worden altijd opnieuw gecontroleerd). full: negeer eerdere imports en schrijf de periode opnieuw."
+    },
+    "update_battery_settings": {
+      "name": "Accu-instellingen wijzigen",
+      "description": "Wijzigt de modus, drempelprijs of strategie van de slimme accu; al het andere blijft zoals het is. Opbouw uit de app gelezen, niet op een apparaat geverifieerd. Vereist de schrijfcategorie slimme apparaten en een accu op het account."
+    },
+    "update_hvac_temperatures": {
+      "name": "HVAC-temperatuurgrenzen wijzigen",
+      "description": "Stelt de onder- en/of bovengrens in van het slimme verwarmings-/koelapparaat. Opbouw uit de app gelezen, niet op een apparaat geverifieerd. Vereist de schrijfcategorie slimme apparaten."
+    },
+    "update_invoicing_volumes": {
+      "name": "Facturatievolumes wijzigen",
+      "description": "Vraagt een nieuw verwacht jaarvolume per categorie aan (verandert je termijnbedrag). Eerst gecontroleerd tegen het toegestane bereik. Vereist de schrijfcategorie facturering."
     }
   },
   "options": {

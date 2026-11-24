@@ -4,7 +4,7 @@ Home Assistant integration that brings what the Frank Energie app does into Home
 prices per hour with their components, invoices and contract details, smart feed-in (solar), smart devices
 (battery, heating/cooling, pool, EV charging)** and every other operation of the app as a **service**.
 
-> **Status: 0.6.0.** Everything that works for a Dutch account with solar panels is verified live (73 entities).
+> **Status: 0.7.0.** Everything that works for a Dutch account with solar panels is verified live (83 entities).
 > Smart battery, HVAC, pool and EV charging are built from the operation descriptions and tested with synthetic
 > data only, because the test account does not have those devices. Writes were verified once with a harmless call (`InboxMarkMessagesAsRead` with an empty list: success); all other changing
 > operations were **not executed** against a real account. The safeguards (write categories, `confirm: true`, blocked
@@ -21,6 +21,8 @@ prices per hour with their components, invoices and contract details, smart feed
 | **Smart features** | whether feed-in, battery trading, charging, heating/cooling and pool are active / available / not available for the account |
 | **Smart devices** | appear as their own devices when Frank activates them: battery level and results, HVAC status/results, pool status, EV charger and vehicle state of charge, charging, plugged in, smart-charging on/off |
 | **Invoices in HA** | a Lovelace card (`custom:frank-invoices-card`) lists invoices like the app (featured, upcoming, older by year, discount invoices marked) with **View** (new tab) and **Download**; PDFs are fetched fresh from Frank through an authenticated, signed HA link; **every PDF is cached** in `<config>/frank_invoices` the first time it is fetched (viewing, downloading, zip and auto-save all use the cache first, so Frank is asked once per invoice; incomplete files are repaired and an invoice whose total changed is fetched again); invoices you *downloaded* are remembered and the card then only offers to read them; *Alles downloaden* returns all invoices as one zip; button/service `save_invoices` archives all PDFs in `<config>/frank_invoices` |
+| **Cheapest windows** | the cheapest consecutive 2, 3 and 4 hours from now (start, end, average, *active* flag), for automations |
+| **Statistics** | hourly usage and costs imported as long-term statistics for the **Energy dashboard** (see below) |
 | **Account** | unread messages, service notice, trees, ERE certificate status, logged-in devices, meter reading exports |
 
 Price sensors read cached slots and update at every quarter hour without extra requests.
@@ -34,6 +36,8 @@ Request volume: about 20 requests per hour in total.
 | `get_invoice_pdf_url` | short-lived download link for an invoice |
 | `set_price_resolution` | switch between hourly (`PT60M`) and quarter-hourly (`PT15M`) prices. **Changes how you are billed.** |
 | `save_invoices` | put invoice PDFs in the cache `<config>/frank_invoices` (skips cached, unchanged files; `force: true` refreshes) |
+| `import_statistics` | import hourly usage and costs as statistics (`days`, `full`) |
+| `update_battery_settings`, `update_hvac_temperatures`, `update_invoicing_volumes` | typed changes that start from the current values (request shapes read from the app, **not verified on a device**; need the *smart* / *billing* write category) |
 | `mark_messages_read`, `create_meter_export`, `delete_meter_export`, `get_meter_export_url`, `set_power_peak_limit` | the matching app actions |
 
 Everything else the app can change on smart devices (battery mode, charge settings, heating limits, pool hours,
@@ -55,6 +59,22 @@ Settings > Devices & services > Frank Energie Insights > **Configure**:
 
 Every changing operation belongs to one of the four categories and is refused until its category is on, even with
 `confirm: true`. Reading always works. The sensor *Write access* shows what is currently allowed.
+
+## Energy dashboard statistics
+
+Frank delivers a day's usage a day late, so the sensors alone cannot feed the Energy dashboard. The integration therefore imports
+the **hourly usage and costs** as long-term statistics (`frank_energie_insights:<series>_<site>`): electricity consumption and
+cost, gas consumption and cost, feed-in and its revenue. The first run backfills the configured number of days (default 60),
+after that every day is added once its numbers are complete and the last 3 days are re-checked, because provisional costs
+become final later. Re-running never duplicates anything. Add them in *Settings > Dashboards > Energy*
+(*Frank Electricity consumption* with *Frank Electricity cost*). Service `import_statistics` (`days`, `full`) runs it by hand;
+the option can be switched off in *Configure*.
+
+## Blueprints
+
+`blueprints/automation/frank_energie_insights/` (copy to `<config>/blueprints/automation/`, then restart or reload):
+*price below / above a threshold* (the Home Assistant version of the app's price alerts, which depend on a phone push token)
+and *run in the cheapest window* (start and end actions, optional maximum average price).
 
 ## Controls (entities)
 
@@ -86,6 +106,10 @@ The **password is never stored**. Only the tokens are, and they are renewed auto
 Home Assistant asks for the password again. No personal data (e-mail, address, bank account) is requested
 from the API for the sensors. The integration identifies itself as `ha-frank-energie-insights` and does not pose as
 the mobile app. It runs next to the existing *Frank Energie* integration without sharing anything with it.
+
+## Login
+
+Settings > Devices & services > Frank Energie Insights: *Reconfigure* changes the e-mail or password of the same address; re-authentication is offered automatically when the tokens can no longer be renewed.
 
 ## Not ported, and why
 

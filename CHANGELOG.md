@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+- Statistics import for the Energy dashboard: hourly usage and costs, backfill, rolling re-check, idempotent; service `import_statistics`.
+- Cheapest 2/3/4-hour window sensors; two blueprints (price threshold, cheapest window).
+- More of what the app shows: friends and rewards, grid-congestion consent, solar panel capacity, smart feed-in per quarter hour,
+  invoicing-volume updates, links, supported brands and open connect requests.
+- Typed services for battery settings, HVAC temperature bounds and invoicing volumes (shapes read from the app, unverified on a device).
+- Reconfigure flow; automated UI audit (`tests/ui_audit.js`); dashboard tests (every entity exists, English build has no Dutch).
+
 ## 0.6.0
 - Invoice PDF cache (`<config>/frank_invoices`): atomic writes, completeness check, re-fetch when the total changes, one lock per file.
 - "Downloaded" (you pressed download) is tracked separately from "cached"; the card only offers to read downloaded invoices.

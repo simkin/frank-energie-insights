@@ -334,6 +334,68 @@ query InboxMessages($limit: Int) {
 """
 
 
+REWARDS_QUERY = """
+query UserRewardsData {
+  userRewardsData {
+    activeConnectionsCount activeFriendsCount
+    acceptedRewards { awardedDiscount awardedTreesAmount acceptedOn }
+    upcomingRewards { awardedDiscount awardedTreesAmount availableForAcceptanceOn }
+  }
+}
+"""
+CONGESTION_QUERY = """
+query UserGridCongestionConsent($siteReference: String!) {
+  userGridCongestionConsent(siteReference: $siteReference) { isEligible hasConsented isAvailableInCountry }
+}
+"""
+PV_DETAIL_QUERY = """
+query SmartPvSystem2($deviceId: String!) {
+  smartPvSystem(deviceId: $deviceId) {
+    SmartPvSystemPanelGroups { position azimuth tilt capacityKwp annualKwh panelCount }
+  }
+}
+"""
+FEED_IN_DAY_QUERY = """
+query SmartFeedInSession($deviceId: String!, $date: String!) {
+  smartFeedInSession(deviceId: $deviceId, date: $date) {
+    date status generatedVolume injectedVolume savings bonus intervalPriceType
+    intervals { intervalStart generatedVolume price }
+  }
+}
+"""
+VOLUME_HISTORY_QUERY = """
+query InvoicingVolumeHistory($siteReference: String!) {
+  invoicingVolumeHistory(siteReference: $siteReference) {
+    status submittedAt
+    electricity { invoicingVolume } feedIn { invoicingVolume } gas { invoicingVolume }
+  }
+}
+"""
+LINKS_QUERY = "query AccountMenuLinks { accountMenuLinks { icon label subtitle url } }"
+QUICKSCAN_QUERY = "query QuickscanProductLinks { quickscanProductLinks { icon label subtitle url } }"
+BRANDS = {
+    "battery": ("SmartBatterySupportedBrands", "smartBatterySupportedBrands"),
+    "hvac": ("SmartHvacsSupportedBrands", "smartHvacSupportedBrands"),
+    "pv": ("SmartPvSystemsSupportedBrands", "smartPvSystemSupportedBrands"),
+}
+CONNECT_REQUESTS = {
+    "battery": ("SmartBatteryGetConnectRequests", "smartBatteryConnectRequests"),
+    "hvac": ("SmartHvacGetConnectRequests", "smartHvacConnectRequests"),
+    "pv": ("SmartPvSystemGetConnectRequests", "smartPvSystemConnectRequests"),
+}
+
+
+BATTERY_SETTINGS_QUERY = """
+query SmartBatterySettings($deviceId: String!) {
+  smartBatterySettings(deviceId: $deviceId) {
+    batteryMode { current options { code selectable } }
+    imbalanceTradingStrategy { current options { code } }
+    selfConsumptionTradingThresholdPrice { current options { amount } }
+  }
+}
+"""
+
+
 class TodayClient(FrankEnergie):
     """`FrankEnergie` client with the extra operations of this integration."""
 
@@ -573,3 +635,50 @@ class TodayClient(FrankEnergie):
         """The latest inbox messages."""
         data = await self._one("InboxMessages", INBOX_MESSAGES_QUERY, {"limit": limit}, "inboxMessages")
         return data.get("inboxMessages") if isinstance(data, dict) else None
+
+    async def rewards(self) -> Any:
+        """Friends and rewards (invite programme)."""
+        return await self._one("UserRewardsData", REWARDS_QUERY, {}, "userRewardsData")
+
+    async def congestion_consent(self, site: str) -> Any:
+        """Consent for grid-congestion steering."""
+        return await self._one(
+            "UserGridCongestionConsent", CONGESTION_QUERY, {"siteReference": site}, "userGridCongestionConsent"
+        )
+
+    async def pv_detail(self, device_id: str) -> Any:
+        """Panel groups of a smart PV system (no serial numbers)."""
+        return await self._one("SmartPvSystem2", PV_DETAIL_QUERY, {"deviceId": device_id}, "smartPvSystem")
+
+    async def feed_in_day(self, device_id: str, day: date | str) -> Any:
+        """One smart feed-in session with its price intervals."""
+        return await self._one(
+            "SmartFeedInSession", FEED_IN_DAY_QUERY, {"deviceId": device_id, "date": str(day)}, "smartFeedInSession"
+        )
+
+    async def volume_history(self, site: str) -> Any:
+        """Earlier updates of the invoicing volumes."""
+        return await self._one(
+            "InvoicingVolumeHistory", VOLUME_HISTORY_QUERY, {"siteReference": site}, "invoicingVolumeHistory"
+        )
+
+    async def links(self) -> Any:
+        """Account menu and quick-scan product links shown in the app."""
+        return [await self._one("AccountMenuLinks", LINKS_QUERY, {}, "accountMenuLinks"),
+                await self._one("QuickscanProductLinks", QUICKSCAN_QUERY, {}, "quickscanProductLinks")]
+
+    async def brands(self, kind: str) -> Any:
+        """Brands that can be connected for battery, hvac or pv."""
+        op, root = BRANDS[kind]
+        return await self._one(op, f"query {op} {{ {root} {{ brand connectMode provider }} }}", {}, root)
+
+    async def connect_requests(self, kind: str) -> Any:
+        """Open requests to connect a device."""
+        op, root = CONNECT_REQUESTS[kind]
+        return await self._one(op, f"query {op} {{ {root} {{ brand error id status }} }}", {}, root)
+
+    async def battery_settings(self, device_id: str) -> Any:
+        """Current battery mode, strategy and threshold price with the allowed values."""
+        return await self._one(
+            "SmartBatterySettings", BATTERY_SETTINGS_QUERY, {"deviceId": device_id}, "smartBatterySettings"
+        )

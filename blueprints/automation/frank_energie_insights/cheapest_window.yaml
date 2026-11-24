@@ -1,0 +1,71 @@
+blueprint:
+  name: Frank Energie - run in the cheapest window
+  description: >-
+    Starts your actions when the cheapest N-hour window of the day begins and (optionally) runs other actions when it
+    ends. Uses the "Cheapest 2/3/4-hour window" sensors. The window is always the next best one from now on, so it
+    keeps working across midnight when tomorrow's prices are published.
+  domain: automation
+  author: Frank Energie Insights
+  input:
+    window_sensor:
+      name: Cheapest-window sensor
+      description: One of the sensors "Cheapest 2/3/4-hour window (start)".
+      selector:
+        entity:
+          filter:
+            - integration: frank_energie_insights
+              domain: sensor
+              device_class: timestamp
+    max_average_price:
+      name: Maximum average price (EUR/kWh)
+      description: Skip the window when even the cheapest window is more expensive than this. Use 5 to always run.
+      default: 5
+      selector:
+        number:
+          min: -0.5
+          max: 5
+          step: 0.01
+          mode: box
+          unit_of_measurement: EUR/kWh
+    start_actions:
+      name: Actions when the window starts
+      default: []
+      selector:
+        action: {}
+    end_actions:
+      name: Actions when the window ends
+      default: []
+      selector:
+        action: {}
+
+mode: queued
+max: 4
+
+variables:
+  max_average_price: !input max_average_price
+
+triggers:
+  - trigger: state
+    entity_id: !input window_sensor
+    attribute: active
+    to: true
+    id: start
+  - trigger: state
+    entity_id: !input window_sensor
+    attribute: active
+    to: false
+    id: end
+
+actions:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ trigger.id == 'start' }}"
+          - condition: template
+            value_template: >-
+              {{ (trigger.to_state.attributes.average_price | float(99)) <= (max_average_price | float(5)) }}
+        sequence: !input start_actions
+      - conditions:
+          - condition: template
+            value_template: "{{ trigger.id == 'end' }}"
+        sequence: !input end_actions

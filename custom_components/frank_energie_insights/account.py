@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Awaitable
 from dataclasses import dataclass, field
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from aiohttp import ClientError
@@ -28,6 +28,9 @@ from .settings import CONF_AUTO_ARCHIVE, CONF_INTERVAL_ACCOUNT, option, write_su
 from .coordinator import persist_tokens
 from .models import (
     FEATURES,
+    FeedInDay,
+    PanelGroup,
+    Rewards,
     Account,
     AveragePrices,
     Certificates,
@@ -48,7 +51,15 @@ from .models import (
     parse_login_devices,
     parse_meter_exports,
     parse_average_prices,
+    parse_brands,
+    parse_congestion_consent,
+    parse_connect_requests,
     parse_feature,
+    parse_feed_in_day,
+    parse_links,
+    parse_panel_groups,
+    parse_rewards,
+    parse_volume_history,
     parse_feed_in_month,
     parse_invoices,
     parse_invoicing_volumes,
@@ -81,6 +92,14 @@ class AccountData:
     login_devices: list[LoginDevice] = field(default_factory=list)
     meter_exports: list[MeterExport] = field(default_factory=list)
     features: dict[str, Feature] = field(default_factory=dict)
+    rewards: Rewards = field(default_factory=Rewards)
+    congestion: str | None = None
+    panels: list[PanelGroup] = field(default_factory=list)
+    brands: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    connect_requests: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
+    links: list[dict[str, Any]] = field(default_factory=list)
+    feed_in_day: FeedInDay = field(default_factory=FeedInDay)
+    volume_history: list[dict[str, Any]] = field(default_factory=list)
     entry_id: str = ""
     cached: set[str] = field(default_factory=set)
     downloaded: set[str] = field(default_factory=set)
@@ -108,6 +127,8 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
         self.client = client
         self.site_reference: str = entry.data[CONF_SITE_REFERENCE]
         self._archiving = False
+        self._static: dict[str, Any] = {}
+        self._static_at: datetime | None = None
 
     async def _optional(self, label: str, call: Awaitable[T]) -> T | None:
         try:
@@ -151,15 +172,29 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
                 n: parse_feature(await self._optional(f"feature {n}", c.smart_feature(n, site)))
                 for n in FEATURES
             }
+            raw_rewards = await self._optional("rewards", c.rewards())
+            raw_congestion = await self._optional("congestion consent", c.congestion_consent(site))
+            raw_history = await self._optional("volume history", c.volume_history(site))
+            requests = {k: await self._optional(f"connect requests {k}", c.connect_requests(k)) for k in ("battery", "hvac", "pv")}
+            # Lists that hardly ever change (brands, links) are refreshed twice a day only.
+            now_ = dt_util.utcnow()
+            if self._static_at is None or now_ - self._static_at > timedelta(hours=12):
+                self._static = {
+                    "links": await self._optional("links", c.links()),
+                    **{f"brands_{k}": await self._optional(f"brands {k}", c.brands(k)) for k in ("battery", "hvac", "pv")},
+                }
+                self._static_at = now_
             raw_pv = await self._optional("pv systems", c.pv_systems(site))
             systems = parse_pv_systems(raw_pv)
-            raw_summary = raw_feed_in = None
+            raw_summary = raw_feed_in = raw_detail = raw_day = None
             if systems and systems[0].id:
                 raw_summary = await self._optional("pv summary", c.pv_summary(systems[0].id))
                 raw_feed_in = await self._optional(
                     "feed-in sessions",
                     c.feed_in_sessions(systems[0].id, today.replace(day=1), today),
                 )
+                raw_detail = await self._optional("pv detail", c.pv_detail(systems[0].id))
+                raw_day = await self._optional("feed-in day", c.feed_in_day(systems[0].id, today - timedelta(days=1)))
         except (AuthException, AuthRequiredException) as err:
             raise ConfigEntryAuthFailed("Frank Energie login expired") from err
         except RateLimitException as err:
@@ -183,6 +218,14 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
             login_devices=parse_login_devices(raw_devices),
             meter_exports=parse_meter_exports(raw_exports),
             features=features,
+            rewards=parse_rewards(raw_rewards),
+            congestion=parse_congestion_consent(raw_congestion),
+            panels=parse_panel_groups(raw_detail),
+            brands={k: parse_brands(self._static.get(f"brands_{k}")) for k in ("battery", "hvac", "pv")},
+            connect_requests={k: parse_connect_requests(v) for k, v in requests.items()},
+            links=parse_links(*(self._static.get("links") or [])),
+            feed_in_day=parse_feed_in_day(raw_day),
+            volume_history=parse_volume_history(raw_history),
             entry_id=self.config_entry.entry_id if self.config_entry else "",
             raw={"resolution": raw_resolution, "pv_summary": raw_summary},
         )

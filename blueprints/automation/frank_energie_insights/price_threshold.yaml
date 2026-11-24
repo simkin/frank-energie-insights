@@ -1,0 +1,79 @@
+blueprint:
+  name: Frank Energie - price below / above a threshold
+  description: >-
+    Runs your actions when the electricity price (all-in) crosses a threshold: the Home Assistant version of the
+    price alerts in the Frank app. Choose "below" to react to cheap power (start the dishwasher, charge the car),
+    or "above" to react to expensive power (switch things off).
+  domain: automation
+  author: Frank Energie Insights
+  input:
+    price_sensor:
+      name: Price sensor
+      description: The sensor "Electricity price now (all-in)" of this integration.
+      selector:
+        entity:
+          filter:
+            - integration: frank_energie_insights
+              domain: sensor
+    direction:
+      name: Direction
+      default: below
+      selector:
+        select:
+          options:
+            - label: Price falls below the threshold
+              value: below
+            - label: Price rises above the threshold
+              value: above
+    threshold:
+      name: Threshold (EUR/kWh)
+      default: 0.3
+      selector:
+        number:
+          min: -0.5
+          max: 2
+          step: 0.01
+          mode: box
+          unit_of_measurement: EUR/kWh
+    only_between:
+      name: Only after
+      description: Do not run before this time of day.
+      default: "00:00:00"
+      selector:
+        time: {}
+    only_until:
+      name: Only before
+      description: Do not run after this time of day.
+      default: "23:59:59"
+      selector:
+        time: {}
+    actions:
+      name: Actions
+      default: []
+      selector:
+        action: {}
+
+mode: single
+max_exceeded: silent
+
+trigger_variables:
+  direction: !input direction
+
+triggers:
+  - trigger: numeric_state
+    entity_id: !input price_sensor
+    below: !input threshold
+    id: below
+  - trigger: numeric_state
+    entity_id: !input price_sensor
+    above: !input threshold
+    id: above
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.id == direction }}"
+  - condition: time
+    after: !input only_between
+    before: !input only_until
+
+actions: !input actions

@@ -28,7 +28,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_cheapest_moment_today",
        "vertical": false,
-       "name": "Goedkoopst vandaag",
+       "name": "Goedkoopst",
        "icon": "mdi:arrow-down-bold",
        "state_content": [
         "local_time"
@@ -38,7 +38,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_most_expensive_moment_today",
        "vertical": false,
-       "name": "Duurst vandaag",
+       "name": "Duurst",
        "icon": "mdi:arrow-up-bold",
        "state_content": [
         "local_time"
@@ -48,15 +48,22 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_price_average_today",
        "vertical": false,
-       "name": "Gemiddeld vandaag",
+       "name": "Gem. vandaag",
        "icon": "mdi:chart-line-variant"
       },
       {
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_price_average_tomorrow",
        "vertical": false,
-       "name": "Gemiddeld morgen",
+       "name": "Gem. morgen",
        "icon": "mdi:calendar-arrow-right"
+      },
+      {
+       "type": "markdown",
+       "grid_options": {
+        "columns": "full"
+       },
+       "content": "**Goedkoopste vensters** (aaneengesloten, vanaf nu)\n\n**2 uur**  {{ state_attr('sensor.frank_insights_cheapest_2_hour_window_start','local_start') }}–{{ state_attr('sensor.frank_insights_cheapest_2_hour_window_start','local_end') }} · € {{ '%.3f'|format(state_attr('sensor.frank_insights_cheapest_2_hour_window_start','average_price') | float(0)) }}{{ ' · ' ~ 'nu actief' if state_attr('sensor.frank_insights_cheapest_2_hour_window_start','active') else '' }}\n\n**3 uur**  {{ state_attr('sensor.frank_insights_cheapest_3_hour_window_start','local_start') }}–{{ state_attr('sensor.frank_insights_cheapest_3_hour_window_start','local_end') }} · € {{ '%.3f'|format(state_attr('sensor.frank_insights_cheapest_3_hour_window_start','average_price') | float(0)) }}{{ ' · ' ~ 'nu actief' if state_attr('sensor.frank_insights_cheapest_3_hour_window_start','active') else '' }}\n\n**4 uur**  {{ state_attr('sensor.frank_insights_cheapest_4_hour_window_start','local_start') }}–{{ state_attr('sensor.frank_insights_cheapest_4_hour_window_start','local_end') }} · € {{ '%.3f'|format(state_attr('sensor.frank_insights_cheapest_4_hour_window_start','average_price') | float(0)) }}{{ ' · ' ~ 'nu actief' if state_attr('sensor.frank_insights_cheapest_4_hour_window_start','active') else '' }}"
       },
       {
        "type": "custom:apexcharts-card",
@@ -190,7 +197,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_feed_in_result_this_month",
        "vertical": false,
-       "name": "Slim terugleveren (maand)",
+       "name": "Zon deze maand",
        "icon": "mdi:solar-power"
       },
       {
@@ -961,7 +968,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_data_arrived_at",
        "vertical": false,
-       "name": "Stroomdata binnen",
+       "name": "Stroomdata",
        "icon": "mdi:clock-check-outline",
        "state_content": [
         "local_time"
@@ -971,7 +978,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_gas_data_arrived_at",
        "vertical": false,
-       "name": "Gasdata binnen",
+       "name": "Gasdata",
        "icon": "mdi:clock-check-outline",
        "state_content": [
         "local_time"
@@ -1050,7 +1057,10 @@
        "entity": "sensor.frank_insights_contract",
        "vertical": false,
        "name": "Product",
-       "icon": "mdi:file-sign"
+       "icon": "mdi:file-sign",
+       "grid_options": {
+        "columns": "full"
+       }
       },
       {
        "type": "tile",
@@ -1087,7 +1097,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_estimated_feed_in_per_year",
        "vertical": false,
-       "name": "Geschat terug/jaar",
+       "name": "Terug per jaar",
        "icon": "mdi:solar-power"
       },
       {
@@ -1163,6 +1173,43 @@
        ],
        "name": "Servicemelding",
        "icon": "mdi:bell-alert-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_active_friends",
+       "vertical": false,
+       "name": "Vrienden",
+       "icon": "mdi:account-multiple-plus-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_grid_congestion_consent",
+       "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
+       "name": "Netcongestie",
+       "icon": "mdi:transmission-tower-off"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_invoicing_volume_updates",
+       "vertical": false,
+       "name": "Volume-wijzigingen",
+       "icon": "mdi:history"
+      },
+      {
+       "type": "heading",
+       "heading": "Handige links",
+       "heading_style": "title",
+       "icon": "mdi:link-variant"
+      },
+      {
+       "type": "markdown",
+       "content": "{% set l = state_attr('sensor.frank_insights_frank_links','links') or [] %}{% for x in l %}- [{{ x.label }}]({{ x.url }}){{ ' · ' ~ x.subtitle if x.subtitle else '' }}\n{% endfor %}",
+       "grid_options": {
+        "columns": "full"
+       }
       },
       {
        "type": "heading",
@@ -1245,6 +1292,122 @@
        "vertical": false,
        "name": "Omvormer",
        "icon": "mdi:solar-power-variant"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_solar_capacity",
+       "vertical": false,
+       "name": "Paneelvermogen",
+       "icon": "mdi:solar-panel",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.frank_insights_solar_capacity",
+         "state_not": "unavailable"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_solar_yearly_estimate",
+       "vertical": false,
+       "name": "Jaarschatting",
+       "icon": "mdi:calendar-sync",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.frank_insights_solar_yearly_estimate",
+         "state_not": "unavailable"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_feed_in_result_yesterday",
+       "vertical": false,
+       "name": "Resultaat gisteren",
+       "icon": "mdi:calendar-today"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "24h",
+       "span": {
+        "start": "day",
+        "offset": "-1d"
+       },
+       "header": {
+        "show": true,
+        "title": "Teruglevering gisteren per kwartier",
+        "show_states": false
+       },
+       "apex_config": {
+        "chart": {
+         "height": 220,
+         "width": "100%"
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "90%",
+          "borderRadius": 2
+         }
+        },
+        "legend": {
+         "show": true
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "stroke": {
+         "width": [
+          0,
+          2
+         ]
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2
+        }
+       },
+       "yaxis": [
+        {
+         "id": "kwh",
+         "decimals": 2,
+         "min": 0
+        },
+        {
+         "id": "price",
+         "opposite": true,
+         "decimals": 3
+        }
+       ],
+       "series": [
+        {
+         "entity": "sensor.frank_insights_smart_feed_in_result_yesterday",
+         "name": "Opgewekt",
+         "type": "column",
+         "color": "#f5c518",
+         "yaxis_id": "kwh",
+         "data_generator": "return (entity.attributes.intervals||[]).map(d=>[new Date(d.start).getTime(), d.generated]);"
+        },
+        {
+         "entity": "sensor.frank_insights_smart_feed_in_result_yesterday",
+         "name": "Prijs",
+         "type": "line",
+         "color": "#4f8cff",
+         "yaxis_id": "price",
+         "float_precision": 3,
+         "data_generator": "return (entity.attributes.intervals||[]).map(d=>[new Date(d.start).getTime(), d.price]);"
+        }
+       ]
       },
       {
        "type": "custom:apexcharts-card",
@@ -1356,6 +1519,13 @@
       {
        "type": "markdown",
        "content": "Apparaten (accu, laadpaal, auto, warmtepomp, zwembad) verschijnen vanzelf als eigen apparaat zodra Frank ze voor je account activeert.",
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "markdown",
+       "content": "**Merken die je kunt koppelen**\n\n{% set b = state_attr('sensor.frank_insights_smart_battery_trading','supported_brands') or [] %}{% if b %}*Accu:* {{ b | join(', ') }}{% endif %}\n\n{% set b = state_attr('sensor.frank_insights_smart_heating_cooling','supported_brands') or [] %}{% if b %}*Warmtepomp en airco:* {{ b | join(', ') }}{% endif %}\n\n{% set b = state_attr('sensor.frank_insights_smart_feed_in','supported_brands') or [] %}{% if b %}*Zonnestroom:* {{ b | join(', ') }}{% endif %}",
        "grid_options": {
         "columns": "full"
        }

@@ -12,8 +12,9 @@ def _keys():
     keys |= {f"{k}_{n}" for k in ("electricity", "gas") for n in re.findall(r'_price\(f"\{k\}_([a-z_]+)"', src)}
     keys |= {f"{k}_{n}" for k in ("electricity", "gas") for n in re.findall(r'key=f"\{k\}_([a-z_]+)"', src)}
     keys |= {f"smart_{n}" for n in ("feed_in", "trading", "charging", "hvac", "pools")}
+    keys |= {f"electricity_cheapest_window_{h}h" for h in (2, 3, 4)}
     keys |= {f"tariff_{n}" for n in ("market", "market_tax", "markup", "energy_tax")}
-    keys |= set(re.findall(r'_(?:text|count)\(\s*"([a-z_]+)"', src))
+    keys |= set(re.findall(r'_(?:text|count|enum)\(\s*"([a-z_]+)"', src))
     keys |= set(re.findall(r'key="([a-z_]+)",\s*translation_key', src))
     return keys
 

@@ -148,6 +148,32 @@ class FrankInsightsConfigFlow(ConfigFlow, domain=DOMAIN):
             data={CONF_EMAIL: self._email, CONF_SITE_REFERENCE: reference, **self._tokens},
         )
 
+    async def async_step_reconfigure(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Change the login of an existing entry (same delivery address), e.g. a new e-mail or password."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            email = user_input[CONF_EMAIL].strip()
+            sites, error = await self._login(email, user_input[CONF_PASSWORD])
+            if error:
+                errors["base"] = error
+            elif entry.data[CONF_SITE_REFERENCE] not in {s.get("reference") for s in sites}:
+                errors["base"] = "wrong_account"
+            else:
+                return self.async_update_reload_and_abort(
+                    entry, data_updates={CONF_EMAIL: email, **self._tokens}
+                )
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_EMAIL, default=entry.data[CONF_EMAIL]): str,
+                    vol.Required(CONF_PASSWORD): str,
+                }
+            ),
+            errors=errors,
+        )
+
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         """Start re-authentication."""
         return await self.async_step_reauth_confirm()

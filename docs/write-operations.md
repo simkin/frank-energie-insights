@@ -62,6 +62,22 @@ All changing operations that can be run with `frank_energie_insights.call_operat
 | VirtualWalletUnlinkContract | billing | `contractId`: String!, `virtualWalletId`: String! | reason success |
 | VirtualWalletUpdateContract | billing | `contractId`: String!, `virtualWalletId`: String!, `weight`: Float! | reason success |
 
+## Request shapes read from the app
+
+The server hides its schema, so these come from the Frank app's own code. **None has been run against a real device or
+contract change**; the named services start from the current values and change only what you ask.
+
+| Operation | Variables as the app builds them | Service |
+|---|---|---|
+| SmartBatteryUpdateSettings | `deviceId`, `settings: {batteryMode, selfConsumptionTradingThresholdPrice, imbalanceTradingStrategy}`; the strategy is only sent for the modes `IMBALANCE_TRADING` and `TRADING` | `update_battery_settings` |
+| SmartHvacUpdateSettings | `deviceId`, `settings: {temperatureLowerBound, temperatureUpperBound}` | `update_hvac_temperatures` |
+| InvoicingVolumeRequestUpdate | `input: {siteReference, electricity, gas, feedIn}` | `update_invoicing_volumes` |
+| SmartHomeUpdateSettings | `siteReference`, `powerPeakLimit` | `set_power_peak_limit` |
+
+Not found in the app code (built from form state): the inputs of `EnodeUpdate*ChargeSettings` and `SmartPoolUpdateSettings`.
+Use `call_operation` with the response fields above as a hint.
+
+
 Example:
 
 ```yaml

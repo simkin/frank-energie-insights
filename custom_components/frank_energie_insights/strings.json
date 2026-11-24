@@ -21,17 +21,27 @@
         "data": {
           "password": "Password"
         }
+      },
+      "reconfigure": {
+        "title": "Change login",
+        "description": "Log in again, for example with a new e-mail address or password. It has to be the same Frank Energie address. The password is not stored.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
       }
     },
     "error": {
       "invalid_auth": "Wrong email or password",
       "cannot_connect": "Cannot reach Frank Energie",
       "rate_limited": "Frank Energie says: too many requests, try again later",
-      "no_sites": "No address found on this account"
+      "no_sites": "No address found on this account",
+      "wrong_account": "This login belongs to a different address"
     },
     "abort": {
       "already_configured": "This address is already set up",
-      "reauth_successful": "Logged in again"
+      "reauth_successful": "Logged in again",
+      "reconfigure_successful": "Login updated"
     }
   },
   "entity": {
@@ -434,6 +444,41 @@
       },
       "write_access": {
         "name": "Write access"
+      },
+      "electricity_cheapest_window_2h": {
+        "name": "Cheapest 2-hour window (start)"
+      },
+      "electricity_cheapest_window_3h": {
+        "name": "Cheapest 3-hour window (start)"
+      },
+      "electricity_cheapest_window_4h": {
+        "name": "Cheapest 4-hour window (start)"
+      },
+      "friends_active": {
+        "name": "Active friends"
+      },
+      "grid_congestion_consent": {
+        "name": "Grid congestion consent",
+        "state": {
+          "consented": "Consented",
+          "not_consented": "Not consented",
+          "not_eligible": "Not available"
+        }
+      },
+      "pv_capacity": {
+        "name": "Solar capacity"
+      },
+      "pv_annual_estimate": {
+        "name": "Solar yearly estimate"
+      },
+      "feed_in_yesterday_result": {
+        "name": "Smart feed-in result (yesterday)"
+      },
+      "frank_links": {
+        "name": "Frank links"
+      },
+      "volume_updates": {
+        "name": "Invoicing volume updates"
       }
     },
     "select": {
@@ -490,6 +535,18 @@
     "import_statistics": {
       "name": "Import statistics",
       "description": "Imports the hourly usage and costs of Frank as long-term statistics for the Energy dashboard (missing days; the last 3 days are always re-checked). full: ignore what was imported before and rewrite the period."
+    },
+    "update_battery_settings": {
+      "name": "Change battery settings",
+      "description": "Changes the mode, threshold price or strategy of the smart battery; everything else stays as it is. Request shape read from the app, not verified on a device. Needs the smart write category and a battery on the account."
+    },
+    "update_hvac_temperatures": {
+      "name": "Change HVAC temperature bounds",
+      "description": "Sets the lower and/or upper temperature bound of the smart heating/cooling device. Request shape read from the app, not verified on a device. Needs the smart write category."
+    },
+    "update_invoicing_volumes": {
+      "name": "Change invoicing volumes",
+      "description": "Requests a new expected yearly volume per category (changes your advance payment). Checked against the allowed range first. Needs the billing write category."
     }
   },
   "options": {

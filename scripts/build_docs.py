@@ -36,10 +36,19 @@ SENSOR = {
  'SmartHvacs': 'device sensors (not verifiable here)', 'SmartHvacSummary': 'device sensors (not verifiable here)', 'SmartHvacSessions': 'device sensors (not verifiable here)',
  'SmartPools': 'device sensors (not verifiable here)', 'SmartPoolSummary': 'device sensors (not verifiable here)',
  'EnodeChargers': 'device sensors (not verifiable here)', 'EnodeVehicles': 'device sensors (not verifiable here)',
+ 'UserRewardsData': 'sensor: active friends (+ rewards as attributes)', 'UserGridCongestionConsent': 'sensor: congestion consent',
+ 'SmartPvSystem2': 'sensors: panel capacity and yearly estimate', 'SmartFeedInSession': 'sensor: result yesterday + quarter-hour chart',
+ 'InvoicingVolumeHistory': 'sensor: volume updates', 'AccountMenuLinks': 'sensor: links', 'QuickscanProductLinks': 'sensor: links',
+ 'SmartBatterySupportedBrands': 'feature sensor attribute', 'SmartHvacsSupportedBrands': 'feature sensor attribute', 'SmartPvSystemsSupportedBrands': 'feature sensor attribute',
+ 'SmartBatteryGetConnectRequests': 'feature sensor attribute', 'SmartHvacGetConnectRequests': 'feature sensor attribute', 'SmartPvSystemGetConnectRequests': 'feature sensor attribute',
+ 'SmartBatterySettings': 'read by the service update_battery_settings',
 }
 NAMED = {'ContractPriceResolutionRequestChange': 'select (off by default) + service set_price_resolution', 'InboxMarkMessagesAsRead': 'button + service mark_messages_read',
          'CreateMeterReadingsExport': 'service create_meter_export', 'DeleteMeterReadingsExport': 'service delete_meter_export',
-         'GetMeterReadingsExportPresignedUrl': 'service get_meter_export_url', 'SmartHomeUpdateSettings': 'service set_power_peak_limit'}
+         'GetMeterReadingsExportPresignedUrl': 'service get_meter_export_url', 'SmartHomeUpdateSettings': 'service set_power_peak_limit',
+         'SmartBatteryUpdateSettings': 'service update_battery_settings (shape read from the app, unverified)',
+         'SmartHvacUpdateSettings': 'service update_hvac_temperatures (shape read from the app, unverified)',
+         'InvoicingVolumeRequestUpdate': 'service update_invoicing_volumes (shape read from the app, unverified)'}
 BLOCK = {
  'Login': 'security', 'Logout': 'security', 'RenewToken': 'handled by the library', 'CreatePassword': 'security', 'UpdatePassword': 'security', 'RequestResetPassword': 'security',
  'CheckResetPasswordToken': 'security', 'RequestEmailChange': 'security', 'UpdatePhoneNumber': 'security', 'UpdateMailingAddress': 'personal data', 'PendingEmailChange': 'personal data',
@@ -89,6 +98,22 @@ for op, o in sorted(ops_bundled.items()):
     if o['type'] != 'mutation': continue
     vs = ', '.join(f'`{k}`: {t}' for k, t in o['variables'].items()) or '-'
     w.append(f'| {op} | {category_of(op)} | {vs} | {ret_fields(o["document"])[:110] or "-"} |')
+w.append('''
+## Request shapes read from the app
+
+The server hides its schema, so these come from the Frank app's own code. **None has been run against a real device or
+contract change**; the named services start from the current values and change only what you ask.
+
+| Operation | Variables as the app builds them | Service |
+|---|---|---|
+| SmartBatteryUpdateSettings | `deviceId`, `settings: {batteryMode, selfConsumptionTradingThresholdPrice, imbalanceTradingStrategy}`; the strategy is only sent for the modes `IMBALANCE_TRADING` and `TRADING` | `update_battery_settings` |
+| SmartHvacUpdateSettings | `deviceId`, `settings: {temperatureLowerBound, temperatureUpperBound}` | `update_hvac_temperatures` |
+| InvoicingVolumeRequestUpdate | `input: {siteReference, electricity, gas, feedIn}` | `update_invoicing_volumes` |
+| SmartHomeUpdateSettings | `siteReference`, `powerPeakLimit` | `set_power_peak_limit` |
+
+Not found in the app code (built from form state): the inputs of `EnodeUpdate*ChargeSettings` and `SmartPoolUpdateSettings`.
+Use `call_operation` with the response fields above as a hint.
+''')
 w.append('\nExample:\n\n```yaml\nservice: frank_energie_insights.call_operation\ndata:\n  operation: SmartHomeUpdateSettings\n  confirm: true\n  variables:\n    powerPeakLimit: 5.5\n```\n')
 (OUT / 'write-operations.md').write_text('\n'.join(w))
 print(len(all_ops), 'ops;', n_sens, 'dedicated;', n_block, 'blocked;', sum(1 for o in ops_bundled.values() if o['type']=='mutation'), 'write ops documented')

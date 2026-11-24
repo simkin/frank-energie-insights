@@ -28,7 +28,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_cheapest_moment_today",
        "vertical": false,
-       "name": "Cheapest today",
+       "name": "Cheapest",
        "icon": "mdi:arrow-down-bold",
        "state_content": [
         "local_time"
@@ -38,7 +38,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_most_expensive_moment_today",
        "vertical": false,
-       "name": "Most expensive today",
+       "name": "Priciest",
        "icon": "mdi:arrow-up-bold",
        "state_content": [
         "local_time"
@@ -48,15 +48,22 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_price_average_today",
        "vertical": false,
-       "name": "Average today",
+       "name": "Avg. today",
        "icon": "mdi:chart-line-variant"
       },
       {
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_price_average_tomorrow",
        "vertical": false,
-       "name": "Average tomorrow",
+       "name": "Avg. tomorrow",
        "icon": "mdi:calendar-arrow-right"
+      },
+      {
+       "type": "markdown",
+       "grid_options": {
+        "columns": "full"
+       },
+       "content": "**Cheapest windows** (consecutive, from now)\n\n**2 hours**  {{ state_attr('sensor.frank_insights_cheapest_2_hour_window_start','local_start') }}–{{ state_attr('sensor.frank_insights_cheapest_2_hour_window_start','local_end') }} · € {{ '%.3f'|format(state_attr('sensor.frank_insights_cheapest_2_hour_window_start','average_price') | float(0)) }}{{ ' · ' ~ 'active now' if state_attr('sensor.frank_insights_cheapest_2_hour_window_start','active') else '' }}\n\n**3 hours**  {{ state_attr('sensor.frank_insights_cheapest_3_hour_window_start','local_start') }}–{{ state_attr('sensor.frank_insights_cheapest_3_hour_window_start','local_end') }} · € {{ '%.3f'|format(state_attr('sensor.frank_insights_cheapest_3_hour_window_start','average_price') | float(0)) }}{{ ' · ' ~ 'active now' if state_attr('sensor.frank_insights_cheapest_3_hour_window_start','active') else '' }}\n\n**4 hours**  {{ state_attr('sensor.frank_insights_cheapest_4_hour_window_start','local_start') }}–{{ state_attr('sensor.frank_insights_cheapest_4_hour_window_start','local_end') }} · € {{ '%.3f'|format(state_attr('sensor.frank_insights_cheapest_4_hour_window_start','average_price') | float(0)) }}{{ ' · ' ~ 'active now' if state_attr('sensor.frank_insights_cheapest_4_hour_window_start','active') else '' }}"
       },
       {
        "type": "custom:apexcharts-card",
@@ -190,7 +197,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_feed_in_result_this_month",
        "vertical": false,
-       "name": "Smart feed-in (month)",
+       "name": "Solar this month",
        "icon": "mdi:solar-power"
       },
       {
@@ -961,7 +968,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_data_arrived_at",
        "vertical": false,
-       "name": "Electricity data arrived",
+       "name": "Electricity data",
        "icon": "mdi:clock-check-outline",
        "state_content": [
         "local_time"
@@ -971,7 +978,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_gas_data_arrived_at",
        "vertical": false,
-       "name": "Gas data arrived",
+       "name": "Gas data",
        "icon": "mdi:clock-check-outline",
        "state_content": [
         "local_time"
@@ -1050,7 +1057,10 @@
        "entity": "sensor.frank_insights_contract",
        "vertical": false,
        "name": "Product",
-       "icon": "mdi:file-sign"
+       "icon": "mdi:file-sign",
+       "grid_options": {
+        "columns": "full"
+       }
       },
       {
        "type": "tile",
@@ -1084,7 +1094,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_estimated_feed_in_per_year",
        "vertical": false,
-       "name": "Est. feed-in/year",
+       "name": "Feed-in/year",
        "icon": "mdi:solar-power"
       },
       {
@@ -1154,6 +1164,40 @@
        "vertical": false,
        "name": "Service notice",
        "icon": "mdi:bell-alert-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_active_friends",
+       "vertical": false,
+       "name": "Friends",
+       "icon": "mdi:account-multiple-plus-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_grid_congestion_consent",
+       "vertical": false,
+       "name": "Grid congestion",
+       "icon": "mdi:transmission-tower-off"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_invoicing_volume_updates",
+       "vertical": false,
+       "name": "Volume changes",
+       "icon": "mdi:history"
+      },
+      {
+       "type": "heading",
+       "heading": "Useful links",
+       "heading_style": "title",
+       "icon": "mdi:link-variant"
+      },
+      {
+       "type": "markdown",
+       "content": "{% set l = state_attr('sensor.frank_insights_frank_links','links') or [] %}{% for x in l %}- [{{ x.label }}]({{ x.url }}){{ ' · ' ~ x.subtitle if x.subtitle else '' }}\n{% endfor %}",
+       "grid_options": {
+        "columns": "full"
+       }
       },
       {
        "type": "heading",
@@ -1233,6 +1277,122 @@
        "vertical": false,
        "name": "Inverter",
        "icon": "mdi:solar-power-variant"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_solar_capacity",
+       "vertical": false,
+       "name": "Panel capacity",
+       "icon": "mdi:solar-panel",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.frank_insights_solar_capacity",
+         "state_not": "unavailable"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_solar_yearly_estimate",
+       "vertical": false,
+       "name": "Yearly estimate",
+       "icon": "mdi:calendar-sync",
+       "visibility": [
+        {
+         "condition": "state",
+         "entity": "sensor.frank_insights_solar_yearly_estimate",
+         "state_not": "unavailable"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_feed_in_result_yesterday",
+       "vertical": false,
+       "name": "Result yesterday",
+       "icon": "mdi:calendar-today"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "24h",
+       "span": {
+        "start": "day",
+        "offset": "-1d"
+       },
+       "header": {
+        "show": true,
+        "title": "Feed-in yesterday per quarter hour",
+        "show_states": false
+       },
+       "apex_config": {
+        "chart": {
+         "height": 220,
+         "width": "100%"
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "90%",
+          "borderRadius": 2
+         }
+        },
+        "legend": {
+         "show": true
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "stroke": {
+         "width": [
+          0,
+          2
+         ]
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2
+        }
+       },
+       "yaxis": [
+        {
+         "id": "kwh",
+         "decimals": 2,
+         "min": 0
+        },
+        {
+         "id": "price",
+         "opposite": true,
+         "decimals": 3
+        }
+       ],
+       "series": [
+        {
+         "entity": "sensor.frank_insights_smart_feed_in_result_yesterday",
+         "name": "Generated",
+         "type": "column",
+         "color": "#f5c518",
+         "yaxis_id": "kwh",
+         "data_generator": "return (entity.attributes.intervals||[]).map(d=>[new Date(d.start).getTime(), d.generated]);"
+        },
+        {
+         "entity": "sensor.frank_insights_smart_feed_in_result_yesterday",
+         "name": "Price",
+         "type": "line",
+         "color": "#4f8cff",
+         "yaxis_id": "price",
+         "float_precision": 3,
+         "data_generator": "return (entity.attributes.intervals||[]).map(d=>[new Date(d.start).getTime(), d.price]);"
+        }
+       ]
       },
       {
        "type": "custom:apexcharts-card",
@@ -1329,6 +1489,13 @@
       {
        "type": "markdown",
        "content": "Devices (battery, charger, car, heat pump, pool) appear automatically as their own device as soon as Frank activates them for your account.",
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "markdown",
+       "content": "**Brands you can connect**\n\n{% set b = state_attr('sensor.frank_insights_smart_battery_trading','supported_brands') or [] %}{% if b %}*Battery:* {{ b | join(', ') }}{% endif %}\n\n{% set b = state_attr('sensor.frank_insights_smart_heating_cooling','supported_brands') or [] %}{% if b %}*Heat pump and A/C:* {{ b | join(', ') }}{% endif %}\n\n{% set b = state_attr('sensor.frank_insights_smart_feed_in','supported_brands') or [] %}{% if b %}*Solar:* {{ b | join(', ') }}{% endif %}",
        "grid_options": {
         "columns": "full"
        }

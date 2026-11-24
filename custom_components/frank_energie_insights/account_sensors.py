@@ -42,6 +42,8 @@ def _money(key: str, fn, *, attrs=None, avail=None) -> InsightsSensorDescription
     )
 
 
+FEATURE_DEVICE = {"trading": "battery", "hvac": "hvac", "feed_in": "pv"}
+NL_CONGESTION = {"consented": "Toestemming gegeven", "not_consented": "Geen toestemming", "not_eligible": "Niet beschikbaar"}
 NL_FEATURE = {"active": "Actief", "available": "Beschikbaar", "not_available": "Niet beschikbaar"}
 NL_METER = {"SLM": "Slimme meter", "DUMB": "Gewone meter"}
 NL_ERE = {"NOT_STARTED": "Niet gestart", "ACTIVE": "Actief", "PENDING": "In behandeling", "FAILED": "Mislukt"}
@@ -326,12 +328,82 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
                         "available_in_country": f.available_in_country,
                         "available_on_site": f.available_on_site,
                         "label_nl": nl_label(NL_FEATURE, f.state),
+                        "supported_brands": [b["brand"] for b in x.brands.get(FEATURE_DEVICE.get(n, ""), [])],
+                        "connect_requests": x.connect_requests.get(FEATURE_DEVICE.get(n, ""), []),
                     }
                     if (f := x.features.get(n))
                     else {}
                 ),
             )
         )
+    d += [
+        _count(
+            "friends_active",
+            lambda x: x.rewards.friends,
+            attrs=lambda x: {
+                "connections": x.rewards.connections,
+                "accepted_rewards": x.rewards.accepted,
+                "upcoming_rewards": x.rewards.upcoming,
+            },
+            category=None,
+        ),
+        _enum(
+            "grid_congestion_consent",
+            ["consented", "not_consented", "not_eligible"],
+            lambda x: x.congestion,
+            attrs=lambda x: {"label_nl": nl_label(NL_CONGESTION, x.congestion)},
+        ),
+        InsightsSensorDescription(
+            key="pv_capacity",
+            translation_key="pv_capacity",
+            native_unit_of_measurement="kWp",
+            suggested_display_precision=2,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value_fn=lambda x: round(sum(g.capacity_kwp or 0 for g in x.panels), 3) if x.panels else None,
+            attrs_fn=lambda x: {
+                "groups": [
+                    {"position": g.position, "azimuth": g.azimuth, "tilt": g.tilt, "capacity_kwp": g.capacity_kwp,
+                     "annual_kwh": g.annual_kwh, "panels": g.panel_count}
+                    for g in x.panels
+                ]
+            },
+            available_fn=lambda x: bool(x.panels),
+        ),
+        InsightsSensorDescription(
+            key="pv_annual_estimate",
+            translation_key="pv_annual_estimate",
+            device_class=SensorDeviceClass.ENERGY,
+            native_unit_of_measurement=KWH,
+            suggested_display_precision=0,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value_fn=lambda x: round(sum(g.annual_kwh or 0 for g in x.panels), 1) if x.panels else None,
+            available_fn=lambda x: bool(x.panels),
+        ),
+        _money(
+            "feed_in_yesterday_result",
+            lambda x: x.feed_in_day.result,
+            attrs=lambda x: {
+                "date": x.feed_in_day.date,
+                "status": x.feed_in_day.status,
+                "price_type": x.feed_in_day.price_type,
+                "generated": x.feed_in_day.generated,
+                "injected": x.feed_in_day.injected,
+                "savings": x.feed_in_day.savings,
+                "bonus": x.feed_in_day.bonus,
+                "intervals": x.feed_in_day.intervals,
+            },
+        ),
+        _count(
+            "frank_links",
+            lambda x: len(x.links) or None,
+            attrs=lambda x: {"links": x.links},
+        ),
+        _count(
+            "volume_updates",
+            lambda x: len(x.volume_history),
+            attrs=lambda x: {"history": x.volume_history},
+        ),
+    ]
     for key in ("electricity", "gas", "feed_in"):
         d.append(
             InsightsSensorDescription(

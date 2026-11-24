@@ -11,6 +11,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from python_frank_energie.exceptions import FrankEnergieException
 
 from .const import DOMAIN
+from .device_control import ControlError, build_battery_settings, build_hvac_settings, build_volume_input, parse_battery_settings
 from .operations import OperationError, operation_names, prepare
 
 _LOGGER = logging.getLogger(__name__)
@@ -157,6 +158,72 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         except FrankEnergieException as err:
             raise HomeAssistantError(f"Statistics import failed: {err}") from err
 
+    def _device(runtime, kind: str, device_id: str | None):  # noqa: ANN001, ANN202
+        bundles = [b for b in (runtime.devices.data.bundles if runtime.devices.data else []) if b.kind == kind]
+        if device_id:
+            bundles = [b for b in bundles if b.id == device_id]
+        if not bundles:
+            raise ServiceValidationError(f"No {kind} device found on this account")
+        if len(bundles) > 1:
+            raise ServiceValidationError(f"Several {kind} devices: pass device_id")
+        return bundles[0]
+
+    async def update_battery_settings(call: ServiceCall) -> dict[str, Any]:
+        runtime = _runtime(hass, call)
+        device = _device(runtime, "battery", call.data.get("device_id"))
+        try:
+            current = parse_battery_settings(await runtime.insights.client.battery_settings(device.id))
+            settings = build_battery_settings(
+                current,
+                call.data.get("battery_mode"),
+                call.data.get("self_consumption_threshold_price"),
+                call.data.get("imbalance_trading_strategy"),
+            )
+        except ControlError as err:
+            raise ServiceValidationError(str(err)) from err
+        except FrankEnergieException as err:
+            raise HomeAssistantError(f"Could not read the battery settings: {err}") from err
+        data = await _run(
+            runtime, "SmartBatteryUpdateSettings", {"deviceId": device.id, "settings": settings}, mutation_ok=True
+        )
+        await runtime.devices.async_request_refresh()
+        return {"sent": settings, "data": data.get("smartBatteryUpdateSettings")}
+
+    async def update_hvac_temperatures(call: ServiceCall) -> dict[str, Any]:
+        runtime = _runtime(hass, call)
+        device = _device(runtime, "hvac", call.data.get("device_id"))
+        cur = (device.device.get("settings") or {}) if isinstance(device.device, dict) else {}
+        try:
+            settings = build_hvac_settings(
+                cur.get("temperatureLowerBound"), cur.get("temperatureUpperBound"),
+                call.data.get("lower"), call.data.get("upper"),
+            )
+        except ControlError as err:
+            raise ServiceValidationError(str(err)) from err
+        data = await _run(
+            runtime, "SmartHvacUpdateSettings", {"deviceId": device.id, "settings": settings}, mutation_ok=True
+        )
+        await runtime.devices.async_request_refresh()
+        return {"sent": settings, "data": data.get("smartHvacUpdateSettings")}
+
+    async def update_invoicing_volumes(call: ServiceCall) -> dict[str, Any]:
+        runtime = _runtime(hass, call)
+        volumes = runtime.account.data.volumes
+        current = {
+            k: {"volume": v.invoicing_volume, "min": v.min_volume, "grid": v.grid_operator_volume, "deviation": v.max_deviation_range}
+            for k, v in volumes.categories.items()
+        }
+        try:
+            payload = build_volume_input(
+                runtime.insights.site_reference, current,
+                call.data.get("electricity"), call.data.get("gas"), call.data.get("feed_in"),
+            )
+        except ControlError as err:
+            raise ServiceValidationError(str(err)) from err
+        data = await _run(runtime, "InvoicingVolumeRequestUpdate", {"input": payload}, mutation_ok=True)
+        await runtime.account.async_request_refresh()
+        return {"sent": payload, "data": data.get("invoicingVolumeRequestUpdate")}
+
     reg = hass.services.async_register
     resp = SupportsResponse.ONLY
     reg(
@@ -194,4 +261,15 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     reg(DOMAIN, "import_statistics", import_statistics_service,
         vol.Schema({vol.Optional("days"): vol.All(vol.Coerce(int), vol.Range(min=1, max=365)),
                     vol.Optional("full", default=False): bool, **ENTRY}),
+        supports_response=resp)
+    num = vol.All(vol.Coerce(float))
+    reg(DOMAIN, "update_battery_settings", update_battery_settings,
+        vol.Schema({vol.Optional("device_id"): str, vol.Optional("battery_mode"): str,
+                    vol.Optional("self_consumption_threshold_price"): num,
+                    vol.Optional("imbalance_trading_strategy"): str, **ENTRY}), supports_response=resp)
+    reg(DOMAIN, "update_hvac_temperatures", update_hvac_temperatures,
+        vol.Schema({vol.Optional("device_id"): str, vol.Optional("lower"): num, vol.Optional("upper"): num, **ENTRY}),
+        supports_response=resp)
+    reg(DOMAIN, "update_invoicing_volumes", update_invoicing_volumes,
+        vol.Schema({vol.Optional("electricity"): num, vol.Optional("gas"): num, vol.Optional("feed_in"): num, **ENTRY}),
         supports_response=resp)
