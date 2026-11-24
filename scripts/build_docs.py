@@ -48,6 +48,8 @@ NAMED = {'ContractPriceResolutionRequestChange': 'select (off by default) + serv
          'GetMeterReadingsExportPresignedUrl': 'service get_meter_export_url', 'SmartHomeUpdateSettings': 'service set_power_peak_limit',
          'SmartBatteryUpdateSettings': 'service update_battery_settings (shape read from the app, unverified)',
          'SmartHvacUpdateSettings': 'service update_hvac_temperatures (shape read from the app, unverified)',
+         'EnodeUpdateChargerChargeSettings': 'service update_charge_settings (shape from the Frank library, unverified)', 'EnodeUpdateVehicleChargeSettings': 'service update_charge_settings (shape from the Frank library, unverified)',
+         'EnodeEnableSmartCharging': 'service set_smart_charging', 'EnodeDisableSmartCharging': 'service set_smart_charging',
          'InvoicingVolumeRequestUpdate': 'service update_invoicing_volumes (shape read from the app, unverified)'}
 BLOCK = {
  'Login': 'security', 'Logout': 'security', 'RenewToken': 'handled by the library', 'CreatePassword': 'security', 'UpdatePassword': 'security', 'RequestResetPassword': 'security',
@@ -102,17 +104,18 @@ w.append('''
 ## Request shapes read from the app
 
 The server hides its schema, so these come from the Frank app's own code. **None has been run against a real device or
-contract change**; the named services start from the current values and change only what you ask.
+contract change**; the named services start from the current values and change only what you ask. Sources: the app's code, and where noted the `python-frank-energie` library (the same shape in two independent implementations is the best evidence available without schema access).
 
 | Operation | Variables as the app builds them | Service |
 |---|---|---|
 | SmartBatteryUpdateSettings | `deviceId`, `settings: {batteryMode, selfConsumptionTradingThresholdPrice, imbalanceTradingStrategy}`; the strategy is only sent for the modes `IMBALANCE_TRADING` and `TRADING` | `update_battery_settings` |
-| SmartHvacUpdateSettings | `deviceId`, `settings: {temperatureLowerBound, temperatureUpperBound}` | `update_hvac_temperatures` |
+| SmartHvacUpdateSettings | `deviceId`, `settings: {temperatureLowerBound, temperatureUpperBound}` (the library also lists `mode`) | `update_hvac_temperatures` |
+| EnodeUpdateChargerChargeSettings / EnodeUpdateVehicleChargeSettings | `input: {chargerId \\| vehicleId (= id of the charge settings), deadline, isSmartChargingEnabled, isSolarChargingEnabled, minChargeLimit, maxChargeLimit, hourMonday … hourSunday}`; all 13 fields every time (no partial updates; library) | `update_charge_settings` |
+| EnodeEnableSmartCharging / EnodeDisableSmartCharging | no variables | `set_smart_charging` |
 | InvoicingVolumeRequestUpdate | `input: {siteReference, electricity, gas, feedIn}` | `update_invoicing_volumes` |
 | SmartHomeUpdateSettings | `siteReference`, `powerPeakLimit` | `set_power_peak_limit` |
 
-Not found in the app code (built from form state): the inputs of `EnodeUpdate*ChargeSettings` and `SmartPoolUpdateSettings`.
-Use `call_operation` with the response fields above as a hint.
+Not found anywhere: the input of `SmartPoolUpdateSettings` and `EnodeUpdateAllVehicleChargeSettings`; use `call_operation` with the response fields above as a hint.
 ''')
 w.append('\nExample:\n\n```yaml\nservice: frank_energie_insights.call_operation\ndata:\n  operation: SmartHomeUpdateSettings\n  confirm: true\n  variables:\n    powerPeakLimit: 5.5\n```\n')
 (OUT / 'write-operations.md').write_text('\n'.join(w))

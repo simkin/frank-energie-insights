@@ -69,8 +69,12 @@ def build_battery_settings(
 
 
 def build_hvac_settings(
-    current_lower: float | None, current_upper: float | None, lower: float | None = None, upper: float | None = None
-) -> dict[str, float]:
+    current_lower: float | None,
+    current_upper: float | None,
+    lower: float | None = None,
+    upper: float | None = None,
+    mode: str | None = None,
+) -> dict[str, Any]:
     """The ``settings`` object of ``SmartHvacUpdateSettings`` (temperature bounds in degrees Celsius)."""
     new_lower = lower if lower is not None else current_lower
     new_upper = upper if upper is not None else current_upper
@@ -80,7 +84,10 @@ def build_hvac_settings(
         raise ControlError("The lower bound must be below the upper bound")
     if not (5 <= new_lower <= 35 and 5 <= new_upper <= 35):
         raise ControlError("Temperatures must be between 5 and 35 degrees")
-    return {"temperatureLowerBound": float(new_lower), "temperatureUpperBound": float(new_upper)}
+    out: dict[str, Any] = {"temperatureLowerBound": float(new_lower), "temperatureUpperBound": float(new_upper)}
+    if mode:
+        out["mode"] = mode  # a writable field of SmartHvacUpdateSettingsInput according to the Frank library
+    return out
 
 
 def build_volume_input(
@@ -113,4 +120,47 @@ def build_volume_input(
         if grid and dev is not None and abs(new - grid) > grid * dev / 100:
             raise ControlError(f"{key}: must stay within {dev}% of {grid}")
         out[{"feed_in": "feedIn"}.get(key, key)] = float(new)
+    return out
+
+
+DAY_HOURS = ("hourMonday", "hourTuesday", "hourWednesday", "hourThursday", "hourFriday", "hourSaturday", "hourSunday")
+
+
+def build_charge_settings(
+    current: dict[str, Any],
+    target_key: str,
+    *,
+    smart: bool | None = None,
+    solar: bool | None = None,
+    min_limit: float | None = None,
+    max_limit: float | None = None,
+    deadline: str | None = None,
+) -> dict[str, Any]:
+    """The ``input`` of ``EnodeUpdateChargerChargeSettings`` / ``EnodeUpdateVehicleChargeSettings``.
+
+    ``target_key`` is ``chargerId`` or ``vehicleId``; its value is the *id of the charge settings*. The API does not
+    accept partial updates (the existing Home Assistant integration for Frank states the same), so all 13 fields are sent:
+    the current ones with your change applied.
+    """
+    if target_key not in ("chargerId", "vehicleId"):
+        raise ControlError("target must be a charger or a vehicle")
+    if not current or not current.get("id"):
+        raise ControlError("The current charge settings (with their id) could not be read")
+    lo = min_limit if min_limit is not None else current.get("minChargeLimit")
+    hi = max_limit if max_limit is not None else current.get("maxChargeLimit")
+    for name, val in (("minimum", lo), ("maximum", hi)):
+        if val is not None and not 0 <= val <= 100:
+            raise ControlError(f"The {name} charge limit must be between 0 and 100 percent")
+    if lo is not None and hi is not None and lo > hi:
+        raise ControlError("The minimum charge limit cannot be above the maximum")
+    out: dict[str, Any] = {
+        target_key: current["id"],
+        "deadline": deadline if deadline is not None else current.get("deadline"),
+        "isSmartChargingEnabled": smart if smart is not None else current.get("isSmartChargingEnabled"),
+        "isSolarChargingEnabled": solar if solar is not None else current.get("isSolarChargingEnabled"),
+        "minChargeLimit": lo,
+        "maxChargeLimit": hi,
+    }
+    for day in DAY_HOURS:
+        out[day] = current.get(day)
     return out

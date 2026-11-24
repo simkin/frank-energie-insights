@@ -542,11 +542,19 @@
     },
     "update_hvac_temperatures": {
       "name": "Change HVAC temperature bounds",
-      "description": "Sets the lower and/or upper temperature bound of the smart heating/cooling device. Request shape read from the app, not verified on a device. Needs the smart write category."
+      "description": "Sets the lower and/or upper temperature bound of the smart heating/cooling device. Request shape read from the app, not verified on a device. Needs the smart write category. Optional: the mode."
     },
     "update_invoicing_volumes": {
       "name": "Change invoicing volumes",
       "description": "Requests a new expected yearly volume per category (changes your advance payment). Checked against the allowed range first. Needs the billing write category."
+    },
+    "update_charge_settings": {
+      "name": "Change charge settings",
+      "description": "Changes smart charging, solar charging, charge limits or the deadline of a charger or vehicle. All 13 fields are sent (the API takes no partial updates), starting from the current values. Shape confirmed by the Frank library; not run on a real charger. Needs the smart write category."
+    },
+    "set_smart_charging": {
+      "name": "Turn smart charging on or off",
+      "description": "Enables or disables smart charging for the account. Needs the smart write category."
     }
   },
   "options": {

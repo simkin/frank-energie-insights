@@ -296,8 +296,9 @@ query SmartPoolSummary($deviceId: String!) {
 _ENODE_STATE = """
     canSmartCharge gridCongestionStatus id isReachable lastSeen
     chargeSettings {
-      congestionSteeringEnabled deadline isSmartChargingEnabled isSolarChargingEnabled
+      id congestionSteeringEnabled deadline isSmartChargingEnabled isSolarChargingEnabled
       maxChargeLimit minChargeLimit
+      hourMonday hourTuesday hourWednesday hourThursday hourFriday hourSaturday hourSunday
     }
     chargeState {
       batteryCapacity batteryLevel chargeLimit chargeRate chargeTimeRemaining isCharging

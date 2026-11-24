@@ -76,7 +76,7 @@
        },
        "header": {
         "show": true,
-        "title": "Stroomprijs per uur (all-in, vandaag en morgen)",
+        "title": "Stroomprijs per uur (all-in)",
         "show_states": false
        },
        "now": {
@@ -1195,7 +1195,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_invoicing_volume_updates",
        "vertical": false,
-       "name": "Volume-wijzigingen",
+       "name": "Aanpassingen",
        "icon": "mdi:history"
       },
       {
@@ -1325,7 +1325,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_feed_in_result_yesterday",
        "vertical": false,
-       "name": "Resultaat gisteren",
+       "name": "Gisteren",
        "icon": "mdi:calendar-today"
       },
       {

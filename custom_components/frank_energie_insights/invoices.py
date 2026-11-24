@@ -224,9 +224,35 @@ class InvoicesZipView(HomeAssistantView):
         return web.Response(body=body, content_type="application/zip", headers=headers)
 
 
+WWW_DIR = "frank_energie_insights"
+LOCAL_CARD_URL = f"/local/{WWW_DIR}/frank-invoices-card.js"
+
+
+def _install_card(www: str, card: Path) -> bool:
+    """Copy the card to <config>/www/frank_energie_insights (only when it differs). Returns True when written."""
+    target = Path(www) / WWW_DIR / card.name
+    new = card.read_bytes()
+    if target.is_file() and target.read_bytes() == new:
+        return False
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(new)
+    return True
+
+
 async def async_setup_invoices(hass: HomeAssistant) -> None:
-    """Register the views and the card file (once)."""
+    """Register the views and the card file (once).
+
+    The card is served from two places. ``/local/frank_energie_insights/...`` (a copy in <config>/www) exists from the first
+    second after a restart, so a dashboard opened while Home Assistant is still starting finds it; the integration's own
+    path only exists once the integration has loaded, which can be half a minute later. Use the ``/local`` URL as the
+    dashboard resource.
+    """
     hass.http.register_view(InvoiceView())
     hass.http.register_view(InvoicesZipView())
     card = Path(__file__).parent / "www" / "frank-invoices-card.js"
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(card), False)])
+    try:
+        if await hass.async_add_executor_job(_install_card, hass.config.path("www"), card):
+            _LOGGER.info("Installed the invoices card in %s", LOCAL_CARD_URL)
+    except OSError as err:
+        _LOGGER.warning("Could not copy the invoices card to the www folder: %s", err)

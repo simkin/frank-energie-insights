@@ -76,7 +76,7 @@
        },
        "header": {
         "show": true,
-        "title": "Electricity price per hour (all-in, today and tomorrow)",
+        "title": "Electricity price/hour (all-in)",
         "show_states": false
        },
        "now": {
@@ -238,7 +238,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_market_price_now",
        "vertical": false,
-       "name": "Market price+ now",
+       "name": "Market+ now",
        "icon": "mdi:cash"
       },
       {
@@ -1029,7 +1029,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_monthly_advance_payment",
        "vertical": false,
-       "name": "Advance payment",
+       "name": "Installment",
        "icon": "mdi:bank"
       },
       {
@@ -1183,7 +1183,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_invoicing_volume_updates",
        "vertical": false,
-       "name": "Volume changes",
+       "name": "Changes",
        "icon": "mdi:history"
       },
       {
@@ -1310,7 +1310,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_feed_in_result_yesterday",
        "vertical": false,
-       "name": "Result yesterday",
+       "name": "Yesterday",
        "icon": "mdi:calendar-today"
       },
       {

@@ -6,6 +6,9 @@
 - More of what the app shows: friends and rewards, grid-congestion consent, solar panel capacity, smart feed-in per quarter hour,
   invoicing-volume updates, links, supported brands and open connect requests.
 - Typed services for battery settings, HVAC temperature bounds and invoicing volumes (shapes read from the app, unverified on a device).
+- Integration icon and logo (light and dark, 1x and 2x).
+- The invoices card is served from `<config>/www` (`/local/...`) so it is available directly after a restart; the old integration path only exists once the integration has loaded (an app opened during a restart showed a configuration error).
+- Charge settings (`update_charge_settings`) and `set_smart_charging` services; HVAC mode.
 - Reconfigure flow; automated UI audit (`tests/ui_audit.js`); dashboard tests (every entity exists, English build has no Dutch).
 
 ## 0.6.0

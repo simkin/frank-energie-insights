@@ -542,11 +542,19 @@
     },
     "update_hvac_temperatures": {
       "name": "HVAC-temperatuurgrenzen wijzigen",
-      "description": "Stelt de onder- en/of bovengrens in van het slimme verwarmings-/koelapparaat. Opbouw uit de app gelezen, niet op een apparaat geverifieerd. Vereist de schrijfcategorie slimme apparaten."
+      "description": "Stelt de onder- en/of bovengrens in van het slimme verwarmings-/koelapparaat. Opbouw uit de app gelezen, niet op een apparaat geverifieerd. Vereist de schrijfcategorie slimme apparaten. Optioneel: de modus."
     },
     "update_invoicing_volumes": {
       "name": "Facturatievolumes wijzigen",
       "description": "Vraagt een nieuw verwacht jaarvolume per categorie aan (verandert je termijnbedrag). Eerst gecontroleerd tegen het toegestane bereik. Vereist de schrijfcategorie facturering."
+    },
+    "update_charge_settings": {
+      "name": "Laadinstellingen wijzigen",
+      "description": "Wijzigt slim laden, laden op zon, laadlimieten of de deadline van een laadpaal of auto. Alle 13 velden worden meegestuurd (de API kent geen gedeeltelijke updates), vanaf de huidige waarden. Opbouw bevestigd door de Frank-bibliotheek; niet op een echte laadpaal uitgevoerd. Vereist de schrijfcategorie slimme apparaten."
+    },
+    "set_smart_charging": {
+      "name": "Slim laden aan of uit",
+      "description": "Zet slim laden voor het account aan of uit. Vereist de schrijfcategorie slimme apparaten."
     }
   },
   "options": {

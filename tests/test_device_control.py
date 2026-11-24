@@ -39,3 +39,25 @@ def test_volume_update_validates_range_and_keeps_other_categories():
     for kw in ({"electricity": 100}, {"electricity": 9000}, {"gas": -1}, {}):
         with pytest.raises(dc.ControlError):
             dc.build_volume_input("S", cur, **kw)
+
+
+def test_charge_settings_send_all_fields_and_apply_only_the_change():
+    cur = {"id": "cs1", "deadline": "2026-11-25T07:00:00Z", "isSmartChargingEnabled": True, "isSolarChargingEnabled": False,
+           "minChargeLimit": 20, "maxChargeLimit": 80, "hourMonday": 7, "hourTuesday": 7, "hourWednesday": 7, "hourThursday": 7,
+           "hourFriday": 7, "hourSaturday": 9, "hourSunday": 9}
+    out = dc.build_charge_settings(cur, "vehicleId", max_limit=90)
+    assert out["vehicleId"] == "cs1" and out["maxChargeLimit"] == 90 and out["minChargeLimit"] == 20
+    assert out["isSmartChargingEnabled"] is True and out["hourSaturday"] == 9 and len(out) == 13 and "id" not in out
+    assert dc.build_charge_settings(cur, "chargerId", smart=False)["isSmartChargingEnabled"] is False
+    for kw in ({"min_limit": 95}, {"max_limit": 120}, {"min_limit": -1}):
+        with pytest.raises(dc.ControlError):
+            dc.build_charge_settings(cur, "vehicleId", **kw)
+    with pytest.raises(dc.ControlError):
+        dc.build_charge_settings({}, "vehicleId", smart=True)
+    with pytest.raises(dc.ControlError):
+        dc.build_charge_settings(cur, "otherId")
+
+
+def test_hvac_mode_is_optional():
+    assert "mode" not in dc.build_hvac_settings(18, 24)
+    assert dc.build_hvac_settings(18, 24, mode="SMART")["mode"] == "SMART"

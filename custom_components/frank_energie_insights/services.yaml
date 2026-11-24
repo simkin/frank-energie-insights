@@ -66,10 +66,25 @@ update_hvac_temperatures:
     device_id: {selector: {text: {}}}
     lower: {selector: {number: {min: 5, max: 35, step: 0.5, unit_of_measurement: "°C"}}}
     upper: {selector: {number: {min: 5, max: 35, step: 0.5, unit_of_measurement: "°C"}}}
+    mode: {selector: {text: {}}}
     config_entry_id: {selector: {config_entry: {integration: frank_energie_insights}}}
 update_invoicing_volumes:
   fields:
     electricity: {selector: {number: {min: 0, max: 100000, mode: box, unit_of_measurement: kWh}}}
     gas: {selector: {number: {min: 0, max: 100000, mode: box, unit_of_measurement: "m³"}}}
     feed_in: {selector: {number: {min: 0, max: 100000, mode: box, unit_of_measurement: kWh}}}
+    config_entry_id: {selector: {config_entry: {integration: frank_energie_insights}}}
+update_charge_settings:
+  fields:
+    target: {required: true, selector: {select: {options: [charger, vehicle]}}}
+    device_id: {selector: {text: {}}}
+    smart_charging: {selector: {boolean: {}}}
+    solar_charging: {selector: {boolean: {}}}
+    min_charge_limit: {selector: {number: {min: 0, max: 100, unit_of_measurement: "%"}}}
+    max_charge_limit: {selector: {number: {min: 0, max: 100, unit_of_measurement: "%"}}}
+    deadline: {selector: {text: {}}}
+    config_entry_id: {selector: {config_entry: {integration: frank_energie_insights}}}
+set_smart_charging:
+  fields:
+    enabled: {required: true, selector: {boolean: {}}}
     config_entry_id: {selector: {config_entry: {integration: frank_energie_insights}}}

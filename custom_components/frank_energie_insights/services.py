@@ -11,7 +11,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from python_frank_energie.exceptions import FrankEnergieException
 
 from .const import DOMAIN
-from .device_control import ControlError, build_battery_settings, build_hvac_settings, build_volume_input, parse_battery_settings
+from .device_control import ControlError, build_battery_settings, build_charge_settings, build_hvac_settings, build_volume_input, parse_battery_settings
 from .operations import OperationError, operation_names, prepare
 
 _LOGGER = logging.getLogger(__name__)
@@ -196,7 +196,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         try:
             settings = build_hvac_settings(
                 cur.get("temperatureLowerBound"), cur.get("temperatureUpperBound"),
-                call.data.get("lower"), call.data.get("upper"),
+                call.data.get("lower"), call.data.get("upper"), call.data.get("mode"),
             )
         except ControlError as err:
             raise ServiceValidationError(str(err)) from err
@@ -205,6 +205,35 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         )
         await runtime.devices.async_request_refresh()
         return {"sent": settings, "data": data.get("smartHvacUpdateSettings")}
+
+    async def update_charge_settings(call: ServiceCall) -> dict[str, Any]:
+        runtime = _runtime(hass, call)
+        kind = call.data["target"]
+        device = _device(runtime, kind, call.data.get("device_id"))
+        current = (device.device.get("chargeSettings") or {}) if isinstance(device.device, dict) else {}
+        try:
+            payload = build_charge_settings(
+                current,
+                "chargerId" if kind == "charger" else "vehicleId",
+                smart=call.data.get("smart_charging"),
+                solar=call.data.get("solar_charging"),
+                min_limit=call.data.get("min_charge_limit"),
+                max_limit=call.data.get("max_charge_limit"),
+                deadline=call.data.get("deadline"),
+            )
+        except ControlError as err:
+            raise ServiceValidationError(str(err)) from err
+        op = "EnodeUpdateChargerChargeSettings" if kind == "charger" else "EnodeUpdateVehicleChargeSettings"
+        data = await _run(runtime, op, {"input": payload}, mutation_ok=True)
+        await runtime.devices.async_request_refresh()
+        return {"sent": payload, "data": data}
+
+    async def set_smart_charging(call: ServiceCall) -> dict[str, Any]:
+        runtime = _runtime(hass, call)
+        op = "EnodeEnableSmartCharging" if call.data["enabled"] else "EnodeDisableSmartCharging"
+        data = await _run(runtime, op, {}, mutation_ok=True)
+        await runtime.devices.async_request_refresh()
+        return {"data": data}
 
     async def update_invoicing_volumes(call: ServiceCall) -> dict[str, Any]:
         runtime = _runtime(hass, call)
@@ -268,8 +297,17 @@ async def async_setup_services(hass: HomeAssistant) -> None:
                     vol.Optional("self_consumption_threshold_price"): num,
                     vol.Optional("imbalance_trading_strategy"): str, **ENTRY}), supports_response=resp)
     reg(DOMAIN, "update_hvac_temperatures", update_hvac_temperatures,
-        vol.Schema({vol.Optional("device_id"): str, vol.Optional("lower"): num, vol.Optional("upper"): num, **ENTRY}),
+        vol.Schema({vol.Optional("device_id"): str, vol.Optional("lower"): num, vol.Optional("upper"): num,
+                    vol.Optional("mode"): str, **ENTRY}),
         supports_response=resp)
     reg(DOMAIN, "update_invoicing_volumes", update_invoicing_volumes,
         vol.Schema({vol.Optional("electricity"): num, vol.Optional("gas"): num, vol.Optional("feed_in"): num, **ENTRY}),
         supports_response=resp)
+    reg(DOMAIN, "update_charge_settings", update_charge_settings,
+        vol.Schema({vol.Required("target"): vol.In(["charger", "vehicle"]), vol.Optional("device_id"): str,
+                    vol.Optional("smart_charging"): bool, vol.Optional("solar_charging"): bool,
+                    vol.Optional("min_charge_limit"): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)),
+                    vol.Optional("max_charge_limit"): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)),
+                    vol.Optional("deadline"): str, **ENTRY}), supports_response=resp)
+    reg(DOMAIN, "set_smart_charging", set_smart_charging,
+        vol.Schema({vol.Required("enabled"): bool, **ENTRY}), supports_response=resp)
