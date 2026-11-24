@@ -231,3 +231,21 @@ def test_feature_state():
     assert parse_feature({"isActivated": False, "isAvailableInCountry": True, "isAvailableOnSite": True}).state == "available"
     assert parse_feature({"isActivated": False, "isAvailableInCountry": False, "isAvailableOnSite": True}).state == "not_available"
     assert parse_feature(None).state is None and parse_feature({}).activated is None
+
+
+def test_invoice_filename_and_credit():
+    from custom_components.frank_energie_insights.models import Invoice, invoice_filename, is_credit
+
+    inv = Invoice("1", "2026-10-11T00:00:00Z", "November 2026", "2026-10-01", 411.14)
+    cr = Invoice("2", "2026-10-22", "September 2026 / bonus", None, -1.36)
+    assert invoice_filename(inv) == "Frank-factuur-2026-10-11-November-2026.pdf"
+    assert invoice_filename(cr) == "Frank-kortingsfactuur-2026-10-22-September-2026-bonus.pdf" and is_credit(cr)
+    assert not is_credit(inv) and invoice_filename(Invoice(None, None, None, None, None)) == "Frank-factuur-onbekend.pdf"
+
+
+def test_inbox_messages():
+    from custom_components.frank_energie_insights.models import parse_inbox_messages
+
+    msgs = parse_inbox_messages([{"id": "1", "title": "Hoi", "status": "UNREAD"}, {"id": "2", "status": "READ"}, {"title": "no id"}, 7])
+    assert [m.id for m in msgs] == ["1", "2"] and msgs[0].unread and not msgs[1].unread
+    assert parse_inbox_messages(None) == []

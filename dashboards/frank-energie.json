@@ -524,11 +524,21 @@
        "icon": "mdi:bank"
       },
       {
-       "type": "markdown",
+       "type": "tile",
+       "entity": "button.frank_insights_save_invoices_as_pdf",
+       "name": "Alle PDF's archiveren",
+       "icon": "mdi:folder-download-outline",
+       "tap_action": {
+        "action": "toggle"
+       }
+      },
+      {
+       "type": "custom:frank-invoices-card",
+       "entity": "sensor.frank_insights_number_of_invoices",
+       "title": "Alle facturen",
        "grid_options": {
         "columns": "full"
-       },
-       "content": "{% set inv = state_attr('sensor.frank_insights_number_of_invoices','invoices') or [] %}\n| Datum | Periode | Bedrag |\n|---|---|---:|\n{% for i in inv[:12] %}| {{ (i.date or '')[:10] }} | {{ i.period }} | {{ '%.2f'|format(i.total) if i.total is number else '-' }} |\n{% endfor %}"
+       }
       }
      ]
     },

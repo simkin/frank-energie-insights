@@ -335,6 +335,13 @@ FEATURE_ROOTS = {
 }
 
 
+INBOX_MESSAGES_QUERY = """
+query InboxMessages($limit: Int) {
+  inboxMessages(limit: $limit) { inboxMessages { id title body status createdAt } }
+}
+"""
+
+
 class TodayClient(FrankEnergie):
     """`FrankEnergie` client with the extra operations of this integration."""
 
@@ -575,3 +582,8 @@ class TodayClient(FrankEnergie):
         op, root = FEATURE_ROOTS[name]
         query = f"query {op}($siteReference: String!) {{ {root}(siteReference: $siteReference) {{ {FEATURE_FIELDS} }} }}"
         return await self._one(op, query, {"siteReference": site}, root)
+
+    async def inbox_messages(self, limit: int = 20) -> Any:
+        """The latest inbox messages."""
+        data = await self._one("InboxMessages", INBOX_MESSAGES_QUERY, {"limit": limit}, "inboxMessages")
+        return data.get("inboxMessages") if isinstance(data, dict) else None

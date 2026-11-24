@@ -396,6 +396,19 @@
       "smart_pools": {
         "name": "Smart pool"
       }
+    },
+    "select": {
+      "price_interval_select": {
+        "name": "Price interval (changes billing)"
+      }
+    },
+    "button": {
+      "mark_messages_read": {
+        "name": "Mark messages as read"
+      },
+      "save_invoices": {
+        "name": "Save invoices as PDF"
+      }
     }
   },
   "services": {
@@ -430,6 +443,10 @@
     "set_power_peak_limit": {
       "name": "Set power peak limit",
       "description": "Sets the power peak limit (kW) used by smart steering."
+    },
+    "save_invoices": {
+      "name": "Save invoices as PDF",
+      "description": "Saves invoice PDFs in <config>/frank_invoices (all, or one by id). Files that already exist are skipped."
     }
   }
 }

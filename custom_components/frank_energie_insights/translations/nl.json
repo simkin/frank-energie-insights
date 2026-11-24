@@ -396,6 +396,19 @@
       "smart_pools": {
         "name": "Slim zwembad"
       }
+    },
+    "select": {
+      "price_interval_select": {
+        "name": "Prijsinterval (verandert facturering)"
+      }
+    },
+    "button": {
+      "mark_messages_read": {
+        "name": "Berichten als gelezen markeren"
+      },
+      "save_invoices": {
+        "name": "Facturen opslaan als PDF"
+      }
     }
   },
   "services": {
@@ -430,6 +443,10 @@
     "set_power_peak_limit": {
       "name": "Vermogenspiek-limiet instellen",
       "description": "Stelt de vermogenspiek-limiet (kW) in voor slimme sturing."
+    },
+    "save_invoices": {
+      "name": "Facturen opslaan als PDF",
+      "description": "Slaat factuur-PDF's op in <config>/frank_invoices (alle, of één op id). Bestaande bestanden worden overgeslagen."
     }
   }
 }

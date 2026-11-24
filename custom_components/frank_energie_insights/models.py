@@ -762,9 +762,33 @@ def parse_tariff_components(raw: Any, moment: datetime) -> TariffComponents:
 
 
 @dataclass
+class InboxMessage:
+    id: str | None
+    title: str | None
+    body: str | None
+    status: str | None
+    created: str | None
+
+    @property
+    def unread(self) -> bool:
+        return (self.status or "").upper() in ("UNREAD", "NEW")
+
+
+def parse_inbox_messages(raw: Any) -> list[InboxMessage]:
+    if not isinstance(raw, list):
+        return []
+    return [
+        InboxMessage(x.get("id"), x.get("title"), x.get("body"), x.get("status"), x.get("createdAt"))
+        for x in raw
+        if isinstance(x, dict) and x.get("id")
+    ]
+
+
+@dataclass
 class Inbox:
     total: int | None = None
     unread: int | None = None
+    messages: list[InboxMessage] = field(default_factory=list)
     notice_active: bool | None = None
     notice_title: str | None = None
     notice_message: str | None = None
@@ -882,3 +906,24 @@ def parse_feature(raw: Any) -> Feature:
         return Feature()
     b = lambda k: raw.get(k) if isinstance(raw.get(k), bool) else None  # noqa: E731
     return Feature(b("isActivated"), b("isAvailableInCountry"), b("isAvailableOnSite"))
+
+
+# ---------------------------------------------------------------------------
+# Invoice helpers (file names, kind)
+# ---------------------------------------------------------------------------
+
+
+def is_credit(invoice: Invoice) -> bool:
+    """A negative total is a discount/credit invoice (the app calls these 'kortingsfactuur')."""
+    return invoice.total is not None and invoice.total < 0
+
+
+def invoice_filename(invoice: Invoice) -> str:
+    """A readable, filesystem-safe file name, e.g. ``Frank-factuur-2026-10-11-November-2026.pdf``."""
+    import re
+
+    kind = "kortingsfactuur" if is_credit(invoice) else "factuur"
+    day = (invoice.date or invoice.start_date or "")[:10] or "onbekend"
+    period = re.sub(r"[^A-Za-z0-9]+", "-", invoice.description or "").strip("-")
+    parts = ["Frank", kind, day] + ([period] if period else [])
+    return "-".join(parts) + ".pdf"

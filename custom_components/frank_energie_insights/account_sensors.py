@@ -199,7 +199,13 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
         _count(
             "unread_messages",
             lambda x: x.inbox.unread,
-            attrs=lambda x: {"total": x.inbox.total},
+            attrs=lambda x: {
+                "total": x.inbox.total,
+                "messages": [
+                    {"id": mm.id, "title": mm.title, "body": mm.body, "status": mm.status, "created": mm.created}
+                    for mm in x.inbox.messages
+                ],
+            },
             category=None,
         ),
         _text(
@@ -242,6 +248,10 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
             "invoice_count",
             lambda x: len(x.invoices.all) or None,
             attrs=lambda x: {
+                "entry_id": x.entry_id,
+                "current_id": x.invoices.current.id if x.invoices.current else None,
+                "previous_id": x.invoices.previous.id if x.invoices.previous else None,
+                "upcoming_id": x.invoices.upcoming.id if x.invoices.upcoming else None,
                 "invoices": [
                     {"id": i.id, "date": i.date, "period": i.description,
                      "start_date": i.start_date, "total": i.total}

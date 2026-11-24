@@ -7,7 +7,7 @@ from datetime import timedelta
 DOMAIN = "frank_energie_insights"
 
 CLIENT_NAME = "ha-frank-energie-insights"
-CLIENT_VERSION = "0.3.0"
+CLIENT_VERSION = "0.4.0"
 
 CONF_EMAIL = "email"
 CONF_SITE_REFERENCE = "site_reference"

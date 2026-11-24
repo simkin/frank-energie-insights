@@ -42,6 +42,7 @@ from .models import (
     parse_account,
     parse_certificates,
     parse_inbox,
+    parse_inbox_messages,
     parse_login_devices,
     parse_meter_exports,
     parse_average_prices,
@@ -80,7 +81,13 @@ class AccountData:
     login_devices: list[LoginDevice] = field(default_factory=list)
     meter_exports: list[MeterExport] = field(default_factory=list)
     features: dict[str, Feature] = field(default_factory=dict)
+    entry_id: str = ""
     raw: dict[str, Any] = field(default_factory=dict)
+
+
+def _with_messages(inbox: Inbox, raw: Any) -> Inbox:
+    inbox.messages = parse_inbox_messages(raw)
+    return inbox
 
 
 class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
@@ -132,6 +139,7 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
                 )
             raw_inbox = await self._optional("inbox", c.inbox_stats())
             raw_notice = await self._optional("app notice", c.app_notice())
+            raw_messages = await self._optional("inbox messages", c.inbox_messages())
             raw_trees = await self._optional("tree certificates", c.tree_certificates())
             raw_ere = await self._optional("ere certificates", c.ere_certificates(site))
             raw_devices = await self._optional("login devices", c.login_devices())
@@ -168,10 +176,11 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
             pv_summary=parse_pv_summary(raw_summary),
             feed_in=parse_feed_in_month(raw_feed_in),
             average_prices=parse_average_prices(raw_prices),
-            inbox=parse_inbox(raw_inbox, raw_notice),
+            inbox=_with_messages(parse_inbox(raw_inbox, raw_notice), raw_messages),
             certificates=parse_certificates(raw_trees, raw_ere),
             login_devices=parse_login_devices(raw_devices),
             meter_exports=parse_meter_exports(raw_exports),
             features=features,
+            entry_id=self.config_entry.entry_id if self.config_entry else "",
             raw={"month": raw_month, "resolution": raw_resolution, "pv_summary": raw_summary},
         )

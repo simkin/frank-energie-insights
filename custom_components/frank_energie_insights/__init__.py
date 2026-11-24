@@ -18,7 +18,7 @@ from .const import DOMAIN
 from .coordinator import FrankInsightsCoordinator
 from .devices import FrankDevicesCoordinator
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.SELECT, Platform.BUTTON]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -40,6 +40,9 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     from .services import async_setup_services
 
     await async_setup_services(hass)
+    from .invoices import async_setup_invoices
+
+    await async_setup_invoices(hass)
     return True
 
 

@@ -131,6 +131,15 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         )
         return {"data": data.get("smartHomeUpdateSettings")}
 
+    async def save_invoices_service(call: ServiceCall) -> dict[str, Any]:
+        from .invoices import save_invoices
+
+        runtime = _runtime(hass, call)
+        try:
+            return await save_invoices(hass, runtime, call.data.get("invoice_id"))
+        except HomeAssistantError:
+            raise
+
     reg = hass.services.async_register
     resp = SupportsResponse.ONLY
     reg(
@@ -162,3 +171,5 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         vol.Schema({vol.Required("id"): str, **ENTRY}), supports_response=resp)
     reg(DOMAIN, "set_power_peak_limit", set_power_peak_limit,
         vol.Schema({vol.Required("limit"): vol.Coerce(float), **ENTRY}), supports_response=resp)
+    reg(DOMAIN, "save_invoices", save_invoices_service,
+        vol.Schema({vol.Optional("invoice_id"): str, **ENTRY}), supports_response=resp)
