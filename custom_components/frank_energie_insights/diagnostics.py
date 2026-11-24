@@ -9,8 +9,9 @@ from homeassistant.core import HomeAssistant
 
 from . import FrankInsightsConfigEntry
 from .const import CONF_AUTH_TOKEN, CONF_EMAIL, CONF_REFRESH_TOKEN, CONF_SITE_REFERENCE
+from .privacy import scrub
 
-TO_REDACT = {CONF_EMAIL, CONF_AUTH_TOKEN, CONF_REFRESH_TOKEN, CONF_SITE_REFERENCE, "_id", "title"}
+TO_REDACT = {CONF_EMAIL, CONF_AUTH_TOKEN, CONF_REFRESH_TOKEN, CONF_SITE_REFERENCE, "_id", "title", "unique_id"}
 
 
 async def async_get_config_entry_diagnostics(
@@ -19,7 +20,7 @@ async def async_get_config_entry_diagnostics(
     """Return diagnostics: the raw API answers show what Frank has for today."""
     data = entry.runtime_data.insights.data
     account = entry.runtime_data.account.data
-    return async_redact_data(
+    report = async_redact_data(
         {
             "entry": entry.as_dict(),
             "options": dict(entry.options),
@@ -40,3 +41,5 @@ async def async_get_config_entry_diagnostics(
         },
         TO_REDACT,
     )
+    # belt and braces: whatever a new field contains, the address id and the login never leave
+    return scrub(report, [entry.data.get(CONF_SITE_REFERENCE, ""), entry.data.get(CONF_EMAIL, ""), entry.title])

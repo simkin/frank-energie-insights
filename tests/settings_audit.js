@@ -7,8 +7,10 @@ const { chromium } = require('playwright-core'); const fs = require('fs'); const
 const URL = process.env.HA_URL || 'http://homeassistant.local:8123';
 const TR = path.join(__dirname, '../custom_components/frank_energie_insights/translations');
 const EDIT = process.argv.includes('--edit');
+const EDIT_ONLY = process.argv.includes('--edit-only');
 const combos = [];
 for (const lang of ['en-GB', 'nl-NL']) for (const scheme of ['light', 'dark']) for (const width of [400, 900]) combos.push({ lang, scheme, width });
+if (EDIT_ONLY) combos.splice(0, combos.length, { lang: 'en-GB', scheme: 'light', width: 900 });
 
 const texts = (lang) => JSON.parse(fs.readFileSync(path.join(TR, lang.startsWith('nl') ? 'nl.json' : 'en.json'), 'utf8')).options.step.init;
 
@@ -50,9 +52,19 @@ const texts = (lang) => JSON.parse(fs.readFileSync(path.join(TR, lang.startsWith
     for (const x of new Set(r.trunc)) problems.push(`${tag} truncated: "${x}"`);
     if (r.overflowX) problems.push(`${tag} sideways scrolling`);
     await p.screenshot({ path: `settings-${c.lang}-${c.scheme}-${c.width}.png` });
-    if (EDIT && c.lang === 'en-GB' && c.scheme === 'light' && c.width === 900) {
-      const field = p.getByLabel(t.sections.refresh.data.interval_prices, { exact: false }).first();
-      await field.fill('45'); await p.getByRole('button', { name: /Submit|Verzenden/ }).first().click().catch(async () => { await p.getByText('Submit').first().click(); });
+    if ((EDIT || EDIT_ONLY) && c.lang === 'en-GB' && c.scheme === 'light' && c.width === 900) {
+      const label = t.sections.refresh.data.interval_prices;
+      const handle = await p.evaluateHandle((lab) => {
+        const deepInput = (root) => { for (const el of root.querySelectorAll('*')) { if (el.tagName === 'INPUT') return el; if (el.shadowRoot) { const x = deepInput(el.shadowRoot); if (x) return x; } } return null; };
+        const walk = (root) => { for (const el of root.querySelectorAll('*')) {
+          if (['HA-INPUT', 'HA-TEXTFIELD'].includes(el.tagName) && String(el.label || '').includes(lab)) { const inp = (el.shadowRoot && deepInput(el.shadowRoot)) || el.querySelector('input'); if (inp) return inp; }
+          if (el.shadowRoot) { const x = walk(el.shadowRoot); if (x) return x; } } return null; };
+        return walk(document); }, label);
+      const input = handle.asElement();
+      if (!input) { problems.push(`${tag} could not find the field "${label}" to edit`); } else {
+        await input.fill('45'); await input.dispatchEvent('change'); await p.waitForTimeout(500);
+        const btn = p.getByText(/Submit|Verzenden/).first(); await btn.click();
+      }
       await p.waitForTimeout(4000); console.log('EDIT_SUBMITTED');
     }
     console.log(`${tag} checked ${wanted.length} texts`);

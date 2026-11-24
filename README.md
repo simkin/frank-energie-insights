@@ -48,35 +48,22 @@ connecting or removing devices) is reachable with `call_operation`; see `docs/op
 
 ## Settings (Configure button)
 
-Settings > Devices & services > Frank Energie Insights > **Configure**:
+Settings > Devices & services > Frank Energie Insights > the cog next to the entry. Three groups, each field with its own help text:
 
-| Setting | Default |
-|---|---|
-| Allow changes to **contract and billing** (price interval, invoicing volume, certificates, wallets) | off |
-| Allow control of **smart devices** (battery, charging, heating, pool, solar) | off |
-| Allow **messages, exports and notification** settings | off |
-| Allow **logging out other devices** | off |
-| Cache new invoices automatically in `<config>/frank_invoices` | off |
-| Update interval: account / prices / smart devices | 60 / 30 / 15 min |
+| Group | Setting | Default |
+|---|---|---|
+| **Allow changes at Frank** | Contract and billing (price interval, invoicing volumes, certificates, wallets) | off |
+| | Smart devices (battery, charging, heating/cooling, pool, solar) | off |
+| | Messages and exports | off |
+| | Account (log out other devices) | off |
+| **Invoices and Energy dashboard** | Save new invoices automatically in the folder `frank_invoices` of your config folder | off |
+| | Import usage and costs for the Energy dashboard | on |
+| | Days to import the first time (1 to 365) | 60 |
+| **Update frequency** (collapsed) | Account and invoices / prices / smart devices, in minutes | 60 / 30 / 15 |
 
-Every changing operation belongs to one of the four categories and is refused until its category is on, even with
-`confirm: true`. Reading always works. The sensor *Write access* shows what is currently allowed.
-
-## Energy dashboard statistics
-
-Frank delivers a day's usage a day late, so the sensors alone cannot feed the Energy dashboard. The integration therefore imports
-the **hourly usage and costs** as long-term statistics (`frank_energie_insights:<series>_<site>`): electricity consumption and
-cost, gas consumption and cost, feed-in and its revenue. The first run backfills the configured number of days (default 60),
-after that every day is added once its numbers are complete and the last 3 days are re-checked, because provisional costs
-become final later. Re-running never duplicates anything. Add them in *Settings > Dashboards > Energy*
-(*Frank Electricity consumption* with *Frank Electricity cost*). Service `import_statistics` (`days`, `full`) runs it by hand;
-the option can be switched off in *Configure*.
-
-## Blueprints
-
-`blueprints/automation/frank_energie_insights/` (copy to `<config>/blueprints/automation/`, then restart or reload):
-*price below / above a threshold* (the Home Assistant version of the app's price alerts, which depend on a phone push token)
-and *run in the cheapest window* (start and end actions, optional maximum average price).
+Every changing operation belongs to one of the four groups and is refused until its group is on, even with `confirm: true`.
+Reading always works. The sensor *Write access* shows what is currently allowed. The download link of the diagnostics contains the
+options and the active update intervals (address, e-mail and tokens are scrubbed).
 
 ## Controls (entities)
 
@@ -122,6 +109,21 @@ Settings > Devices & services > Frank Energie Insights: *Reconfigure* changes th
 Live usage today (Frank has no data for today), push notifications and biometrics (phone-specific), contract
 change/moving/payments and account security (deliberately blocked), `CurrentPeriodSummary` and virtual wallets
 (not supported in NL). See `docs/feature-map.md`.
+
+## Audits
+
+Three automated audits run against a live Home Assistant (they need Chromium and `playwright-core`; credentials come from the
+environment, nothing is stored):
+
+* `tests/ui_audit.js`: every dashboard view in three widths, light and dark: console errors, sideways scrolling, truncated text,
+  error cards, unavailable tiles, empty charts.
+* `tests/settings_audit.js`: the settings dialog in Dutch and English, phone and desktop, light and dark: every label and help text is on
+  screen, no translation errors or raw keys, nothing truncated; `--edit-only` also types a value into the form.
+* `scripts/audit_settings_live.py`: every setting is switched and its effect measured (write-category matrix, update intervals,
+  statistics on/off and days, automatic invoice saving, diagnostics redaction), then the defaults are restored. Nothing here changes
+  anything at Frank.
+
+Not covered: the re-authentication step cannot be started from outside Home Assistant; its logic is the same as the reconfigure step, which is tested.
 
 ## Development
 

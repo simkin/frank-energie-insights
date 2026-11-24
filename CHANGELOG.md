@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.2
+- Invoices card: one continuous list, strictly newest first (by period, then by issue date); the current and upcoming invoices are labelled in place instead of being pulled out of order.
+- Settings page: three groups with help text under every field, shorter labels, a collapsed group for update frequency. Fixed `Translation error: UNCLOSED_TAG` (a `<config>` in a translation); a test now rejects markup in translations.
+- Every service field has a name and description in English and Dutch.
+- Diagnostics: no longer contain the address id (found by the settings audit); they now show the options and the update intervals; a scrubber replaces the address id and login in every value.
+- Audits for the settings (`tests/settings_audit.js`, `scripts/audit_settings_live.py`).
+
 ## 0.7.1
 - Invoices card: one button per invoice (Read when it is in Home Assistant, Fetch when not), sorted by the period an invoice is for (credit invoice under its regular invoice, year groups by period), clearer icons with a label. Card tests check order and one-button-per-row.
 
