@@ -382,22 +382,52 @@
         "name": "Laatst gezien"
       },
       "smart_feed_in": {
-        "name": "Slim terugleveren"
+        "name": "Slim terugleveren",
+        "state": {
+          "active": "Actief",
+          "available": "Beschikbaar",
+          "not_available": "Niet beschikbaar"
+        }
       },
       "smart_trading": {
-        "name": "Slim handelen (accu)"
+        "name": "Slim handelen (accu)",
+        "state": {
+          "active": "Actief",
+          "available": "Beschikbaar",
+          "not_available": "Niet beschikbaar"
+        }
       },
       "smart_charging": {
-        "name": "Slim laden"
+        "name": "Slim laden",
+        "state": {
+          "active": "Actief",
+          "available": "Beschikbaar",
+          "not_available": "Niet beschikbaar"
+        }
       },
       "smart_hvac": {
-        "name": "Slim verwarmen/koelen"
+        "name": "Slim verwarmen/koelen",
+        "state": {
+          "active": "Actief",
+          "available": "Beschikbaar",
+          "not_available": "Niet beschikbaar"
+        }
       },
       "smart_pools": {
-        "name": "Slim zwembad"
+        "name": "Slim zwembad",
+        "state": {
+          "active": "Actief",
+          "available": "Beschikbaar",
+          "not_available": "Niet beschikbaar"
+        }
       },
       "electricity_price_level": {
-        "name": "Stroomprijs-niveau"
+        "name": "Stroomprijs-niveau",
+        "state": {
+          "low": "Laag",
+          "normal": "Normaal",
+          "high": "Hoog"
+        }
       },
       "electricity_market_plus_now": {
         "name": "Stroom marktprijs+ nu"

@@ -93,7 +93,9 @@ def _arrival_attrs(key: str) -> Callable[[InsightsData], dict[str, Any]]:
             for d, cats in sorted(data.arrivals.items())
             if key in cats
         }
+        first = dt_util.parse_datetime(day["first_seen"]) if day.get("first_seen") else None
         return {
+            "local_time": dt_util.as_local(first).strftime("%d-%m %H:%M") if first else None,
             "date": data.yesterday_date,
             "complete_seen": day.get("complete_seen"),
             "slots": day.get("slots"),
@@ -220,6 +222,7 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
                 translation_key="data_completeness",
                 entity_category=EntityCategory.DIAGNOSTIC,
                 native_unit_of_measurement=PERCENTAGE,
+                suggested_display_precision=0,
                 state_class=SensorStateClass.MEASUREMENT,
                 value_fn=lambda data: (
                     round(data.costs_delta.completeness * 100, 1)

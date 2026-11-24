@@ -13,7 +13,7 @@
      "cards": [
       {
        "type": "heading",
-       "heading": "Stroomprijs nu",
+       "heading": "Vandaag",
        "heading_style": "title",
        "icon": "mdi:flash"
       },
@@ -382,6 +382,7 @@
          "name": "All-in",
          "type": "line",
          "color": "#4f8cff",
+         "float_precision": 4,
          "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.all_in]);"
         },
         {
@@ -389,6 +390,7 @@
          "name": "Marktprijs+",
          "type": "line",
          "color": "#9aa4b2",
+         "float_precision": 4,
          "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.market_plus]);"
         }
        ]
@@ -960,14 +962,20 @@
        "entity": "sensor.frank_insights_electricity_data_arrived_at",
        "vertical": false,
        "name": "Stroomdata binnen",
-       "icon": "mdi:clock-check-outline"
+       "icon": "mdi:clock-check-outline",
+       "state_content": [
+        "local_time"
+       ]
       },
       {
        "type": "tile",
        "entity": "sensor.frank_insights_gas_data_arrived_at",
        "vertical": false,
        "name": "Gasdata binnen",
-       "icon": "mdi:clock-check-outline"
+       "icon": "mdi:clock-check-outline",
+       "state_content": [
+        "local_time"
+       ]
       }
      ]
     }
@@ -1293,7 +1301,7 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_battery_trading",
        "vertical": false,
-       "name": "Slim handelen (accu)",
+       "name": "Slim accu",
        "icon": "mdi:home-battery"
       },
       {

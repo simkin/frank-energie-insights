@@ -185,6 +185,8 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
         InsightsSensorDescription(
             key="electricity_price_level",
             translation_key="electricity_price_level",
+            device_class=SensorDeviceClass.ENUM,
+            options=["low", "normal", "high"],
             value_fn=_level("electricity"),
             available_fn=lambda data: _level("electricity")(data) is not None,
             tick=True,

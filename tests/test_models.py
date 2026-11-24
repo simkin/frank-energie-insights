@@ -263,3 +263,13 @@ def test_price_levels_terciles_and_average_hourly():
     avg = m.parse_average_prices({"electricity": {"averageAllInPrice": 0.3, "averageMarketPricePlus": 0.2, "perUnit": "KWH",
                                                    "items": [{"from": "2026-11-23T00:00:00Z", "averageAllInPrice": 0.31, "averageMarketPricePlus": 0.21}, "x"]}})
     assert avg.market_plus["electricity"] == 0.2 and avg.hourly["electricity"][0]["all_in"] == 0.31
+
+
+def test_enum_sensor_values_match_their_declared_options():
+    from custom_components.frank_energie_insights import models as m
+
+    options = {"active", "available", "not_available"}
+    for raw in ({"isActivated": True}, {"isActivated": False, "isAvailableInCountry": True, "isAvailableOnSite": True},
+                {"isActivated": False, "isAvailableInCountry": False, "isAvailableOnSite": True}):
+        assert m.parse_feature(raw).state in options
+    assert set(m.price_levels([]).values()) <= {"low", "normal", "high"}

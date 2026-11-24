@@ -88,6 +88,19 @@ def _text(key: str, fn, *, attrs=None, category=EntityCategory.DIAGNOSTIC):  # n
     )
 
 
+def _enum(key: str, options: list[str], fn, *, attrs=None):  # noqa: ANN001, ANN202
+    return InsightsSensorDescription(
+        key=key,
+        translation_key=key,
+        device_class=SensorDeviceClass.ENUM,
+        options=options,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=fn,
+        attrs_fn=attrs,
+        available_fn=lambda data: fn(data) is not None,
+    )
+
+
 def _count(key: str, fn, *, attrs=None, category=EntityCategory.DIAGNOSTIC):  # noqa: ANN001, ANN202
     return InsightsSensorDescription(
         key=key,
@@ -192,6 +205,7 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
             translation_key="estimated_feed_in",
             device_class=SensorDeviceClass.ENERGY,
             native_unit_of_measurement=KWH,
+            suggested_display_precision=0,
             entity_category=EntityCategory.DIAGNOSTIC,
             value_fn=lambda x: (c.estimated_feed_in if (c := _elec(x)) else None),
             available_fn=lambda x: (c := _elec(x)) is not None and c.estimated_feed_in is not None,
@@ -271,8 +285,9 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
     )
     for fname in FEATURES:
         d.append(
-            _text(
+            _enum(
                 f"smart_{fname}",
+                ["active", "available", "not_available"],
                 lambda x, n=fname: (f.state if (f := x.features.get(n)) else None),
                 attrs=lambda x, n=fname: (
                     {
@@ -292,6 +307,7 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
                 translation_key=f"{key}_invoicing_volume",
                 device_class=SensorDeviceClass.ENERGY if key != "gas" else SensorDeviceClass.GAS,
                 native_unit_of_measurement=VOLUME_UNITS[key],
+                suggested_display_precision=0,
                 state_class=None,
                 value_fn=lambda x, k=key: (v.invoicing_volume if (v := x.volumes.categories.get(k)) else None),
                 attrs_fn=lambda x, k=key: (

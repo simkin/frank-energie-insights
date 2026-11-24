@@ -382,22 +382,52 @@
         "name": "Last seen"
       },
       "smart_feed_in": {
-        "name": "Smart feed-in"
+        "name": "Smart feed-in",
+        "state": {
+          "active": "Active",
+          "available": "Available",
+          "not_available": "Not available"
+        }
       },
       "smart_trading": {
-        "name": "Smart battery trading"
+        "name": "Smart battery trading",
+        "state": {
+          "active": "Active",
+          "available": "Available",
+          "not_available": "Not available"
+        }
       },
       "smart_charging": {
-        "name": "Smart charging"
+        "name": "Smart charging",
+        "state": {
+          "active": "Active",
+          "available": "Available",
+          "not_available": "Not available"
+        }
       },
       "smart_hvac": {
-        "name": "Smart heating/cooling"
+        "name": "Smart heating/cooling",
+        "state": {
+          "active": "Active",
+          "available": "Available",
+          "not_available": "Not available"
+        }
       },
       "smart_pools": {
-        "name": "Smart pool"
+        "name": "Smart pool",
+        "state": {
+          "active": "Active",
+          "available": "Available",
+          "not_available": "Not available"
+        }
       },
       "electricity_price_level": {
-        "name": "Electricity price level"
+        "name": "Electricity price level",
+        "state": {
+          "low": "Low",
+          "normal": "Normal",
+          "high": "High"
+        }
       },
       "electricity_market_plus_now": {
         "name": "Electricity market price+ now"

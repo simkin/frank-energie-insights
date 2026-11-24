@@ -63,7 +63,7 @@ invoice_card = {"type": "custom:mushroom-template-card", "grid_options": FULL, "
                 "tap_action": {"action": "navigate", "navigation_path": "/frank-energie/facturen"}}
 
 today = [
-    sec(head("Stroomprijs nu", "mdi:flash"), hero,
+    sec(head("Vandaag", "mdi:flash"), hero,
         tile("electricity_cheapest_moment_today", "Goedkoopst vandaag", "mdi:arrow-down-bold", state_content=["local_time"]),
         tile("electricity_most_expensive_moment_today", "Duurst vandaag", "mdi:arrow-up-bold", state_content=["local_time"]),
         tile("electricity_price_average_today", "Gemiddeld vandaag", "mdi:chart-line-variant"),
@@ -83,9 +83,9 @@ prices = [
          "header": {"show": True, "title": "Marktprijs+ en all-in", "show_states": False}, "now": {"show": True, "label": "Nu", "color": "#4f8cff"},
          "apex_config": {"chart": {"height": 220, "width": "100%"}, "stroke": {"curve": "stepline", "width": 3}, "legend": {"show": True},
                          "xaxis": {"type": "datetime", "labels": {"datetimeUTC": False, "format": "HH:mm"}}, "yaxis": {"decimalsInFloat": 2}},
-         "series": [{"entity": P + "electricity_price_now_all_in", "name": "All-in", "type": "line", "color": "#4f8cff",
+         "series": [{"entity": P + "electricity_price_now_all_in", "name": "All-in", "type": "line", "color": "#4f8cff", "float_precision": 4,
                      "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.all_in]);"},
-                    {"entity": P + "electricity_price_now_all_in", "name": "Marktprijs+", "type": "line", "color": "#9aa4b2",
+                    {"entity": P + "electricity_price_now_all_in", "name": "Marktprijs+", "type": "line", "color": "#9aa4b2", "float_precision": 4,
                      "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.market_plus]);"}]}),
     sec(head("Gas", "mdi:fire"),
         tile("gas_price_now_all_in", "All-in nu", "mdi:fire"), tile("gas_price_next_slot", "Straks", "mdi:fire-circle"),
@@ -119,7 +119,7 @@ insights = [
         md("Het moment waarop je energie verbruikt bepaalt je gemiddelde prijs. Gemiddelde Marktprijs+ gisteren, gewogen naar jouw verbruik."),
         tile("electricity_average_price_yesterday", "Stroom (all-in)", "mdi:flash"), tile("gas_average_price_yesterday", "Gas (all-in)", "mdi:fire"),
         hours_chart("Gemiddelde Marktprijs+ per uur gisteren", "electricity_average_price_yesterday", "market_plus", "Marktprijs+", "#7c5cff", ctype="line", height=200),
-        tile("electricity_data_arrived_at", "Stroomdata binnen", "mdi:clock-check-outline"), tile("gas_data_arrived_at", "Gasdata binnen", "mdi:clock-check-outline")),
+        tile("electricity_data_arrived_at", "Stroomdata binnen", "mdi:clock-check-outline", state_content=["local_time"]), tile("gas_data_arrived_at", "Gasdata binnen", "mdi:clock-check-outline", state_content=["local_time"])),
 ]
 invoices = [
     sec(head("Facturen", "mdi:file-document-outline"),
@@ -149,7 +149,7 @@ smart = [
                          "xaxis": {"type": "datetime", "labels": {"datetimeUTC": False, "format": "d MMM"}}},
          "series": [dgen("fed_back_this_month", "Resultaat", "result", "column", "#f5c518")]}),
     sec(head("Slimme functies van je account", "mdi:lightning-bolt-circle"),
-        tile("smart_feed_in", "Slim terugleveren", "mdi:solar-power"), tile("smart_battery_trading", "Slim handelen (accu)", "mdi:home-battery"),
+        tile("smart_feed_in", "Slim terugleveren", "mdi:solar-power"), tile("smart_battery_trading", "Slim accu", "mdi:home-battery"),
         tile("smart_charging", "Slim laden", "mdi:ev-station"), tile("smart_heating_cooling", "Slim verwarmen", "mdi:heat-pump"), tile("smart_pool", "Slim zwembad", "mdi:pool"),
         md("Apparaten (accu, laadpaal, auto, warmtepomp, zwembad) verschijnen vanzelf als eigen apparaat zodra Frank ze voor je account activeert.")),
 ]
