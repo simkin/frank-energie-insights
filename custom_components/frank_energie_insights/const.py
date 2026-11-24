@@ -7,7 +7,7 @@ from datetime import timedelta
 DOMAIN = "frank_energie_insights"
 
 CLIENT_NAME = "ha-frank-energie-insights"
-CLIENT_VERSION = "0.2.0"
+CLIENT_VERSION = "0.3.0"
 
 CONF_EMAIL = "email"
 CONF_SITE_REFERENCE = "site_reference"
@@ -21,3 +21,9 @@ UPDATE_INTERVAL_COMPLETE = timedelta(minutes=60)
 
 # Account data (invoices, volumes, smart feed-in results) changes slowly.
 UPDATE_INTERVAL_ACCOUNT = timedelta(hours=1)
+
+# Prices: today's slots are static, tomorrow's appear in the afternoon; refresh every 30 minutes.
+UPDATE_INTERVAL_PRICES = timedelta(minutes=30)
+
+# Smart devices (state of charge, charging state) change during the day.
+UPDATE_INTERVAL_DEVICES = timedelta(minutes=15)

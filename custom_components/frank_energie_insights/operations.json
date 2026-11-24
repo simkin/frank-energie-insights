@@ -1,0 +1,1089 @@
+{
+"AccountMenuLinks": {
+"document": "query AccountMenuLinks { accountMenuLinks { icon label subtitle url } }",
+"type": "query",
+"variables": {}
+},
+"ActualAndExpectedMeterReadings": {
+"document": "query ActualAndExpectedMeterReadings($date: String!, $siteReference: String!) { actualAndExpectedMeterReadings(date: $date, siteReference: $siteReference) { _id actualHourReadings expectedHourReadings completenessPercentage } }",
+"type": "query",
+"variables": {
+"date": "String!",
+"siteReference": "String!"
+}
+},
+"AppNotice": {
+"document": "query AppNotice { appNotice { active link { label url } message title } }",
+"type": "query",
+"variables": {}
+},
+"AppVersion": {
+"document": "query AppVersion { appVersion { ios { version } android { version } } }",
+"type": "query",
+"variables": {}
+},
+"ContactLinks": {
+"document": "query ContactLinks { contactLinks { icon label subtitle url } }",
+"type": "query",
+"variables": {}
+},
+"ContractGetContractCancellationUrl": {
+"document": "query ContractGetContractCancellationUrl { contractGetContractCancellationUrl { url } }",
+"type": "query",
+"variables": {}
+},
+"ContractGetContractMovingUrl": {
+"document": "query ContractGetContractMovingUrl { contractGetContractMovingUrl { url } }",
+"type": "query",
+"variables": {}
+},
+"ContractPriceResolutionRequestChange": {
+"document": "mutation ContractPriceResolutionRequestChange($connectionId: String!, $resolution: PriceResolution!) { contractPriceResolutionRequestChange( connectionId: $connectionId resolution: $resolution ) { data { effectiveDate } reason success } }",
+"type": "mutation",
+"variables": {
+"connectionId": "String!",
+"resolution": "PriceResolution!"
+}
+},
+"ContractPriceResolutionState": {
+"document": "query ContractPriceResolutionState($connectionId: String!) { contractPriceResolutionState(connectionId: $connectionId) { activeOption availableOptions changeRequestEffectiveDate isChangeRequestPossible upcomingChange upcomingChangeEffectiveDate } }",
+"type": "query",
+"variables": {
+"connectionId": "String!"
+}
+},
+"CostsDelta": {
+"document": "query CostsDelta($costsDeltaType: EnumCostsDeltaType!, $siteReference: String!) { costsDelta(type: $costsDeltaType, siteReference: $siteReference) { _id expectedCostsTotal actualCostsTotal items { _id date expectedCosts actualCosts } meterReadingDayCompleteness gasExcluded } }",
+"type": "query",
+"variables": {
+"costsDeltaType": "EnumCostsDeltaType!",
+"siteReference": "String!"
+}
+},
+"CreateMeterReadingsExport": {
+"document": "mutation CreateMeterReadingsExport($EAN: String!, $period: String!, $format: ExportFormat) { createMeterReadingsExport(EAN: $EAN, period: $period, format: $format) { EAN createdAt filename id key period segment status updatedAt } }",
+"type": "mutation",
+"variables": {
+"EAN": "String!",
+"format": "ExportFormat",
+"period": "String!"
+}
+},
+"CreatePushNotificationPriceAlert": {
+"document": "mutation CreatePushNotificationPriceAlert($input: CreatePushNotificationPriceAlertInput!) { createPushNotificationPriceAlert(input: $input) { id PushNotificationPriceAlerts { id isEnabled type weekdays } } }",
+"type": "mutation",
+"variables": {
+"input": "CreatePushNotificationPriceAlertInput!"
+}
+},
+"CurrentPeriodSummary": {
+"document": "query CurrentPeriodSummary($siteReference: String!) { currentPeriodSummary(siteReference: $siteReference) { currentPeriodStartDate electricity { unit usage } feedIn { unit usage } gas { unit usage } lastMeterReadingDate meterReadingDayCompleteness previousPeriodInvoice { id invoiceDate totalAmount } } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"DeleteMeterReadingsExport": {
+"document": "mutation DeleteMeterReadingsExport($id: String!) { deleteMeterReadingsExport(id: $id) }",
+"type": "mutation",
+"variables": {
+"id": "String!"
+}
+},
+"DeleteSmartBattery": {
+"document": "mutation DeleteSmartBattery($deviceId: String!) { deleteSmartBattery(deviceId: $deviceId) { success } }",
+"type": "mutation",
+"variables": {
+"deviceId": "String!"
+}
+},
+"DisableSmartTrading": {
+"document": "mutation DisableSmartTrading { disableSmartTrading { success } }",
+"type": "mutation",
+"variables": {}
+},
+"DocumentContract": {
+"document": "query DocumentContract($connectionId: String!) { documentContract(connectionId: $connectionId) { id url expiresAt } }",
+"type": "query",
+"variables": {
+"connectionId": "String!"
+}
+},
+"EnodeChargers": {
+"document": "query EnodeChargers($siteReference: String!) { enodeChargers(siteReference: $siteReference) { canSmartCharge chargeSettings { calculatedDeadline capacity congestionSteeringEnabled deadline hourFriday hourMonday hourSaturday hourSunday hourThursday hourTuesday hourWednesday id initialCharge initialChargeTimestamp isSmartChargingEnabled isSolarChargingEnabled maxChargeLimit minChargeLimit } chargeState { batteryCapacity batteryLevel chargeLimit chargeRate chargeTimeRemaining isCharging isFullyCharged isPluggedIn lastUpdated powerDeliveryState range } gridCongestionStatus id information { brand model year } interventions { description title } isReachable lastSeen } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"EnodeDeleteCharger": {
+"document": "mutation EnodeDeleteCharger($chargerId: String!) { enodeDeleteCharger(chargerId: $chargerId) }",
+"type": "mutation",
+"variables": {
+"chargerId": "String!"
+}
+},
+"EnodeDeleteVehicle": {
+"document": "mutation EnodeDeleteVehicle($vehicleId: String!) { enodeDeleteVehicle(vehicleId: $vehicleId) }",
+"type": "mutation",
+"variables": {
+"vehicleId": "String!"
+}
+},
+"EnodeDisableSmartCharging": {
+"document": "mutation EnodeDisableSmartCharging { enodeDisableSmartCharging }",
+"type": "mutation",
+"variables": {}
+},
+"EnodeEnableSmartCharging": {
+"document": "mutation EnodeEnableSmartCharging { enodeEnableSmartCharging { userId } }",
+"type": "mutation",
+"variables": {}
+},
+"EnodeLinkCharger": {
+"document": "mutation EnodeLinkCharger { enodeLinkCharger { token } }",
+"type": "mutation",
+"variables": {}
+},
+"EnodeLinkVehicle": {
+"document": "mutation EnodeLinkVehicle { enodeLinkVehicle { token } }",
+"type": "mutation",
+"variables": {}
+},
+"EnodeLocations": {
+"document": "query EnodeLocations { enodeLocations { id latitude longitude name } }",
+"type": "query",
+"variables": {}
+},
+"EnodeSessionDetails": {
+"document": "query EnodeSessionDetails($sessionId: String!) { enodeSessionDetails(sessionId: $sessionId) { previousSessionId nextSessionId totalChargedEnergy totalCosts totalSavings totalBonus sessionStart sessionEnd initialCharge endCharge isEligibleForBonus isManaged locationId chargingLocation status deviceType deviceName intervalPriceType rows { intervalStart intervalEnd intervalDate startCharge endCharge chargedEnergy price costs savings bonus batteryCapacity minutesCharging isCongestion vehicleConfig { deadline minimumChargeLimit maximumChargeLimit isSolarChargingEnabled isSmartChargingEnabled initialCharge initialChargeTimestamp } } } }",
+"type": "query",
+"variables": {
+"sessionId": "String!"
+}
+},
+"EnodeSessions": {
+"document": "query EnodeSessions($date: SessionsDateFilter) { enodeSessions(date: $date) { previousSessionStart nextSessionStart totalChargedEnergy totalCosts totalSavings totalBonus totalCongestionCompensation { amount isProvisional } totalSmartChargingBonus rows { sessionId isManaged sessionStart sessionEnd status chargedEnergy costs deviceId locationId initialCharge endCharge batteryCapacity savings bonus userCompensation isEligibleForBonus vehicleConfig { deadline minimumChargeLimit maximumChargeLimit isSolarChargingEnabled isSmartChargingEnabled initialCharge initialChargeTimestamp } } } }",
+"type": "query",
+"variables": {
+"date": "SessionsDateFilter"
+}
+},
+"EnodeSummary": {
+"document": "query EnodeSummary { enodeSummary { firstSessionStart lastSessionStart totalResult } }",
+"type": "query",
+"variables": {}
+},
+"EnodeUpdateAllVehicleChargeSettings": {
+"document": "mutation EnodeUpdateAllVehicleChargeSettings($input: EnodeUpdateAllVehicleChargeSettingsInputType!) { enodeUpdateAllVehicleChargeSettings(input: $input) }",
+"type": "mutation",
+"variables": {
+"input": "EnodeUpdateAllVehicleChargeSettingsInputType!"
+}
+},
+"EnodeUpdateChargerChargeSettings": {
+"document": "mutation EnodeUpdateChargerChargeSettings($input: EnodeUpdateChargerChargeSettingsInputType!) { enodeUpdateChargerChargeSettings(input: $input) }",
+"type": "mutation",
+"variables": {
+"input": "EnodeUpdateChargerChargeSettingsInputType!"
+}
+},
+"EnodeUpdateVehicleChargeSettings": {
+"document": "mutation EnodeUpdateVehicleChargeSettings($input: EnodeUpdateVehicleChargeSettingsInputType!) { enodeUpdateVehicleChargeSettings(input: $input) }",
+"type": "mutation",
+"variables": {
+"input": "EnodeUpdateVehicleChargeSettingsInputType!"
+}
+},
+"EnodeVehicles": {
+"document": "query EnodeVehicles { enodeVehicles { canSmartCharge chargeSettings { calculatedDeadline congestionSteeringEnabled deadline hourFriday hourMonday hourSaturday hourSunday hourThursday hourTuesday hourWednesday id isSmartChargingEnabled isSolarChargingEnabled maxChargeLimit minChargeLimit } chargeState { batteryCapacity batteryLevel chargeLimit chargeRate chargeTimeRemaining isCharging isFullyCharged isPluggedIn lastUpdated powerDeliveryState range } gridCongestionStatus id information { __typename brand model year displayName } interventions { description title } isReachable lastSeen } }",
+"type": "query",
+"variables": {}
+},
+"EreCertificates": {
+"document": "query EreCertificates($siteReference: String!) { ereCertificates(siteReference: $siteReference) { computedAt copyKey failureReason isActivated isAvailableInCountry isAvailableOnSite isRetryable isDraftReopenable isWithdrawable jouloAccountUrl jouloStopSharingUrl lifetimeRealizedNetEur status submittedAt years } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"EreCertificatesAuthLink": {
+"document": "mutation EreCertificatesAuthLink { ereCertificatesAuthLink { authUrl copyKey expiresIn notClaimableReason } }",
+"type": "mutation",
+"variables": {}
+},
+"EreCertificatesQuarters": {
+"document": "query EreCertificatesQuarters($siteReference: String!, $year: Int!) { ereCertificates(siteReference: $siteReference) { quarters(year: $year) { final quarter realizedNetEur } } }",
+"type": "query",
+"variables": {
+"siteReference": "String!",
+"year": "Int!"
+}
+},
+"EreCertificatesRegister": {
+"document": "mutation EreCertificatesRegister($agreed: Boolean!, $siteReference: String!) { ereCertificatesRegister(agreed: $agreed, siteReference: $siteReference) { authUrl copyKey failureReason notClaimableReason retryable status } }",
+"type": "mutation",
+"variables": {
+"agreed": "Boolean!",
+"siteReference": "String!"
+}
+},
+"EreCertificatesWithdrawConsent": {
+"document": "mutation EreCertificatesWithdrawConsent { ereCertificatesWithdrawConsent { status success } }",
+"type": "mutation",
+"variables": {}
+},
+"GetMeterReadingsExportPresignedUrl": {
+"document": "mutation GetMeterReadingsExportPresignedUrl($id: String!) { getMeterReadingsExportPresignedUrl(id: $id) { url } }",
+"type": "mutation",
+"variables": {
+"id": "String!"
+}
+},
+"GridCongestionSaveConsent": {
+"document": "mutation GridCongestionSaveConsent($agreed: Boolean!) { gridCongestionSaveConsent(agreed: $agreed) { success } }",
+"type": "mutation",
+"variables": {
+"agreed": "Boolean!"
+}
+},
+"HelpSearch": {
+"document": "query HelpSearch($query: String!, $language: String!, $limit: Int, $origin: HelpSearchOrigin) { helpSearch(query: $query, language: $language, limit: $limit, origin: $origin) { id results { articleId title description heading snippet { match text } url } } }",
+"type": "query",
+"variables": {
+"language": "String!",
+"limit": "Int",
+"origin": "HelpSearchOrigin",
+"query": "String!"
+}
+},
+"HelpSearchSuggestions": {
+"document": "query HelpSearchSuggestions($prefix: String!, $language: String!) { helpSearchSuggestions(prefix: $prefix, language: $language) { articles { articleId title url } questions { label questionId } } }",
+"type": "query",
+"variables": {
+"language": "String!",
+"prefix": "String!"
+}
+},
+"InboxMarkMessagesAsRead": {
+"document": "mutation InboxMarkMessagesAsRead($ids: [String!]!) { inboxMarkMessagesAsRead(input: {ids: $ids}) { success updatedIds } }",
+"type": "mutation",
+"variables": {
+"ids": "[String!]!"
+}
+},
+"InboxMessageStats": {
+"document": "query InboxMessageStats { inboxMessageStats { totalMessages unreadMessages } }",
+"type": "query",
+"variables": {}
+},
+"InboxMessages": {
+"document": "query InboxMessages($limit: Int, $cursor: String) { inboxMessages(limit: $limit, cursor: $cursor) { inboxMessages { id body status title createdAt } meta { nextCursor } } }",
+"type": "query",
+"variables": {
+"cursor": "String",
+"limit": "Int"
+}
+},
+"InvoicePdfUrl": {
+"document": "query InvoicePdfUrl($invoiceId: String!) { invoicePdfUrl(invoiceId: $invoiceId) { id url expiresAt } }",
+"type": "query",
+"variables": {
+"invoiceId": "String!"
+}
+},
+"InvoicePeriods": {
+"document": "query InvoicePeriods($siteReference: String!) { invoicePeriods(siteReference: $siteReference) { invoicePeriods { endDate isCurrent startDate } } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"Invoices": {
+"document": "query Invoices($siteReference: String!) { invoices(siteReference: $siteReference) { _id previousPeriodInvoice { id invoiceDate periodDescription startDate totalAmount } currentPeriodInvoice { id invoiceDate periodDescription startDate totalAmount } upcomingPeriodInvoice { id invoiceDate periodDescription startDate totalAmount } allInvoices { id invoiceDate periodDescription startDate totalAmount } } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"InvoicingVolumeExpectedCosts": {
+"document": "query InvoicingVolumeExpectedCosts($input: InvoicingVolumeExpectedCostsInput!) { invoicingVolumeExpectedCosts(input: $input) { current { months { label totalAmount } perMonthPrice totalPrice } new { months { label totalAmount } perMonthPrice totalPrice } } }",
+"type": "query",
+"variables": {
+"input": "InvoicingVolumeExpectedCostsInput!"
+}
+},
+"InvoicingVolumeHistory": {
+"document": "query InvoicingVolumeHistory($siteReference: String!) { invoicingVolumeHistory(siteReference: $siteReference) { electricity { invoicingVolume unit } feedIn { invoicingVolume unit } gas { invoicingVolume unit } status submittedAt } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"InvoicingVolumeRequestUpdate": {
+"document": "mutation InvoicingVolumeRequestUpdate($input: RequestUpdateInvoicingVolumesInput!) { invoicingVolumeRequestUpdate(input: $input) { message status } }",
+"type": "mutation",
+"variables": {
+"input": "RequestUpdateInvoicingVolumesInput!"
+}
+},
+"InvoicingVolumes": {
+"document": "query InvoicingVolumes($siteReference: String!) { invoicingVolumes(siteReference: $siteReference) { canBeUpdatedFrom electricity { gridOperatorVolume invoicingVolume unit maxDeviationRange minVolume } feedIn { gridOperatorVolume invoicingVolume unit maxDeviationRange minVolume } gas { gridOperatorVolume invoicingVolume unit maxDeviationRange minVolume } } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"MarketPrices": {
+"document": "query MarketPrices($date: String!, $siteReference: String!) { customerMarketPrices(date: $date, siteReference: $siteReference) { id averageElectricityPrices { averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit isWeighted } electricityPrices { id from till date resolution marketPrice marketPricePlus allInPrice perUnit priceReference marketPricePlusComponents { name value } allInPriceComponents { name value } } gasPrices { id from till date resolution marketPrice marketPricePlus allInPrice perUnit marketPricePlusComponents { name value } allInPriceComponents { name value } } } }",
+"type": "query",
+"variables": {
+"date": "String!",
+"siteReference": "String!"
+}
+},
+"MarketPricesAvailable": {
+"document": "query MarketPricesAvailable($date: String!, $resolution: PriceResolution) { marketPricesAvailable(date: $date, resolution: $resolution) }",
+"type": "query",
+"variables": {
+"date": "String!",
+"resolution": "PriceResolution"
+}
+},
+"Me": {
+"document": "query Me($siteReference: String) { me { ...UserFields } } fragment UserFields on User { id email countryCode advancedPaymentAmount(siteReference: $siteReference) treesCount hasInviteLink hasCO2Compensation createdAt InviteLinkUser { id fromName slug treesAmountPerConnection discountPerConnection } connections(siteReference: $siteReference) { id connectionId EAN segment status contractStatus estimatedFeedIn firstMeterReadingDate lastMeterReadingDate meterType externalDetails { gridOperator address { city houseNumber houseNumberAddition street zipCode } contract { startDate endDate contractType productName tariffChartId } } } externalDetails { reference person { firstName lastName } contact { emailAddress phoneNumber mobileNumber } address { addressFormatted } mailingAddress { addressFormatted block city door floor houseNumber houseNumberAddition stair street zipCode } debtor { bankAccountNumber preferredAutomaticCollectionDay } } PushNotificationPriceAlerts { id isEnabled type weekdays } UserSettings { id disabledHapticFeedback language smartPushNotifications } activePaymentAuthorization { id mandateId signedAt bankAccountNumber givenAtSignup } meterReadingExportPeriods(siteReference: $siteReference) { EAN cluster segment from till period type } websiteUrl customerSupportEmail smartTradingEmail }",
+"type": "query",
+"variables": {
+"siteReference": "String"
+}
+},
+"MeterReadingsExports": {
+"document": "query MeterReadingsExports($skip: Int, $siteReference: String!) { meterReadingsExports(skip: $skip, siteReference: $siteReference) { EAN createdAt filename id key period segment status updatedAt } }",
+"type": "query",
+"variables": {
+"siteReference": "String!",
+"skip": "Int"
+}
+},
+"MonthInsights": {
+"document": "query MonthInsights($date: String!, $siteReference: String!) { monthInsights(date: $date, siteReference: $siteReference) { _id expectedCosts expectedCostsGas expectedCostsFixed expectedCostsElectricity expectedCostsFeedIn expectedCostsUntilLastMeterReading actualCostsUntilLastMeterReading lastMeterReadingDate invoiceId gasDifference { actualUsage actualAverageUnitPrice actualCosts expectedUsage expectedAverageUnitPrice expectedCosts unit } electricityDifference { actualUsage actualAverageUnitPrice actualCosts expectedUsage expectedAverageUnitPrice expectedCosts unit } feedInDifference { actualUsage actualAverageUnitPrice actualCosts expectedUsage expectedAverageUnitPrice expectedCosts unit } meterReadingDayCompleteness gasExcluded } }",
+"type": "query",
+"variables": {
+"date": "String!",
+"siteReference": "String!"
+}
+},
+"MonthSummary": {
+"document": "query MonthSummary($siteReference: String!) { monthSummary(siteReference: $siteReference) { _id lastMeterReadingDate expectedCostsUntilLastMeterReadingDate actualCostsUntilLastMeterReadingDate meterReadingDayCompleteness gasExcluded } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"MyDevices": {
+"document": "query MyDevices($currentInstallationId: String) { myDevices(currentInstallationId: $currentInstallationId) { id platform deviceName appVersion osVersion brand model lastActiveAt lastActiveLocation sessionExpiresAt sessionCreatedAt isCurrentDevice } }",
+"type": "query",
+"variables": {
+"currentInstallationId": "String"
+}
+},
+"NonDynamicContractPrices": {
+"document": "query NonDynamicContractPrices($siteReference: String!, $date: String) { nonDynamicContractPrices(siteReference: $siteReference, date: $date) { electricity { price perUnit } gas { price perUnit } } }",
+"type": "query",
+"variables": {
+"date": "String",
+"siteReference": "String!"
+}
+},
+"PeriodUsageAndCosts": {
+"document": "query PeriodUsageAndCosts($date: String!, $siteReference: String!) { periodUsageAndCosts(date: $date, siteReference: $siteReference) { _id gas { usageTotal costsTotal costsTotalProvisional unit items { date from till granularity usage costs costsProvisional unit } } electricity { usageTotal costsTotal costsTotalProvisional unit items { date from till granularity usage costs costsProvisional unit } } feedIn { usageTotal costsTotal costsTotalProvisional unit items { date from till granularity usage costs costsProvisional unit } } } }",
+"type": "query",
+"variables": {
+"date": "String!",
+"siteReference": "String!"
+}
+},
+"PushNotificationPriceThresholdAlert": {
+"document": "query PushNotificationPriceThresholdAlert { pushNotificationPriceThresholdAlert { id isEnabled threshold } }",
+"type": "query",
+"variables": {}
+},
+"QuickscanProductLinks": {
+"document": "query QuickscanProductLinks { quickscanProductLinks { icon label subtitle url } }",
+"type": "query",
+"variables": {}
+},
+"RateCardDocument": {
+"document": "query RateCardDocument($documentId: Int!) { rateCardDocument(documentId: $documentId) { id url expiresAt } }",
+"type": "query",
+"variables": {
+"documentId": "Int!"
+}
+},
+"RevokeAllOtherDevices": {
+"document": "mutation RevokeAllOtherDevices($currentInstallationId: String!) { revokeAllOtherDevices(currentInstallationId: $currentInstallationId) }",
+"type": "mutation",
+"variables": {
+"currentInstallationId": "String!"
+}
+},
+"RevokeDevice": {
+"document": "mutation RevokeDevice($appDeviceId: String!) { revokeDevice(appDeviceId: $appDeviceId) }",
+"type": "mutation",
+"variables": {
+"appDeviceId": "String!"
+}
+},
+"SessionPrices": {
+"document": "query SessionPrices($date1: String!, $date2: String!, $siteReference: String!) { customerMarketPricesDate1: customerMarketPrices( date: $date1 siteReference: $siteReference ) { id electricityPrices { id from till date marketPrice marketPriceTax consumptionSourcingMarkupPrice energyTax perUnit } } customerMarketPricesDate2: customerMarketPrices( date: $date2 siteReference: $siteReference ) { id electricityPrices { id from till date marketPrice marketPriceTax consumptionSourcingMarkupPrice energyTax perUnit } } }",
+"type": "query",
+"variables": {
+"date1": "String!",
+"date2": "String!",
+"siteReference": "String!"
+}
+},
+"SmartBatteries": {
+"document": "query SmartBatteries($siteReference: String!) { smartBatteries(siteReference: $siteReference) { brand capacity createdAt externalReference id maxChargePower maxDischargePower onboardingStatus provider settings { congestionSteeringEnabled } updatedAt } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"SmartBattery": {
+"document": "query SmartBattery($deviceId: String!) { smartBattery(deviceId: $deviceId) { brand capacity createdAt externalReference id maxChargePower maxDischargePower onboardingStatus provider updatedAt settings { batteryMode createdAt effectiveTill imbalanceTradingStrategy selfConsumptionTradingThresholdPrice tradingAlgorithm updatedAt requestedUpdate { batteryMode effectiveFrom imbalanceTradingStrategy } } } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartBatteryCompleteConnectingBattery": {
+"document": "mutation SmartBatteryCompleteConnectingBattery($brand: String, $checkCode: String, $deviceId: String, $ean: String!, $provider: String!, $redirectUrl: String, $sessionId: String) { smartBatteryCompleteConnectingBattery( brand: $brand checkCode: $checkCode deviceId: $deviceId ean: $ean provider: $provider redirectUrl: $redirectUrl sessionId: $sessionId ) { reason sessionId success } }",
+"type": "mutation",
+"variables": {
+"brand": "String",
+"checkCode": "String",
+"deviceId": "String",
+"ean": "String!",
+"provider": "String!",
+"redirectUrl": "String",
+"sessionId": "String"
+}
+},
+"SmartBatteryDismissConnectRequest": {
+"document": "mutation SmartBatteryDismissConnectRequest($connectRequestId: String!) { smartBatteryDismissConnectRequest(connectRequestId: $connectRequestId) { reason success } }",
+"type": "mutation",
+"variables": {
+"connectRequestId": "String!"
+}
+},
+"SmartBatteryGetConnectRequestDevices": {
+"document": "query SmartBatteryGetConnectRequestDevices($sessionId: String!) { smartBatteryConnectRequestDevices(sessionId: $sessionId) { deviceId subtitle title } }",
+"type": "query",
+"variables": {
+"sessionId": "String!"
+}
+},
+"SmartBatteryGetConnectRequests": {
+"document": "query SmartBatteryGetConnectRequests { smartBatteryConnectRequests { brand error id status } }",
+"type": "query",
+"variables": {}
+},
+"SmartBatterySendMessage": {
+"document": "mutation SmartBatterySendMessage($body: String!, $brand: String, $cluster: String, $context: String!, $ean: String) { smartBatterySendMessage( body: $body brand: $brand cluster: $cluster context: $context ean: $ean ) { reason success } }",
+"type": "mutation",
+"variables": {
+"body": "String!",
+"brand": "String",
+"cluster": "String",
+"context": "String!",
+"ean": "String"
+}
+},
+"SmartBatterySession": {
+"document": "query SmartBatterySession($date: String!, $deviceId: String!) { smartBatterySession(date: $date, deviceId: $deviceId) { bonus breakdownCongestionCompensation { amount isProvisional } breakdownDiscountInvoice breakdownEpexCorrection breakdownFrankSlim breakdownTradingResult chargedVolume date deviceId dischargedVolume fairUsePolicyVerified intervalPriceType intervals { endCharge intervalEnd intervalStart isCongestion price startCharge volume } nextSessionDate previousSessionDate result savings sessionEnd sessionStart status } }",
+"type": "query",
+"variables": {
+"date": "String!",
+"deviceId": "String!"
+}
+},
+"SmartBatterySessions": {
+"document": "query SmartBatterySessions($startDate: String!, $endDate: String!, $deviceId: String!) { smartBatterySessions( startDate: $startDate endDate: $endDate deviceId: $deviceId ) { deviceId fairUsePolicyVerified nextSessionDate periodBonus periodBreakdownCongestionCompensation { amount isProvisional } periodBreakdownDiscountInvoice periodBreakdownEpexCorrection periodBreakdownFrankSlim periodBreakdownTradingResult periodChargedVolume periodDischargedVolume periodEndDate periodResult periodSavings periodStartDate previousSessionDate sessions { cumulativeResult date result status } } }",
+"type": "query",
+"variables": {
+"deviceId": "String!",
+"endDate": "String!",
+"startDate": "String!"
+}
+},
+"SmartBatterySettings": {
+"document": "query SmartBatterySettings($deviceId: String!) { smartBatterySettings(deviceId: $deviceId) { batteryMode { current updatable options { code selectable } pending pendingValueEffectiveFrom requestUpdateBefore updateDelayedTill } imbalanceTradingStrategy { current updatable options { code expectedCyclesPerDay expectedResultPercentDelta } pending pendingValueEffectiveFrom requestUpdateBefore updateDelayedTill } selfConsumptionTradingThresholdPrice { current updatable options { amount expectedResultPercentDelta } } lockedForUpdatesTill } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartBatteryStartConnectingBattery": {
+"document": "query SmartBatteryStartConnectingBattery($provider: String!) { smartBatteryStartConnectingBattery(provider: $provider) { loginUrl redirectUrl } }",
+"type": "query",
+"variables": {
+"provider": "String!"
+}
+},
+"SmartBatterySummary": {
+"document": "query SmartBatterySummary($deviceId: String!) { smartBatterySummary(deviceId: $deviceId) { activityStatus firstSessionDate gridCongestionStatus lastSessionDate lastKnownStateOfCharge lastKnownStatus lastUpdate providerIntervention { description title } status totalResult } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartBatterySupportedBrands": {
+"document": "query SmartBatterySupportedBrands { smartBatterySupportedBrands { brand connectMode provider } }",
+"type": "query",
+"variables": {}
+},
+"SmartBatteryUpdateSettings": {
+"document": "mutation SmartBatteryUpdateSettings($deviceId: String!, $settings: SmartBatteryUpdateSettingsInput!) { smartBatteryUpdateSettings(deviceId: $deviceId, settings: $settings) { batteryMode congestionSteeringEnabled createdAt imbalanceTradingStrategy selfConsumptionTradingThresholdPrice updatedAt } }",
+"type": "mutation",
+"variables": {
+"deviceId": "String!",
+"settings": "SmartBatteryUpdateSettingsInput!"
+}
+},
+"SmartFeedInDisable": {
+"document": "mutation SmartFeedInDisable { smartFeedInDisable { success } }",
+"type": "mutation",
+"variables": {}
+},
+"SmartFeedInSession": {
+"document": "query SmartFeedInSession($deviceId: String!, $date: String!) { smartFeedInSession(deviceId: $deviceId, date: $date) { deviceId previousSessionDate nextSessionDate date sessionStart sessionEnd generatedVolume generatedVolumeEstimate injectedVolume savings bonus status intervalPriceType intervals { intervalStart intervalEnd generatedVolume generatedVolumeEstimate price } } }",
+"type": "query",
+"variables": {
+"date": "String!",
+"deviceId": "String!"
+}
+},
+"SmartFeedInSessions": {
+"document": "query SmartFeedInSessions($deviceId: String!, $startDate: String!, $endDate: String!) { smartFeedInSessions( deviceId: $deviceId startDate: $startDate endDate: $endDate ) { deviceId previousSessionDate nextSessionDate periodStartDate periodEndDate periodGeneratedVolume periodGeneratedVolumeEstimate periodInjectedVolume periodSavings periodBonus sessions { bonus cumulativeBonus cumulativeResult date result status } } }",
+"type": "query",
+"variables": {
+"deviceId": "String!",
+"endDate": "String!",
+"startDate": "String!"
+}
+},
+"SmartHomeSettings": {
+"document": "query SmartHomeSettings($siteReference: String!) { smartHomeSettings(siteReference: $siteReference) { powerPeakLimit } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"SmartHomeUpdateSettings": {
+"document": "mutation SmartHomeUpdateSettings($siteReference: String!, $powerPeakLimit: Float) { smartHomeUpdateSettings( siteReference: $siteReference powerPeakLimit: $powerPeakLimit ) { powerPeakLimit } }",
+"type": "mutation",
+"variables": {
+"powerPeakLimit": "Float",
+"siteReference": "String!"
+}
+},
+"SmartHvac": {
+"document": "query SmartHvac($deviceId: String!) { smartHvac(deviceId: $deviceId) { brand connectionEAN createdAt deletedAt deviceType displayName externalReference id needsReauthentication model provider updatedAt } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartHvacCompleteConnectingHvac": {
+"document": "mutation SmartHvacCompleteConnectingHvac($brand: String, $deviceId: String, $ean: String!, $provider: String!, $redirectUrl: String, $sessionId: String) { smartHvacCompleteConnectingHvac( brand: $brand deviceId: $deviceId ean: $ean provider: $provider redirectUrl: $redirectUrl sessionId: $sessionId ) { reason sessionId success } }",
+"type": "mutation",
+"variables": {
+"brand": "String",
+"deviceId": "String",
+"ean": "String!",
+"provider": "String!",
+"redirectUrl": "String",
+"sessionId": "String"
+}
+},
+"SmartHvacDelete": {
+"document": "mutation SmartHvacDelete($deviceId: String!) { smartHvacDelete(deviceId: $deviceId) { success } }",
+"type": "mutation",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartHvacDisable": {
+"document": "mutation SmartHvacDisable { smartHvacDisable { success } }",
+"type": "mutation",
+"variables": {}
+},
+"SmartHvacDismissConnectRequest": {
+"document": "mutation SmartHvacDismissConnectRequest($connectRequestId: String!) { smartHvacDismissConnectRequest(connectRequestId: $connectRequestId) { reason success } }",
+"type": "mutation",
+"variables": {
+"connectRequestId": "String!"
+}
+},
+"SmartHvacGetConnectRequestDevices": {
+"document": "query SmartHvacGetConnectRequestDevices($sessionId: String!) { smartHvacConnectRequestDevices(sessionId: $sessionId) { deviceId subtitle title } }",
+"type": "query",
+"variables": {
+"sessionId": "String!"
+}
+},
+"SmartHvacGetConnectRequests": {
+"document": "query SmartHvacGetConnectRequests { smartHvacConnectRequests { brand error id status } }",
+"type": "query",
+"variables": {}
+},
+"SmartHvacSendMessage": {
+"document": "mutation SmartHvacSendMessage($body: String!, $brand: String, $cluster: String, $context: String!, $ean: String) { smartHvacSendMessage( body: $body brand: $brand cluster: $cluster context: $context ean: $ean ) { reason success } }",
+"type": "mutation",
+"variables": {
+"body": "String!",
+"brand": "String",
+"cluster": "String",
+"context": "String!",
+"ean": "String"
+}
+},
+"SmartHvacSession": {
+"document": "query SmartHvacSession($deviceId: String!, $date: String!) { smartHvacSession(deviceId: $deviceId, date: $date) { previousSessionDate nextSessionDate deviceId date sessionStart sessionEnd volume costs savings bonus congestionCompensation { amount isProvisional } smartHvacBonus status intervalPriceType intervals { intervalStart intervalEnd isCongestion volume price } } }",
+"type": "query",
+"variables": {
+"date": "String!",
+"deviceId": "String!"
+}
+},
+"SmartHvacSessions": {
+"document": "query SmartHvacSessions($deviceId: String!, $startDate: String!, $endDate: String!) { smartHvacSessions(deviceId: $deviceId, startDate: $startDate, endDate: $endDate) { previousSessionDate nextSessionDate deviceId periodStartDate periodEndDate periodVolume periodCosts periodSavings periodBonus periodCongestionCompensation { amount isProvisional } periodSmartHvacBonus sessions { date result cumulativeResult status } } }",
+"type": "query",
+"variables": {
+"deviceId": "String!",
+"endDate": "String!",
+"startDate": "String!"
+}
+},
+"SmartHvacSettings": {
+"document": "query SmartHvacSettings($deviceId: String!) { smartHvacSettings(deviceId: $deviceId) { mode temperatureLowerBound temperatureUpperBound } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartHvacStartConnectingHvac": {
+"document": "query SmartHvacStartConnectingHvac($brand: String, $provider: String!) { smartHvacStartConnectingHvac(brand: $brand, provider: $provider) { loginUrl redirectUrl sessionId } }",
+"type": "query",
+"variables": {
+"brand": "String",
+"provider": "String!"
+}
+},
+"SmartHvacSummary": {
+"document": "query SmartHvacSummary($deviceId: String!) { smartHvacSummary(deviceId: $deviceId) { firstSessionDate gridCongestionStatus lastSessionDate operationalStatus operationalStatusTimestamp steeringStatus totalResult } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartHvacUpdateSettings": {
+"document": "mutation SmartHvacUpdateSettings($deviceId: String!, $settings: SmartHvacUpdateSettingsInput!) { smartHvacUpdateSettings(deviceId: $deviceId, settings: $settings) { congestionSteeringEnabled createdAt mode temperatureLowerBound temperatureUpperBound updatedAt } }",
+"type": "mutation",
+"variables": {
+"deviceId": "String!",
+"settings": "SmartHvacUpdateSettingsInput!"
+}
+},
+"SmartHvacs": {
+"document": "query SmartHvacs($siteReference: String!) { smartHvacs(siteReference: $siteReference) { brand connectionEAN createdAt deletedAt deviceType displayName needsReauthentication externalReference id model provider settings { congestionSteeringEnabled temperatureLowerBound temperatureUpperBound } updatedAt } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"SmartHvacsSupportedBrands": {
+"document": "query SmartHvacsSupportedBrands { smartHvacSupportedBrands { brand connectMode provider } }",
+"type": "query",
+"variables": {}
+},
+"SmartPool": {
+"document": "query SmartPool($deviceId: String!) { smartPool(deviceId: $deviceId) { id displayName provider classification externalReference address { street city } createdAt updatedAt connection { id } smartAssetHub { id } smartAssetUser { id enabled } } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartPoolCompleteConnecting": {
+"document": "mutation SmartPoolCompleteConnecting($connectionId: String!, $provider: String!, $redirectUrl: String, $sessionId: String, $deviceId: String) { smartPoolCompleteConnecting( connectionId: $connectionId provider: $provider redirectUrl: $redirectUrl sessionId: $sessionId deviceId: $deviceId ) { reason sessionId success } }",
+"type": "mutation",
+"variables": {
+"connectionId": "String!",
+"deviceId": "String",
+"provider": "String!",
+"redirectUrl": "String",
+"sessionId": "String"
+}
+},
+"SmartPoolConnectRequestDevices": {
+"document": "query SmartPoolConnectRequestDevices($sessionId: String!) { smartPoolConnectRequestDevices(sessionId: $sessionId) { deviceId subtitle title } }",
+"type": "query",
+"variables": {
+"sessionId": "String!"
+}
+},
+"SmartPoolDelete": {
+"document": "mutation SmartPoolDelete($deviceId: String!) { smartPoolDelete(deviceId: $deviceId) { success reason } }",
+"type": "mutation",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartPoolSession": {
+"document": "query SmartPoolSession($deviceId: String!, $date: String!) { smartPoolSession(deviceId: $deviceId, date: $date) { previousSessionDate nextSessionDate deviceId date sessionStart sessionEnd volume costs savings bonus status intervalPriceType intervals { intervalStart intervalEnd volume price } } }",
+"type": "query",
+"variables": {
+"date": "String!",
+"deviceId": "String!"
+}
+},
+"SmartPoolSessions": {
+"document": "query SmartPoolSessions($deviceId: String!, $startDate: String!, $endDate: String!) { smartPoolSessions(deviceId: $deviceId, startDate: $startDate, endDate: $endDate) { previousSessionDate nextSessionDate deviceId periodStartDate periodEndDate periodVolume periodCosts periodSavings periodBonus sessions { date result cumulativeResult status } } }",
+"type": "query",
+"variables": {
+"deviceId": "String!",
+"endDate": "String!",
+"startDate": "String!"
+}
+},
+"SmartPoolSettings": {
+"document": "query SmartPoolSettings($deviceId: String!) { smartPoolSettings(deviceId: $deviceId) { heatingHoursJanuary heatingHoursFebruary heatingHoursMarch heatingHoursApril heatingHoursMay heatingHoursJune heatingHoursJuly heatingHoursAugust heatingHoursSeptember heatingHoursOctober heatingHoursNovember heatingHoursDecember preferredTimeWindowFrom preferredTimeWindowTill preferredTimeWindowEnabled } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartPoolStartConnecting": {
+"document": "query SmartPoolStartConnecting($provider: String!) { smartPoolStartConnecting(provider: $provider) { loginUrl redirectUrl } }",
+"type": "query",
+"variables": {
+"provider": "String!"
+}
+},
+"SmartPoolSummary": {
+"document": "query SmartPoolSummary($deviceId: String!) { smartPoolSummary(deviceId: $deviceId) { firstSessionDate lastSessionDate operationalStatus operationalStatusTimestamp totalResult } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartPoolUpdateSettings": {
+"document": "mutation SmartPoolUpdateSettings($deviceId: String!, $settings: SmartPoolUpdateSettingsInput!) { smartPoolUpdateSettings(deviceId: $deviceId, settings: $settings) { heatingHoursJanuary heatingHoursFebruary heatingHoursMarch heatingHoursApril heatingHoursMay heatingHoursJune heatingHoursJuly heatingHoursAugust heatingHoursSeptember heatingHoursOctober heatingHoursNovember heatingHoursDecember preferredTimeWindowFrom preferredTimeWindowTill preferredTimeWindowEnabled } }",
+"type": "mutation",
+"variables": {
+"deviceId": "String!",
+"settings": "SmartPoolUpdateSettingsInput!"
+}
+},
+"SmartPools": {
+"document": "query SmartPools($siteReference: String!) { smartPools(siteReference: $siteReference) { id provider classification settings { heatingHoursJanuary heatingHoursFebruary heatingHoursMarch heatingHoursApril heatingHoursMay heatingHoursJune heatingHoursJuly heatingHoursAugust heatingHoursSeptember heatingHoursOctober heatingHoursNovember heatingHoursDecember preferredTimeWindowFrom preferredTimeWindowTill preferredTimeWindowEnabled } } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"SmartPvSystem2": {
+"document": "query SmartPvSystem2($deviceId: String!) { smartPvSystem(deviceId: $deviceId) { brand canEditPanelGroups connectionEAN createdAt deletedAt displayName externalReference id installationDate inverterSerialNumbers model onboardingStatus provider steeringStatus updatedAt SmartPvSystemPanelGroups { id position azimuth tilt capacityKwp annualKwh panelCount installationDate } } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartPvSystemAddPanelGroup": {
+"document": "mutation SmartPvSystemAddPanelGroup($pvSystemId: ID!, $input: SmartPvSystemPanelGroupInput!) { smartPvSystemAddPanelGroup(pvSystemId: $pvSystemId, input: $input) { id position azimuth tilt capacityKwp annualKwh panelCount installationDate } }",
+"type": "mutation",
+"variables": {
+"input": "SmartPvSystemPanelGroupInput!",
+"pvSystemId": "ID!"
+}
+},
+"SmartPvSystemCompleteConnectingPvSystem": {
+"document": "mutation SmartPvSystemCompleteConnectingPvSystem($brand: String, $deviceId: String, $ean: String!, $provider: String!, $redirectUrl: String, $sessionId: String) { smartPvSystemCompleteConnectingPvSystem( brand: $brand deviceId: $deviceId ean: $ean provider: $provider redirectUrl: $redirectUrl sessionId: $sessionId ) { reason sessionId smartPvSystem { id } success } }",
+"type": "mutation",
+"variables": {
+"brand": "String",
+"deviceId": "String",
+"ean": "String!",
+"provider": "String!",
+"redirectUrl": "String",
+"sessionId": "String"
+}
+},
+"SmartPvSystemCompleteOnboarding": {
+"document": "mutation SmartPvSystemCompleteOnboarding($pvSystemId: ID!, $panelGroups: [SmartPvSystemPanelGroupInput!]!) { smartPvSystemCompleteOnboarding( pvSystemId: $pvSystemId panelGroups: $panelGroups ) { id onboardingStatus } }",
+"type": "mutation",
+"variables": {
+"panelGroups": "[SmartPvSystemPanelGroupInput!]!",
+"pvSystemId": "ID!"
+}
+},
+"SmartPvSystemDelete": {
+"document": "mutation SmartPvSystemDelete($deviceId: String!) { smartPvSystemDelete(deviceId: $deviceId) { success } }",
+"type": "mutation",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartPvSystemDeletePanelGroup": {
+"document": "mutation SmartPvSystemDeletePanelGroup($groupId: ID!) { smartPvSystemDeletePanelGroup(groupId: $groupId) { success reason } }",
+"type": "mutation",
+"variables": {
+"groupId": "ID!"
+}
+},
+"SmartPvSystemDismissConnectRequest": {
+"document": "mutation SmartPvSystemDismissConnectRequest($connectRequestId: String!) { smartPvSystemDismissConnectRequest(connectRequestId: $connectRequestId) { reason success } }",
+"type": "mutation",
+"variables": {
+"connectRequestId": "String!"
+}
+},
+"SmartPvSystemGetConnectRequestDevices": {
+"document": "query SmartPvSystemGetConnectRequestDevices($sessionId: String!) { smartPvSystemConnectRequestDevices(sessionId: $sessionId) { deviceId subtitle title } }",
+"type": "query",
+"variables": {
+"sessionId": "String!"
+}
+},
+"SmartPvSystemGetConnectRequests": {
+"document": "query SmartPvSystemGetConnectRequests { smartPvSystemConnectRequests { brand error id status } }",
+"type": "query",
+"variables": {}
+},
+"SmartPvSystemLinkNoneToProvider": {
+"document": "mutation SmartPvSystemLinkNoneToProvider($pvSystemId: ID!, $provider: String!, $externalReference: String!, $inverterSerialNumbers: [String!]) { smartPvSystemLinkNoneToProvider( pvSystemId: $pvSystemId provider: $provider externalReference: $externalReference inverterSerialNumbers: $inverterSerialNumbers ) { id brand provider onboardingStatus } }",
+"type": "mutation",
+"variables": {
+"externalReference": "String!",
+"inverterSerialNumbers": "[String!]",
+"provider": "String!",
+"pvSystemId": "ID!"
+}
+},
+"SmartPvSystemSendMessage": {
+"document": "mutation SmartPvSystemSendMessage($body: String!, $brand: String, $cluster: String, $context: String!, $ean: String) { smartPvSystemSendMessage( body: $body brand: $brand cluster: $cluster context: $context ean: $ean ) { reason success } }",
+"type": "mutation",
+"variables": {
+"body": "String!",
+"brand": "String",
+"cluster": "String",
+"context": "String!",
+"ean": "String"
+}
+},
+"SmartPvSystemStartConnectingPvSystem": {
+"document": "query SmartPvSystemStartConnectingPvSystem($brand: String, $provider: String!) { smartPvSystemStartConnectingPvSystem(brand: $brand, provider: $provider) { loginUrl redirectUrl sessionId } }",
+"type": "query",
+"variables": {
+"brand": "String",
+"provider": "String!"
+}
+},
+"SmartPvSystemSummary": {
+"document": "query SmartPvSystemSummary($deviceId: String!) { smartPvSystemSummary(deviceId: $deviceId) { firstSessionDate lastSessionDate operationalStatus operationalStatusTimestamp steeringStatus totalResult } }",
+"type": "query",
+"variables": {
+"deviceId": "String!"
+}
+},
+"SmartPvSystemUpdate": {
+"document": "mutation SmartPvSystemUpdate($pvSystemId: ID!, $input: UpdateSmartPvSystemInput!) { smartPvSystemUpdate(pvSystemId: $pvSystemId, input: $input) { id installationDate } }",
+"type": "mutation",
+"variables": {
+"input": "UpdateSmartPvSystemInput!",
+"pvSystemId": "ID!"
+}
+},
+"SmartPvSystemUpdatePanelGroup": {
+"document": "mutation SmartPvSystemUpdatePanelGroup($groupId: ID!, $input: SmartPvSystemPanelGroupInput!) { smartPvSystemUpdatePanelGroup(groupId: $groupId, input: $input) { id position azimuth tilt capacityKwp annualKwh panelCount installationDate } }",
+"type": "mutation",
+"variables": {
+"groupId": "ID!",
+"input": "SmartPvSystemPanelGroupInput!"
+}
+},
+"SmartPvSystems": {
+"document": "query SmartPvSystems($siteReference: String!) { smartPvSystems(siteReference: $siteReference) { brand canEditPanelGroups connectionEAN createdAt deletedAt displayName externalReference id inverterSerialNumbers model onboardingStatus provider steeringStatus updatedAt SmartPvSystemPanelGroups { id } } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"SmartPvSystemsSupportedBrands": {
+"document": "query SmartPvSystemsSupportedBrands { smartPvSystemSupportedBrands { brand connectMode provider } }",
+"type": "query",
+"variables": {}
+},
+"SolarPanelsPrompt": {
+"document": "query SolarPanelsPrompt { solarPanelsPrompt { shouldShow } }",
+"type": "query",
+"variables": {}
+},
+"SolarPanelsPromptAnswer": {
+"document": "mutation SolarPanelsPromptAnswer($answer: HasSolarPanels!) { solarPanelsPromptAnswer(answer: $answer) { success } }",
+"type": "mutation",
+"variables": {
+"answer": "HasSolarPanels!"
+}
+},
+"SubscriptionPropositions": {
+"document": "query SubscriptionPropositions($product: String!, $status: PropositionStatus!) { subscriptionPropositions(product: $product, status: $status) { countryCode createdAt id product proposition propositionPrice { endDate id price priceIncludesVat startDate } subscription { createdAt endDate id propositionId startDate updatedAt userId } updatedAt } }",
+"type": "query",
+"variables": {
+"product": "String!",
+"status": "PropositionStatus!"
+}
+},
+"TermsDocument": {
+"document": "query TermsDocument($category: TermsCategory!) { termsDocument(category: $category) { id Translations { language title url } } }",
+"type": "query",
+"variables": {
+"category": "TermsCategory!"
+}
+},
+"TreeCertificates": {
+"document": "query TreeCertificates { treeCertificates { id imageUrl imagePath createdAt treesAmount } }",
+"type": "query",
+"variables": {}
+},
+"UpdatePushNotificationPriceAlert": {
+"document": "mutation UpdatePushNotificationPriceAlert($id: String!, $input: UpdatePushNotificationPriceAlertInput!) { updatePushNotificationPriceAlert(id: $id, input: $input) { id PushNotificationPriceAlerts { id isEnabled type weekdays } } }",
+"type": "mutation",
+"variables": {
+"id": "String!",
+"input": "UpdatePushNotificationPriceAlertInput!"
+}
+},
+"UpdatePushNotificationPriceThresholdAlert": {
+"document": "mutation UpdatePushNotificationPriceThresholdAlert($input: UpdatePushNotificationPriceThresholdAlertInput!) { updatePushNotificationPriceThresholdAlert(input: $input) { id isEnabled threshold } }",
+"type": "mutation",
+"variables": {
+"input": "UpdatePushNotificationPriceThresholdAlertInput!"
+}
+},
+"UserCountry": {
+"document": "query UserCountry { me { countryCode } }",
+"type": "query",
+"variables": {}
+},
+"UserGridCongestionConsent": {
+"document": "query UserGridCongestionConsent($siteReference: String!) { userGridCongestionConsent(siteReference: $siteReference) { isEligible hasConsented isAvailableInCountry } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"UserReviewLink": {
+"document": "query UserReviewLink { userReviewLink { url reviewPlatform } }",
+"type": "query",
+"variables": {}
+},
+"UserRewardsData": {
+"document": "query UserRewardsData { me { id UserSettings { id rewardPayoutPreference } } userRewardsData { activeConnectionsCount activeFriendsCount acceptedRewards { ...UserRewardV2Fields } upcomingRewards { ...UserRewardV2Fields } } } fragment UserRewardV2Fields on UserRewardV2 { id awardedDiscount awardedTreesAmount availableForAcceptanceOn treesAmountPerConnection discountPerConnection acceptedOn isRewardForOwnSignup hasPossibleSmartChargingBonus coolingDownPeriod awardRewardType InviteLink { id type fromName templateType awardRewardType } AdditionalBonuses { discountAmountPerConnection treesAmountPerConnection type } }",
+"type": "query",
+"variables": {}
+},
+"UserShouldAskForReview": {
+"document": "query UserShouldAskForReview($siteReference: String!) { userShouldAskForReview(siteReference: $siteReference) { shouldAskForReview reviewFlow } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"UserSites": {
+"document": "query UserSites { userSites { address { addressFormatted } activePaymentAuthorization { id mandateId signedAt bankAccountNumber provider status givenAtSignup } addressHasMultipleSites capabilities connections { id deliveryStartDate ean propositionType segment status } deliveryEndDate deliveryStartDate electricityEAN firstMeterReadingDate lastMeterReadingDate propositionType reference segments status } }",
+"type": "query",
+"variables": {}
+},
+"UserSmartCharging": {
+"document": "query UserSmartCharging($siteReference: String!) { userSmartCharging(siteReference: $siteReference) { hasAcceptedTerms isActivated isAvailableInCountry isAvailableOnSite needsSubscription provider subscription { endDate id proposition { product countryCode } startDate } userCreatedAt userId } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"UserSmartFeedIn": {
+"document": "query UserSmartFeedIn($siteReference: String!) { userSmartFeedIn(siteReference: $siteReference) { canEditPanelGroups hasAcceptedTerms isActivated isAppOnboardingAvailable isAvailableInCountry isAvailableOnSite userCreatedAt } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"UserSmartHvac": {
+"document": "query UserSmartHvac($siteReference: String!) { userSmartHvac(siteReference: $siteReference) { hasAcceptedTerms isActivated isAvailableInCountry isAvailableOnSite userCreatedAt userId } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"UserSmartPools": {
+"document": "query UserSmartPools($siteReference: String!) { userSmartPools(siteReference: $siteReference) { hasAcceptedTerms isActivated isAvailableInCountry isAvailableOnSite userCreatedAt userId } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"UserSmartTrading": {
+"document": "query UserSmartTrading($siteReference: String!) { userSmartTrading(siteReference: $siteReference) { hasAcceptedTerms isActivated isAppOnboardingAvailable isAvailableInCountry isAvailableOnSite userCreatedAt } }",
+"type": "query",
+"variables": {
+"siteReference": "String!"
+}
+},
+"VirtualWalletLinkContract": {
+"document": "mutation VirtualWalletLinkContract($contractId: String!, $virtualWalletId: String!) { virtualWalletLinkContract( input: {contractId: $contractId, virtualWalletId: $virtualWalletId} ) { reason success } }",
+"type": "mutation",
+"variables": {
+"contractId": "String!",
+"virtualWalletId": "String!"
+}
+},
+"VirtualWalletTransactions": {
+"document": "query VirtualWalletTransactions($walletId: String!) { virtualWalletTransactions(input: {walletId: $walletId}) { amount contractId dateTime direction name } }",
+"type": "query",
+"variables": {
+"walletId": "String!"
+}
+},
+"VirtualWalletUnlinkContract": {
+"document": "mutation VirtualWalletUnlinkContract($contractId: String!, $virtualWalletId: String!) { virtualWalletUnlinkContract( input: {contractId: $contractId, virtualWalletId: $virtualWalletId} ) { reason success } }",
+"type": "mutation",
+"variables": {
+"contractId": "String!",
+"virtualWalletId": "String!"
+}
+},
+"VirtualWalletUpdateContract": {
+"document": "mutation VirtualWalletUpdateContract($contractId: String!, $virtualWalletId: String!, $weight: Float!) { virtualWalletUpdateContract( input: {contractId: $contractId, virtualWalletId: $virtualWalletId, weight: $weight} ) { reason success } }",
+"type": "mutation",
+"variables": {
+"contractId": "String!",
+"virtualWalletId": "String!",
+"weight": "Float!"
+}
+},
+"VirtualWallets": {
+"document": "query VirtualWallets { virtualWallets { amount id contracts { addressLine1 addressLine2 contractId id contractId name percentage isLinked } } }",
+"type": "query",
+"variables": {}
+},
+"WeightedAveragePrices": {
+"document": "query WeightedAveragePrices($date: String!, $siteReference: String!) { weightedAveragePrices(date: $date, siteReference: $siteReference) { _id gas { averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit items { _id date from till granularity averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit } } electricity { averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit items { _id date from till granularity averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit } } feedIn { averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit items { _id date from till granularity averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit } } } }",
+"type": "query",
+"variables": {
+"date": "String!",
+"siteReference": "String!"
+}
+}
+}

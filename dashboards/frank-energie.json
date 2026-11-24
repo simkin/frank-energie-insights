@@ -20,7 +20,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_actual_cost_this_month_so_far",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Werkelijk",
        "icon": "mdi:cash-check"
       },
@@ -28,7 +27,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_expected_cost_this_month_so_far",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Verwacht",
        "icon": "mdi:cash-clock"
       },
@@ -36,7 +34,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_cost_difference_this_month_actual_expected",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Verschil",
        "icon": "mdi:scale-unbalanced"
       },
@@ -47,14 +44,15 @@
         "title": "Kosten per dag: verwacht vs werkelijk",
         "show_states": false
        },
+       "graph_span": "31d",
        "chart_type": "line",
        "apex_config": {
         "chart": {
-         "height": 220,
+         "height": 230,
          "width": "100%"
         },
         "stroke": {
-         "curve": "straight",
+         "curve": "stepline",
          "width": 3
         },
         "legend": {
@@ -76,21 +74,20 @@
          "entity": "sensor.frank_insights_expected_cost_this_month_so_far",
          "name": "Verwacht",
          "type": "line",
-         "data_generator": "return (entity.attributes.days||[]).filter(d=>d.expected!==null).map(d=>[new Date(d.date).getTime(), d.expected]);",
-         "color": "#90a4ae"
+         "color": "#90a4ae",
+         "data_generator": "return (entity.attributes.days||[]).filter(d=>d.expected!==null).map(d=>[new Date(d.date).getTime(), d.expected]);"
         },
         {
          "entity": "sensor.frank_insights_actual_cost_this_month_so_far",
          "name": "Werkelijk",
          "type": "line",
-         "data_generator": "return (entity.attributes.days||[]).filter(d=>d.actual!==null).map(d=>[new Date(d.date).getTime(), d.actual]);",
-         "color": "#ff7043"
+         "color": "#ff7043",
+         "data_generator": "return (entity.attributes.days||[]).filter(d=>d.actual!==null).map(d=>[new Date(d.date).getTime(), d.actual]);"
         }
        ],
        "grid_options": {
         "columns": "full"
-       },
-       "graph_span": "31d"
+       }
       }
      ]
     },
@@ -107,7 +104,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_usage_last_full_day",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Stroom",
        "icon": "mdi:flash"
       },
@@ -115,7 +111,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_cost_last_full_day",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Stroom €",
        "icon": "mdi:currency-eur"
       },
@@ -123,7 +118,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_gas_usage_last_full_day",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Gas",
        "icon": "mdi:fire"
       },
@@ -131,7 +125,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_gas_cost_last_full_day",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Gas €",
        "icon": "mdi:currency-eur"
       },
@@ -139,7 +132,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_feed_in_last_full_day",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Terug",
        "icon": "mdi:solar-power"
       },
@@ -147,7 +139,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_feed_in_revenue_last_full_day",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Terug €",
        "icon": "mdi:currency-eur"
       },
@@ -155,7 +146,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_net_cost_last_full_day",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Netto",
        "icon": "mdi:calculator-variant"
       },
@@ -163,7 +153,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_electricity_data_arrived_at",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Stroomdata",
        "icon": "mdi:clock-check-outline"
       },
@@ -171,7 +160,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_gas_data_arrived_at",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Gasdata",
        "icon": "mdi:clock-check-outline"
       }
@@ -182,7 +170,328 @@
      "cards": [
       {
        "type": "heading",
-       "heading": "Facturen en contract",
+       "heading": "Nu",
+       "heading_style": "title",
+       "icon": "mdi:flash-triangle"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_now_all_in",
+       "vertical": false,
+       "name": "Stroomprijs nu",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_next_slot",
+       "vertical": false,
+       "name": "Straks",
+       "icon": "mdi:flash-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_now_all_in",
+       "vertical": false,
+       "name": "Gasprijs nu",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_cheapest_moment_today",
+       "vertical": false,
+       "name": "Goedkoopst vandaag",
+       "icon": "mdi:arrow-down-bold",
+       "state_content": [
+        "local_time"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_most_expensive_moment_today",
+       "vertical": false,
+       "name": "Duurst vandaag",
+       "icon": "mdi:arrow-up-bold",
+       "state_content": [
+        "local_time"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_unread_messages",
+       "vertical": false,
+       "name": "Berichten",
+       "icon": "mdi:email-outline"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Prijzen",
+   "path": "prijzen",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Stroomprijs (all-in)",
+       "heading_style": "title",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_now_all_in",
+       "vertical": false,
+       "name": "Nu",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_next_slot",
+       "vertical": false,
+       "name": "Straks",
+       "icon": "mdi:flash-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_lowest_today",
+       "vertical": false,
+       "name": "Laagste vandaag",
+       "icon": "mdi:arrow-down"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_highest_today",
+       "vertical": false,
+       "name": "Hoogste vandaag",
+       "icon": "mdi:arrow-up"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_average_today",
+       "vertical": false,
+       "name": "Gemiddeld vandaag",
+       "icon": "mdi:chart-line-variant"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_average_tomorrow",
+       "vertical": false,
+       "name": "Gemiddeld morgen",
+       "icon": "mdi:calendar-arrow-right"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "header": {
+        "show": true,
+        "title": "Stroomprijs per uur",
+        "show_states": false
+       },
+       "graph_span": "2d",
+       "chart_type": "line",
+       "apex_config": {
+        "chart": {
+         "height": 260,
+         "width": "100%"
+        },
+        "stroke": {
+         "curve": "stepline",
+         "width": [
+          0,
+          2
+         ]
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "d MMM HH:mm"
+         }
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "Betaalprijs (all-in)",
+         "type": "column",
+         "color": "#42a5f5",
+         "data_generator": "return (entity.attributes.prices||[]).filter(d=>d.all_in!==null).map(d=>[new Date(d.start).getTime(), d.all_in]);"
+        },
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "Marktprijs",
+         "type": "line",
+         "color": "#9e9e9e",
+         "data_generator": "return (entity.attributes.prices||[]).filter(d=>d.market!==null).map(d=>[new Date(d.start).getTime(), d.market]);"
+        }
+       ],
+       "grid_options": {
+        "columns": "full"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Gasprijs (all-in)",
+       "heading_style": "title",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_now_all_in",
+       "vertical": false,
+       "name": "Nu",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_next_slot",
+       "vertical": false,
+       "name": "Straks",
+       "icon": "mdi:fire-circle"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_lowest_today",
+       "vertical": false,
+       "name": "Laagste vandaag",
+       "icon": "mdi:arrow-down"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_highest_today",
+       "vertical": false,
+       "name": "Hoogste vandaag",
+       "icon": "mdi:arrow-up"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_average_today",
+       "vertical": false,
+       "name": "Gemiddeld vandaag",
+       "icon": "mdi:chart-line-variant"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_average_tomorrow",
+       "vertical": false,
+       "name": "Gemiddeld morgen",
+       "icon": "mdi:calendar-arrow-right"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "header": {
+        "show": true,
+        "title": "Gasprijs per uur",
+        "show_states": false
+       },
+       "graph_span": "2d",
+       "chart_type": "line",
+       "apex_config": {
+        "chart": {
+         "height": 220,
+         "width": "100%"
+        },
+        "stroke": {
+         "curve": "stepline",
+         "width": 3
+        },
+        "legend": {
+         "show": true
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "d MMM"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_gas_price_now_all_in",
+         "name": "Betaalprijs (all-in)",
+         "type": "line",
+         "color": "#ef6c00",
+         "data_generator": "return (entity.attributes.prices||[]).filter(d=>d.all_in!==null).map(d=>[new Date(d.start).getTime(), d.all_in]);"
+        }
+       ],
+       "grid_options": {
+        "columns": "full"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Opbouw stroomprijs nu",
+       "heading_style": "title",
+       "icon": "mdi:calculator"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_tariff_market_price",
+       "vertical": false,
+       "name": "Marktprijs",
+       "icon": "mdi:cash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_tariff_vat_on_market_price",
+       "vertical": false,
+       "name": "Btw",
+       "icon": "mdi:percent"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_tariff_sourcing_markup",
+       "vertical": false,
+       "name": "Inkoopopslag",
+       "icon": "mdi:plus-circle-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_tariff_energy_tax",
+       "vertical": false,
+       "name": "Energiebelasting",
+       "icon": "mdi:bank"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_average_price_yesterday",
+       "vertical": false,
+       "name": "Gemiddeld gisteren",
+       "icon": "mdi:history"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Facturen en contract",
+   "path": "facturen",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Facturen",
        "heading_style": "title",
        "icon": "mdi:file-document-outline"
       },
@@ -190,7 +499,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_invoice_previous_period",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Vorige",
        "icon": "mdi:receipt-text-check"
       },
@@ -198,7 +506,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_invoice_current_period",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Huidige",
        "icon": "mdi:receipt-text"
       },
@@ -206,7 +513,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_invoice_upcoming_period",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Komende",
        "icon": "mdi:receipt-text-clock"
       },
@@ -214,28 +520,152 @@
        "type": "tile",
        "entity": "sensor.frank_insights_monthly_advance_payment",
        "vertical": false,
-       "features_position": "bottom",
-       "name": "Termijn",
+       "name": "Termijnbedrag",
        "icon": "mdi:bank"
+      },
+      {
+       "type": "markdown",
+       "grid_options": {
+        "columns": "full"
+       },
+       "content": "{% set inv = state_attr('sensor.frank_insights_number_of_invoices','invoices') or [] %}\n| Datum | Periode | Bedrag |\n|---|---|---:|\n{% for i in inv[:12] %}| {{ (i.date or '')[:10] }} | {{ i.period }} | {{ '%.2f'|format(i.total) if i.total is number else '-' }} |\n{% endfor %}"
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Contract",
+       "heading_style": "title",
+       "icon": "mdi:file-sign"
       },
       {
        "type": "tile",
        "entity": "sensor.frank_insights_contract",
        "vertical": false,
-       "features_position": "bottom",
-       "name": "Contract",
+       "name": "Product",
        "icon": "mdi:file-sign"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_contract_started",
+       "vertical": false,
+       "name": "Ingegaan",
+       "icon": "mdi:calendar-start"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_grid_operator",
+       "vertical": false,
+       "name": "Netbeheerder",
+       "icon": "mdi:transmission-tower"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_meter_type",
+       "vertical": false,
+       "name": "Meter",
+       "icon": "mdi:meter-electric-outline"
       },
       {
        "type": "tile",
        "entity": "sensor.frank_insights_price_interval",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Prijsinterval",
        "icon": "mdi:timer-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_estimated_feed_in_per_year",
+       "vertical": false,
+       "name": "Geschat terug/jaar",
+       "icon": "mdi:solar-power"
       }
      ]
     },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Facturatievolumes",
+       "heading_style": "title",
+       "icon": "mdi:counter"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_volume_for_invoicing",
+       "vertical": false,
+       "name": "Stroom",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_volume_for_invoicing",
+       "vertical": false,
+       "name": "Gas",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_feed_in_volume_for_invoicing",
+       "vertical": false,
+       "name": "Terug",
+       "icon": "mdi:solar-power"
+      },
+      {
+       "type": "heading",
+       "heading": "Account",
+       "heading_style": "title",
+       "icon": "mdi:account-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_ere_certificate_status",
+       "vertical": false,
+       "name": "ERE-certificaten",
+       "icon": "mdi:certificate-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_trees",
+       "vertical": false,
+       "name": "Bomen",
+       "icon": "mdi:tree"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_meter_reading_exports",
+       "vertical": false,
+       "name": "Exports",
+       "icon": "mdi:file-export-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_logged_in_devices",
+       "vertical": false,
+       "name": "Ingelogde apparaten",
+       "icon": "mdi:cellphone-lock"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_service_notice",
+       "vertical": false,
+       "name": "Servicemelding",
+       "icon": "mdi:bell-alert-outline"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Zon en slim",
+   "path": "slim",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
     {
      "type": "grid",
      "cards": [
@@ -249,15 +679,13 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_feed_in_result_this_month",
        "vertical": false,
-       "features_position": "bottom",
-       "name": "Resultaat",
+       "name": "Resultaat maand",
        "icon": "mdi:trophy-outline"
       },
       {
        "type": "tile",
        "entity": "sensor.frank_insights_smart_feed_in_savings_this_month",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Besparing",
        "icon": "mdi:piggy-bank-outline"
       },
@@ -265,7 +693,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_feed_in_bonus_this_month",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Bonus",
        "icon": "mdi:gift-outline"
       },
@@ -273,7 +700,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_fed_back_this_month",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Terug",
        "icon": "mdi:transmission-tower-import"
       },
@@ -281,7 +707,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_feed_in_result_total",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Totaal",
        "icon": "mdi:chart-line"
       },
@@ -289,7 +714,6 @@
        "type": "tile",
        "entity": "sensor.frank_insights_solar_system_status",
        "vertical": false,
-       "features_position": "bottom",
        "name": "Omvormer",
        "icon": "mdi:solar-power-variant"
       },
@@ -300,25 +724,18 @@
         "title": "Resultaat per dag",
         "show_states": false
        },
+       "graph_span": "31d",
        "chart_type": "line",
        "apex_config": {
         "chart": {
-         "height": 220,
+         "height": 210,
          "width": "100%"
         },
         "xaxis": {
-         "type": "datetime",
-         "labels": {
-          "datetimeUTC": false,
-          "format": "d MMM"
-         }
+         "type": "datetime"
         },
         "legend": {
          "show": false
-        },
-        "stroke": {
-         "curve": "straight",
-         "width": 3
         }
        },
        "series": [
@@ -327,13 +744,12 @@
          "name": "Resultaat",
          "type": "column",
          "color": "#fdd835",
-         "data_generator": "return (entity.attributes.days||[]).map(d=>[new Date(d.date).getTime(), d.result]);"
+         "data_generator": "return (entity.attributes.days||[]).filter(d=>d.result!==null).map(d=>[new Date(d.date).getTime(), d.result]);"
         }
        ],
        "grid_options": {
         "columns": "full"
-       },
-       "graph_span": "31d"
+       }
       }
      ]
     },
@@ -342,57 +758,51 @@
      "cards": [
       {
        "type": "heading",
-       "heading": "Gemiddelde prijzen gisteren en volumes",
+       "heading": "Slimme functies van je account",
        "heading_style": "title",
-       "icon": "mdi:chart-bell-curve"
+       "icon": "mdi:lightning-bolt-circle"
       },
       {
        "type": "tile",
-       "entity": "sensor.frank_insights_electricity_average_price_yesterday",
+       "entity": "sensor.frank_insights_smart_feed_in",
        "vertical": false,
-       "features_position": "bottom",
-       "name": "Stroom",
-       "icon": "mdi:flash"
-      },
-      {
-       "type": "tile",
-       "entity": "sensor.frank_insights_gas_average_price_yesterday",
-       "vertical": false,
-       "features_position": "bottom",
-       "name": "Gas",
-       "icon": "mdi:fire"
-      },
-      {
-       "type": "tile",
-       "entity": "sensor.frank_insights_feed_in_average_price_yesterday",
-       "vertical": false,
-       "features_position": "bottom",
-       "name": "Terug",
+       "name": "Slim terugleveren",
        "icon": "mdi:solar-power"
       },
       {
        "type": "tile",
-       "entity": "sensor.frank_insights_electricity_volume_for_invoicing",
+       "entity": "sensor.frank_insights_smart_battery_trading",
        "vertical": false,
-       "features_position": "bottom",
-       "name": "Stroomvol.",
-       "icon": "mdi:counter"
+       "name": "Slim handelen (accu)",
+       "icon": "mdi:home-battery"
       },
       {
        "type": "tile",
-       "entity": "sensor.frank_insights_gas_volume_for_invoicing",
+       "entity": "sensor.frank_insights_smart_charging",
        "vertical": false,
-       "features_position": "bottom",
-       "name": "Gasvol.",
-       "icon": "mdi:counter"
+       "name": "Slim laden",
+       "icon": "mdi:ev-station"
       },
       {
        "type": "tile",
-       "entity": "sensor.frank_insights_feed_in_volume_for_invoicing",
+       "entity": "sensor.frank_insights_smart_heating_cooling",
        "vertical": false,
-       "features_position": "bottom",
-       "name": "Terugvol.",
-       "icon": "mdi:counter"
+       "name": "Slim verwarmen",
+       "icon": "mdi:heat-pump"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_pool",
+       "vertical": false,
+       "name": "Slim zwembad",
+       "icon": "mdi:pool"
+      },
+      {
+       "type": "markdown",
+       "grid_options": {
+        "columns": "full"
+       },
+       "content": "Apparaten (accu, laadpaal, auto, warmtepomp, zwembad) verschijnen hier vanzelf als eigen apparaat zodra Frank ze voor je account activeert."
       }
      ]
     }

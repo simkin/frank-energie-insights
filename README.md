@@ -1,45 +1,64 @@
 # Frank Energie Insights (unofficial)
 
-Home Assistant integration that brings what the Frank Energie app shows about your **usage and costs**
-into Home Assistant: today, yesterday and the running invoice period, including Frank's **provisional**
-costs for hours that are not invoiced yet.
+Home Assistant integration that brings what the Frank Energie app does into Home Assistant: **usage and costs,
+prices per hour with their components, invoices and contract details, smart feed-in (solar), smart devices
+(battery, heating/cooling, pool, EV charging)** and every other operation of the app as a **service**.
 
-> **Status: 0.1.0, experimental.** Runs locally in a test setup. Whether Frank already has data for
-> *today* depends on your meter and is decided by the Frank servers. Check the sensor
-> *Latest data from Frank* and the diagnostics download to see what you get.
+> **Status: 0.3.0.** Everything that works for a Dutch account with solar panels is verified live (63 sensors).
+> Smart battery, HVAC, pool and EV charging are built from the operation descriptions and tested with synthetic
+> data only, because the test account does not have those devices. Changes to the account (services that
+> write) were **not executed** against a real account during development; the read paths and the safeguards
+> (blocked operations, `confirm: true`, variable validation) were.
 
-## What it does
+## Sensors
 
-| Sensor group | Source operation (as used by the app) |
+| Group | What you get |
 |---|---|
-| Usage, cost and provisional cost **today / yesterday** for electricity, gas, feed-in, plus **net cost** (electricity + gas − feed-in) | `periodUsageAndCosts(date)` |
-| Hours with meter data today, completeness | `actualAndExpectedMeterReadings(date)` |
-| Usage of the running invoice period | `currentPeriodSummary` |
+| **Usage and costs** | yesterday's usage, cost and net cost per category; month expected vs actual vs difference (with per-day attributes for charts); time when Frank's data arrived |
+| **Prices** | all-in price now, next slot, lowest/highest/average today, average tomorrow, cheapest and most expensive moment, for electricity and gas; full slot list as attribute (for charts); components of the electricity price (market, VAT, sourcing markup, energy tax) |
+| **Invoices and contract** | previous/current/upcoming invoice, advance payment, list of all invoices (attribute), contract product and start date, grid operator, meter type, price interval (hour or quarter hour), estimated feed-in, yearly invoicing volumes |
+| **Smart feed-in (solar)** | result, savings, bonus and fed-back energy this month with per-day attribute, total result, inverter status |
+| **Smart features** | whether feed-in, battery trading, charging, heating/cooling and pool are active / available / not available for the account |
+| **Smart devices** | appear as their own devices when Frank activates them: battery level and results, HVAC status/results, pool status, EV charger and vehicle state of charge, charging, plugged in, smart-charging on/off |
+| **Account** | unread messages, service notice, trees, ERE certificate status, logged-in devices, meter reading exports |
 
-* Costs are *final* where Frank has them, otherwise Frank's *provisional* estimate (kWh × all-in price).
-  Attributes show how many slots are final or provisional and until when there is data.
-* Net cost can be **negative** with a solar surplus.
-* Polls every 30 minutes (2-4 requests), so well within Frank's rate limits.
+Price sensors read cached slots and update at every quarter hour without extra requests.
+Request volume: about 20 requests per hour in total.
 
-## Install (local test)
+## Services
+
+| Service | Purpose |
+|---|---|
+| `frank_energie_insights.call_operation` | run **any** operation of the app (153 are bundled: all reads and writes except login, password, e-mail, phone, address, push tokens, legal consent and similar). Variables are validated against the operation, `siteReference` is filled in, writes need `confirm: true`. Returns the data. |
+| `get_invoice_pdf_url` | short-lived download link for an invoice |
+| `set_price_resolution` | switch between hourly (`PT60M`) and quarter-hourly (`PT15M`) prices. **Changes how you are billed.** |
+| `mark_messages_read`, `create_meter_export`, `delete_meter_export`, `get_meter_export_url`, `set_power_peak_limit` | the matching app actions |
+
+Everything else the app can change on smart devices (battery mode, charge settings, heating limits, pool hours,
+connecting or removing devices) is reachable with `call_operation`; see `docs/operation-status.md` for the list and
+`custom_components/frank_energie_insights/operations.json` for the exact variables of each operation.
+
+## Dashboard
+
+`dashboards/frank-energie.json` is a ready-made dashboard (Overview, Prices, Invoices and contract, Solar and
+smart). It uses tile cards and [apexcharts-card](https://github.com/RomRider/apexcharts-card) for the charts.
+
+## Install (local)
 
 1. Copy `custom_components/frank_energie_insights` to `<config>/custom_components/`.
 2. Restart Home Assistant.
 3. *Settings → Devices & services → Add integration → Frank Energie Insights*, and log in.
 
-The **password is never stored**. Only the tokens are, and they are renewed automatically; if renewal
-ever fails, Home Assistant asks for the password again.
+The **password is never stored**. Only the tokens are, and they are renewed automatically; if renewal fails,
+Home Assistant asks for the password again. No personal data (e-mail, address, bank account) is requested
+from the API for the sensors. The integration identifies itself as `ha-frank-energie-insights` and does not pose as
+the mobile app. It runs next to the existing *Frank Energie* integration without sharing anything with it.
 
-The integration identifies itself as `ha-frank-energie-insights` towards the API and does not pose as the
-mobile app. It runs next to the existing *Frank Energie* integration without sharing anything with it.
+## Not ported, and why
 
-## Roadmap (port from the app)
-
-1. **Done:** usage and costs today/yesterday, provisional costs, meter readings, current period.
-2. Costs delta (expected vs actual per day), invoices and PDF links, month and year insights.
-3. Price alerts thresholds, `SessionPrices`, non-dynamic contract prices.
-4. Smart features that already exist elsewhere (battery, EV charging, heating, PV, pool): only if useful
-   beyond the existing integration; account/admin operations of the app are intentionally out of scope.
+Live usage today (Frank has no data for today), push notifications and biometrics (phone-specific), contract
+change/moving/payments and account security (deliberately blocked), `CurrentPeriodSummary` and virtual wallets
+(not supported in NL). See `docs/feature-map.md`.
 
 ## Development
 
@@ -48,5 +67,5 @@ python -m venv .venv && .venv/bin/pip install pytest pytest-asyncio python-frank
 .venv/bin/python -m pytest
 ```
 
-The pure parts (`models.py`, `api.py`) are tested without Home Assistant. See [NOTICE.md](NOTICE.md) for
-attribution. Licence: MIT.
+Pure logic (`models.py`, `operations.py`, `devices_model.py`) is tested without Home Assistant. `scripts/` has
+the probes used for the live checks. See [NOTICE.md](NOTICE.md). Licence: MIT.

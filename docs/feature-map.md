@@ -1,32 +1,30 @@
 # Frank Energie app 4.37.0: feature map and port status
 
 Clean-room: this lists *what the app does* (operation names, field names, behaviour observed against the live API
-for an NL account). No app code, assets or texts are included. Live status per operation: `operation-status.md`.
+for an NL account). No app code, assets or texts. Live status per operation: `operation-status.md`.
 
-## Ported (read-only sensors + dashboard)
-| App feature | Operations | In this integration |
-|---|---|---|
-| Insights: yesterday usage and costs | PeriodUsageAndCosts | usage/cost per category, net cost, data-arrival times |
-| Month costs expected vs actual | CostsDelta, MonthSummary | month expected/actual/difference + per-day chart |
-| Invoices | Invoices | previous / current / upcoming invoice |
-| Advance payment, contract | Me (no personal fields), ContractPriceResolutionState | termijnbedrag, contract, price interval (PT15M/PT60M) |
-| Invoicing volumes | InvoicingVolumes | yearly volume per category (+ grid-operator volume) |
-| Average prices | WeightedAveragePrices | yesterday's weighted average per category |
-| Smart feed-in (solar) | SmartPvSystems, SmartPvSystemSummary, SmartFeedInSessions | month result/bonus/savings/injected, total result, status, per-day chart |
+## Ported as sensors (verified live)
+Usage/costs (`PeriodUsageAndCosts`, `CostsDelta`, `MonthSummary`), prices and components (`MarketPrices`, `SessionPrices`,
+`WeightedAveragePrices`), invoices (`Invoices`, `InvoicePdfUrl` as service), contract and account facts (`Me` without
+personal fields, `ContractPriceResolutionState`, `InvoicingVolumes`), smart feed-in and PV (`SmartPvSystems`,
+`SmartPvSystemSummary`, `SmartFeedInSessions`), feature availability (`UserSmart*`), inbox, service notice, certificates,
+logged-in devices, meter exports.
 
-## Works for NL but not ported (low value as sensors, or write operations)
-Prices per slot (`MarketPrices`, `SessionPrices`: covered by the existing `frank_energie` integration), meter-reading exports,
-inbox messages, tree/ERE certificates, push-notification settings, price alerts, devices/sessions, help search.
+## Ported, built from the operation descriptions, NOT verifiable with this account
+Smart battery, HVAC, pool, EV charger and vehicle sensors (`devices_model.py`; synthetic-data tests only; units left
+off where the API does not make them certain).
 
-## Not available for this account / country (verified)
-- `CurrentPeriodSummary`, `PushNotificationPriceThresholdAlert`, `VirtualWallets`: not supported in NL.
-- Smart charging (Enode), smart trading/battery, smart HVAC, smart pool: not enabled for the account. Operations exist and
-  would need a device id; `SmartHvacsSupportedBrands` etc. answer, so connecting a device is possible in the app.
-- `IntrospectionQuery`: disabled on the server; field sets come from the app's own documents.
+## Ported as services
+All 153 bundled operations through `call_operation` (reads run directly, writes need `confirm: true`), plus named
+services for the common ones. Writes were never executed against a real account.
 
-## Not portable (by nature)
-Live usage today (Frank has no data for today), push/biometrics, contract change/moving/payments, any mutation.
+## Deliberately blocked
+Login, token renewal, password, e-mail, phone, mailing address, push tokens, legal consent, subscription ending/confirming,
+help/feedback tracking, invite links, user settings. Reason: account security, phone-specific, or irreversible without the user at the screen.
 
-## Candidate next features (need a device the account does not have)
-Smart battery sessions/summary, smart HVAC sessions, EV charging sessions: parsers can be written from the operation
-documents, but cannot be verified without a device. Left out on purpose.
+## Not available (verified)
+`CurrentPeriodSummary`, `PushNotificationPriceThresholdAlert`, `VirtualWallets`: not supported in NL.
+`IntrospectionQuery`: disabled on the server. `DocumentContract`/`RateCardDocument`/`NonDynamicContractPrices`: empty for a switched dynamic contract.
+
+## Not portable by nature
+Live usage today (Frank has no data for today), push/biometrics, payments.

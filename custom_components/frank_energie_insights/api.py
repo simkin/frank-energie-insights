@@ -137,8 +137,9 @@ query Me($siteReference: String) {
     countryCode
     advancedPaymentAmount(siteReference: $siteReference)
     connections(siteReference: $siteReference) {
-      connectionId segment status contractStatus
-      externalDetails { contract { contractType productName startDate endDate } }
+      connectionId segment status contractStatus estimatedFeedIn meterType
+      firstMeterReadingDate lastMeterReadingDate
+      externalDetails { gridOperator contract { contractType productName startDate endDate } }
     }
   }
 }
@@ -188,6 +189,150 @@ query WeightedAveragePrices($date: String!, $siteReference: String!) {
   }
 }
 """
+
+
+MARKET_PRICES_QUERY = """
+query MarketPrices($date: String!, $siteReference: String!) {
+  customerMarketPrices(date: $date, siteReference: $siteReference) {
+    electricityPrices { from till resolution marketPrice marketPricePlus allInPrice }
+    gasPrices { from till resolution marketPrice marketPricePlus allInPrice }
+  }
+}
+"""
+
+TARIFF_COMPONENTS_QUERY = """
+query SessionPrices($date: String!, $siteReference: String!) {
+  customerMarketPrices(date: $date, siteReference: $siteReference) {
+    electricityPrices {
+      from till marketPrice marketPriceTax consumptionSourcingMarkupPrice energyTax
+    }
+  }
+}
+"""
+
+INBOX_STATS_QUERY = "query InboxMessageStats { inboxMessageStats { totalMessages unreadMessages } }"
+APP_NOTICE_QUERY = "query AppNotice { appNotice { active message title } }"
+TREE_CERTIFICATES_QUERY = "query TreeCertificates { treeCertificates { id createdAt treesAmount } }"
+ERE_QUERY = """
+query EreCertificates($siteReference: String!) {
+  ereCertificates(siteReference: $siteReference) {
+    status isActivated isAvailableInCountry lifetimeRealizedNetEur
+  }
+}
+"""
+MY_DEVICES_QUERY = """
+query MyDevices {
+  myDevices { id platform deviceName appVersion lastActiveAt isCurrentDevice }
+}
+"""
+METER_EXPORTS_QUERY = """
+query MeterReadingsExports($siteReference: String!) {
+  meterReadingsExports(siteReference: $siteReference) {
+    id segment period status createdAt filename
+  }
+}
+"""
+INVOICE_PDF_QUERY = """
+query InvoicePdfUrl($invoiceId: String!) {
+  invoicePdfUrl(invoiceId: $invoiceId) { url expiresAt }
+}
+"""
+
+
+BATTERIES_QUERY = """
+query SmartBatteries($siteReference: String!) {
+  smartBatteries(siteReference: $siteReference) {
+    id brand capacity maxChargePower maxDischargePower onboardingStatus provider
+    settings { congestionSteeringEnabled }
+  }
+}
+"""
+BATTERY_SUMMARY_QUERY = """
+query SmartBatterySummary($deviceId: String!) {
+  smartBatterySummary(deviceId: $deviceId) {
+    activityStatus gridCongestionStatus lastKnownStateOfCharge lastKnownStatus lastUpdate
+    status totalResult firstSessionDate lastSessionDate
+  }
+}
+"""
+BATTERY_SESSIONS_QUERY = """
+query SmartBatterySessions($startDate: String!, $endDate: String!, $deviceId: String!) {
+  smartBatterySessions(startDate: $startDate, endDate: $endDate, deviceId: $deviceId) {
+    periodBonus periodChargedVolume periodDischargedVolume periodResult periodSavings
+    periodStartDate periodEndDate
+    sessions { cumulativeResult date result status }
+  }
+}
+"""
+HVACS_QUERY = """
+query SmartHvacs($siteReference: String!) {
+  smartHvacs(siteReference: $siteReference) {
+    id brand deviceType displayName model needsReauthentication provider
+    settings { congestionSteeringEnabled temperatureLowerBound temperatureUpperBound }
+  }
+}
+"""
+HVAC_SUMMARY_QUERY = """
+query SmartHvacSummary($deviceId: String!) {
+  smartHvacSummary(deviceId: $deviceId) {
+    gridCongestionStatus operationalStatus operationalStatusTimestamp steeringStatus totalResult
+    firstSessionDate lastSessionDate
+  }
+}
+"""
+HVAC_SESSIONS_QUERY = """
+query SmartHvacSessions($deviceId: String!, $startDate: String!, $endDate: String!) {
+  smartHvacSessions(deviceId: $deviceId, startDate: $startDate, endDate: $endDate) {
+    periodStartDate periodEndDate periodVolume periodCosts periodSavings periodBonus
+    periodSmartHvacBonus
+    sessions { date result cumulativeResult status }
+  }
+}
+"""
+POOLS_QUERY = """
+query SmartPools($siteReference: String!) {
+  smartPools(siteReference: $siteReference) { id provider classification }
+}
+"""
+POOL_SUMMARY_QUERY = """
+query SmartPoolSummary($deviceId: String!) {
+  smartPoolSummary(deviceId: $deviceId) {
+    firstSessionDate lastSessionDate operationalStatus operationalStatusTimestamp totalResult
+  }
+}
+"""
+_ENODE_STATE = """
+    canSmartCharge gridCongestionStatus id isReachable lastSeen
+    chargeSettings {
+      congestionSteeringEnabled deadline isSmartChargingEnabled isSolarChargingEnabled
+      maxChargeLimit minChargeLimit
+    }
+    chargeState {
+      batteryCapacity batteryLevel chargeLimit chargeRate chargeTimeRemaining isCharging
+      isFullyCharged isPluggedIn lastUpdated powerDeliveryState range
+    }
+    interventions { description title }
+"""
+ENODE_CHARGERS_QUERY = (
+    "query EnodeChargers($siteReference: String!) { enodeChargers(siteReference: $siteReference) {"
+    + _ENODE_STATE
+    + " information { brand model year } } }"
+)
+ENODE_VEHICLES_QUERY = (
+    "query EnodeVehicles { enodeVehicles {"
+    + _ENODE_STATE
+    + " information { brand model year displayName } } }"
+)
+
+
+FEATURE_FIELDS = "isActivated isAvailableInCountry isAvailableOnSite hasAcceptedTerms"
+FEATURE_ROOTS = {
+    "feed_in": ("UserSmartFeedIn", "userSmartFeedIn"),
+    "trading": ("UserSmartTrading", "userSmartTrading"),
+    "charging": ("UserSmartCharging", "userSmartCharging"),
+    "hvac": ("UserSmartHvac", "userSmartHvac"),
+    "pools": ("UserSmartPools", "userSmartPools"),
+}
 
 
 class TodayClient(FrankEnergie):
@@ -322,3 +467,111 @@ class TodayClient(FrankEnergie):
             {"siteReference": site, "date": str(day)},
             "weightedAveragePrices",
         )
+
+    async def market_prices(self, site: str, day: date | str) -> Any:
+        """Customer prices per slot (electricity and gas) for one day."""
+        return await self._one(
+            "MarketPrices",
+            MARKET_PRICES_QUERY,
+            {"siteReference": site, "date": str(day)},
+            "customerMarketPrices",
+        )
+
+    async def tariff_components(self, site: str, day: date | str) -> Any:
+        """Price components (market, tax, markup, energy tax) per electricity slot."""
+        return await self._one(
+            "SessionPrices",
+            TARIFF_COMPONENTS_QUERY,
+            {"siteReference": site, "date": str(day)},
+            "customerMarketPrices",
+        )
+
+    async def inbox_stats(self) -> Any:
+        """Number of inbox messages and unread messages."""
+        return await self._one("InboxMessageStats", INBOX_STATS_QUERY, {}, "inboxMessageStats")
+
+    async def app_notice(self) -> Any:
+        """Service notice shown in the app, if any."""
+        return await self._one("AppNotice", APP_NOTICE_QUERY, {}, "appNotice")
+
+    async def tree_certificates(self) -> Any:
+        """Tree certificates."""
+        return await self._one("TreeCertificates", TREE_CERTIFICATES_QUERY, {}, "treeCertificates")
+
+    async def ere_certificates(self, site: str) -> Any:
+        """ERE (energy-return) certificate status."""
+        return await self._one(
+            "EreCertificates", ERE_QUERY, {"siteReference": site}, "ereCertificates"
+        )
+
+    async def login_devices(self) -> Any:
+        """Devices that are logged in to this account."""
+        return await self._one("MyDevices", MY_DEVICES_QUERY, {}, "myDevices")
+
+    async def meter_exports(self, site: str) -> Any:
+        """Meter-reading exports that were requested."""
+        return await self._one(
+            "MeterReadingsExports", METER_EXPORTS_QUERY, {"siteReference": site}, "meterReadingsExports"
+        )
+
+    async def invoice_pdf_url(self, invoice_id: str) -> Any:
+        """Short-lived download link for an invoice PDF."""
+        return await self._one(
+            "InvoicePdfUrl", INVOICE_PDF_QUERY, {"invoiceId": invoice_id}, "invoicePdfUrl"
+        )
+
+    async def batteries(self, site: str) -> Any:
+        """Smart batteries on the site."""
+        return await self._one("SmartBatteries", BATTERIES_QUERY, {"siteReference": site}, "smartBatteries")
+
+    async def battery_summary(self, device_id: str) -> Any:
+        """Lifetime summary of a battery."""
+        return await self._one("SmartBatterySummary", BATTERY_SUMMARY_QUERY, {"deviceId": device_id}, "smartBatterySummary")
+
+    async def battery_sessions(self, device_id: str, start: date | str, end: date | str) -> Any:
+        """Battery results between two dates."""
+        return await self._one(
+            "SmartBatterySessions",
+            BATTERY_SESSIONS_QUERY,
+            {"deviceId": device_id, "startDate": str(start), "endDate": str(end)},
+            "smartBatterySessions",
+        )
+
+    async def hvacs(self, site: str) -> Any:
+        """Smart HVAC devices (heat pump, air conditioning)."""
+        return await self._one("SmartHvacs", HVACS_QUERY, {"siteReference": site}, "smartHvacs")
+
+    async def hvac_summary(self, device_id: str) -> Any:
+        """Lifetime summary of an HVAC device."""
+        return await self._one("SmartHvacSummary", HVAC_SUMMARY_QUERY, {"deviceId": device_id}, "smartHvacSummary")
+
+    async def hvac_sessions(self, device_id: str, start: date | str, end: date | str) -> Any:
+        """HVAC results between two dates."""
+        return await self._one(
+            "SmartHvacSessions",
+            HVAC_SESSIONS_QUERY,
+            {"deviceId": device_id, "startDate": str(start), "endDate": str(end)},
+            "smartHvacSessions",
+        )
+
+    async def pools(self, site: str) -> Any:
+        """Smart pool heating devices."""
+        return await self._one("SmartPools", POOLS_QUERY, {"siteReference": site}, "smartPools")
+
+    async def pool_summary(self, device_id: str) -> Any:
+        """Lifetime summary of a pool device."""
+        return await self._one("SmartPoolSummary", POOL_SUMMARY_QUERY, {"deviceId": device_id}, "smartPoolSummary")
+
+    async def chargers(self, site: str) -> Any:
+        """EV chargers."""
+        return await self._one("EnodeChargers", ENODE_CHARGERS_QUERY, {"siteReference": site}, "enodeChargers")
+
+    async def vehicles(self) -> Any:
+        """Electric vehicles."""
+        return await self._one("EnodeVehicles", ENODE_VEHICLES_QUERY, {}, "enodeVehicles")
+
+    async def smart_feature(self, name: str, site: str) -> Any:
+        """Whether a smart feature (feed_in, trading, charging, hvac, pools) is available / active."""
+        op, root = FEATURE_ROOTS[name]
+        query = f"query {op}($siteReference: String!) {{ {root}(siteReference: $siteReference) {{ {FEATURE_FIELDS} }} }}"
+        return await self._one(op, query, {"siteReference": site}, root)

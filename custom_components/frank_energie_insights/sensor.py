@@ -14,7 +14,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfEnergy, UnitOfVolume
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -43,6 +43,7 @@ class InsightsSensorDescription(SensorEntityDescription):
     value_fn: Callable[[Any], float | str | datetime | date | None]
     attrs_fn: Callable[[Any], dict[str, Any]] | None = None
     available_fn: Callable[[Any], bool] = lambda data: True
+    tick: bool = False
 
 
 def _yesterday_cat(key: str) -> Callable[[InsightsData], CategoryUsage | None]:
@@ -233,10 +234,15 @@ async def async_setup_entry(
 ) -> None:
     """Set up the sensors."""
     from .account_sensors import ACCOUNT_SENSORS
+    from .price_sensors import PRICE_SENSORS
 
     runtime = entry.runtime_data
     async_add_entities(InsightsSensor(runtime.insights, entry, desc) for desc in SENSORS)
     async_add_entities(InsightsSensor(runtime.account, entry, desc) for desc in ACCOUNT_SENSORS)
+    async_add_entities(InsightsSensor(runtime.prices, entry, desc) for desc in PRICE_SENSORS)
+    from .device_sensor import async_setup_devices
+
+    entry.async_on_unload(async_setup_devices(runtime.devices, async_add_entities))
 
 
 class InsightsSensor(CoordinatorEntity[Any], SensorEntity):
@@ -262,6 +268,22 @@ class InsightsSensor(CoordinatorEntity[Any], SensorEntity):
             manufacturer="Frank Energie (unofficial)",
             entry_type=DeviceEntryType.SERVICE,
         )
+
+    async def async_added_to_hass(self) -> None:
+        """Re-evaluate at every quarter hour for slot-based values (no API calls)."""
+        await super().async_added_to_hass()
+        if self.entity_description.tick:
+            from homeassistant.helpers.event import async_track_time_change
+
+            self.async_on_remove(
+                async_track_time_change(
+                    self.hass, self._tick, minute=(0, 15, 30, 45), second=2
+                )
+            )
+
+    @callback
+    def _tick(self, _now: datetime) -> None:
+        self.async_write_ha_state()
 
     @property
     def available(self) -> bool:

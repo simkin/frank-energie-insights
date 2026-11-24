@@ -24,8 +24,14 @@ from .api import TodayClient
 from .const import CONF_SITE_REFERENCE, DOMAIN, UPDATE_INTERVAL_ACCOUNT
 from .coordinator import persist_tokens
 from .models import (
+    FEATURES,
     Account,
     AveragePrices,
+    Certificates,
+    Feature,
+    Inbox,
+    LoginDevice,
+    MeterExport,
     FeedInMonth,
     Invoices,
     InvoicingVolumes,
@@ -34,7 +40,12 @@ from .models import (
     PvSummary,
     PvSystem,
     parse_account,
+    parse_certificates,
+    parse_inbox,
+    parse_login_devices,
+    parse_meter_exports,
     parse_average_prices,
+    parse_feature,
     parse_feed_in_month,
     parse_invoices,
     parse_invoicing_volumes,
@@ -64,6 +75,11 @@ class AccountData:
     pv_summary: PvSummary = field(default_factory=PvSummary)
     feed_in: FeedInMonth = field(default_factory=FeedInMonth)
     average_prices: AveragePrices = field(default_factory=AveragePrices)
+    inbox: Inbox = field(default_factory=Inbox)
+    certificates: Certificates = field(default_factory=Certificates)
+    login_devices: list[LoginDevice] = field(default_factory=list)
+    meter_exports: list[MeterExport] = field(default_factory=list)
+    features: dict[str, Feature] = field(default_factory=dict)
     raw: dict[str, Any] = field(default_factory=dict)
 
 
@@ -114,6 +130,16 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
                 raw_resolution = await self._optional(
                     "price resolution", c.price_resolution(conn.connection_id)
                 )
+            raw_inbox = await self._optional("inbox", c.inbox_stats())
+            raw_notice = await self._optional("app notice", c.app_notice())
+            raw_trees = await self._optional("tree certificates", c.tree_certificates())
+            raw_ere = await self._optional("ere certificates", c.ere_certificates(site))
+            raw_devices = await self._optional("login devices", c.login_devices())
+            raw_exports = await self._optional("meter exports", c.meter_exports(site))
+            features = {
+                n: parse_feature(await self._optional(f"feature {n}", c.smart_feature(n, site)))
+                for n in FEATURES
+            }
             raw_pv = await self._optional("pv systems", c.pv_systems(site))
             systems = parse_pv_systems(raw_pv)
             raw_summary = raw_feed_in = None
@@ -142,5 +168,10 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
             pv_summary=parse_pv_summary(raw_summary),
             feed_in=parse_feed_in_month(raw_feed_in),
             average_prices=parse_average_prices(raw_prices),
+            inbox=parse_inbox(raw_inbox, raw_notice),
+            certificates=parse_certificates(raw_trees, raw_ere),
+            login_devices=parse_login_devices(raw_devices),
+            meter_exports=parse_meter_exports(raw_exports),
+            features=features,
             raw={"month": raw_month, "resolution": raw_resolution, "pv_summary": raw_summary},
         )

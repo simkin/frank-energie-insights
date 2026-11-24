@@ -5,6 +5,7 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import TodayClient
@@ -12,9 +13,13 @@ from .const import CONF_AUTH_TOKEN, CONF_REFRESH_TOKEN
 from dataclasses import dataclass
 
 from .account import FrankAccountCoordinator
+from .prices import FrankPricesCoordinator
+from .const import DOMAIN
 from .coordinator import FrankInsightsCoordinator
+from .devices import FrankDevicesCoordinator
 
 PLATFORMS = [Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 @dataclass
@@ -23,9 +28,19 @@ class FrankRuntime:
 
     insights: FrankInsightsCoordinator
     account: FrankAccountCoordinator
+    prices: FrankPricesCoordinator
+    devices: FrankDevicesCoordinator
 
 
 type FrankInsightsConfigEntry = ConfigEntry[FrankRuntime]
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Register the services once."""
+    from .services import async_setup_services
+
+    await async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: FrankInsightsConfigEntry) -> bool:
@@ -39,7 +54,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: FrankInsightsConfigEntry
     await coordinator.async_config_entry_first_refresh()
     account = FrankAccountCoordinator(hass, entry, client)
     await account.async_config_entry_first_refresh()
-    entry.runtime_data = FrankRuntime(coordinator, account)
+    prices = FrankPricesCoordinator(hass, entry, client)
+    await prices.async_config_entry_first_refresh()
+    devices = FrankDevicesCoordinator(hass, entry, client)
+    await devices.async_config_entry_first_refresh()
+    entry.runtime_data = FrankRuntime(coordinator, account, prices, devices)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

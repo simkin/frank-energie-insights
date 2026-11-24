@@ -9,5 +9,5 @@
   "issue_tracker": "https://github.com/",
   "loggers": ["custom_components.frank_energie_insights", "python_frank_energie"],
   "requirements": ["python-frank-energie==2026.11.13"],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

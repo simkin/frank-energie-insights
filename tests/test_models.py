@@ -176,3 +176,58 @@ def test_feed_in_month_result_and_pv():
     assert parse_pv_summary({"totalResult": 42, "operationalStatus": "OK"}).total_result == 42.0
     assert parse_price_resolution({"activeOption": "PT15M", "availableOptions": ["PT15M", "PT60M", 3]}).available == ["PT15M", "PT60M"]
     assert parse_month_summary({"actualCostsUntilLastMeterReadingDate": 10, "gasExcluded": False}).actual == 10.0
+
+
+def _slot(h, price, day=24):
+    return {"from": f"2026-11-{day}T{h:02d}:00:00.000Z", "till": f"2026-11-{day}T{h+1:02d}:00:00.000Z",
+            "marketPrice": price / 2, "marketPricePlus": price / 1.5, "allInPrice": price, "resolution": "PT60M"}
+
+
+def test_prices_current_next_and_merge():
+    from datetime import UTC, datetime
+    from custom_components.frank_energie_insights import models as m
+
+    p = m.parse_prices({"electricityPrices": [_slot(10, 0.30), _slot(11, 0.25), {"from": "bad"}], "gasPrices": [_slot(0, 1.1)]},
+                       {"electricityPrices": [_slot(10, 0.20, day=25)]}, None)
+    assert len(p.electricity) == 3 and len(p.gas) == 1
+    now = datetime(2026, 11, 24, 10, 30, tzinfo=UTC)
+    assert m.price_at(p.electricity, now).all_in == 0.30
+    assert m.price_after(p.electricity, now).all_in == 0.25
+    assert m.price_at(p.electricity, datetime(2026, 11, 24, 5, tzinfo=UTC)) is None
+    day = m.day_slots(p.electricity, datetime(2026, 11, 24, tzinfo=UTC), datetime(2026, 11, 25, tzinfo=UTC))
+    assert [s.all_in for s in day] == [0.30, 0.25]
+    assert m.price_after(p.electricity, datetime(2026, 11, 25, 10, 30, tzinfo=UTC)) is None
+
+
+def test_tariff_components_sum():
+    from datetime import UTC, datetime
+    from custom_components.frank_energie_insights.models import parse_tariff_components
+
+    raw = {"electricityPrices": [{"from": "2026-11-24T10:00:00Z", "till": "2026-11-24T11:00:00Z", "marketPrice": 0.2, "marketPriceTax": 0.042, "consumptionSourcingMarkupPrice": 0.018, "energyTax": 0.11}]}
+    c = parse_tariff_components(raw, datetime(2026, 11, 24, 10, 5, tzinfo=UTC))
+    assert c.total == 0.37 and c.markup == 0.018
+    assert parse_tariff_components(raw, datetime(2026, 11, 24, 12, tzinfo=UTC)).total is None
+    assert parse_tariff_components(None, datetime.now(UTC)).market is None
+
+
+def test_small_account_facts():
+    from custom_components.frank_energie_insights import models as m
+
+    assert m.parse_inbox({"totalMessages": 3, "unreadMessages": 1}, {"active": True, "title": "t"}).unread == 1
+    assert m.parse_inbox(None, None).total is None
+    c = m.parse_certificates([{"treesAmount": 2}, {"treesAmount": 3}, "x"], {"status": "NOT_STARTED", "isActivated": False})
+    assert c.trees == 5 and c.tree_certificates == 2 and c.ere_activated is False
+    assert m.parse_login_devices([{"id": "1", "deviceName": "Pixel", "isCurrentDevice": True}, 5])[0].current is True
+    assert m.parse_meter_exports([{"id": "e", "status": "READY"}])[0].status == "READY"
+    acc = m.parse_account({"me": {"connections": [{"segment": "GAS", "meterType": "SLM", "estimatedFeedIn": 10,
+                           "externalDetails": {"gridOperator": "Enexis", "contract": {"productName": "p"}}}]}})
+    assert acc.connections[0].grid_operator == "Enexis" and acc.connections[0].estimated_feed_in == 10.0
+
+
+def test_feature_state():
+    from custom_components.frank_energie_insights.models import parse_feature
+
+    assert parse_feature({"isActivated": True}).state == "active"
+    assert parse_feature({"isActivated": False, "isAvailableInCountry": True, "isAvailableOnSite": True}).state == "available"
+    assert parse_feature({"isActivated": False, "isAvailableInCountry": False, "isAvailableOnSite": True}).state == "not_available"
+    assert parse_feature(None).state is None and parse_feature({}).activated is None

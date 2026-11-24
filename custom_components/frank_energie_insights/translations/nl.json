@@ -131,7 +131,305 @@
       },
       "feed_in_average_price_yesterday": {
         "name": "Gemiddelde terugleverprijs (gisteren)"
+      },
+      "electricity_price_now": {
+        "name": "Stroomprijs nu (all-in)"
+      },
+      "electricity_price_next": {
+        "name": "Stroomprijs volgend uur"
+      },
+      "electricity_price_lowest_today": {
+        "name": "Stroomprijs laagste vandaag"
+      },
+      "electricity_price_highest_today": {
+        "name": "Stroomprijs hoogste vandaag"
+      },
+      "electricity_price_average_today": {
+        "name": "Stroomprijs gemiddeld vandaag"
+      },
+      "electricity_price_average_tomorrow": {
+        "name": "Stroomprijs gemiddeld morgen"
+      },
+      "electricity_price_lowest_today_at": {
+        "name": "Stroom: goedkoopste moment vandaag"
+      },
+      "electricity_price_highest_today_at": {
+        "name": "Stroom: duurste moment vandaag"
+      },
+      "gas_price_now": {
+        "name": "Gasprijs nu (all-in)"
+      },
+      "gas_price_next": {
+        "name": "Gasprijs volgend uur"
+      },
+      "gas_price_lowest_today": {
+        "name": "Gasprijs laagste vandaag"
+      },
+      "gas_price_highest_today": {
+        "name": "Gasprijs hoogste vandaag"
+      },
+      "gas_price_average_today": {
+        "name": "Gasprijs gemiddeld vandaag"
+      },
+      "gas_price_average_tomorrow": {
+        "name": "Gasprijs gemiddeld morgen"
+      },
+      "gas_price_lowest_today_at": {
+        "name": "Gas: goedkoopste moment vandaag"
+      },
+      "gas_price_highest_today_at": {
+        "name": "Gas: duurste moment vandaag"
+      },
+      "tariff_market": {
+        "name": "Tarief: marktprijs"
+      },
+      "tariff_market_tax": {
+        "name": "Tarief: btw op marktprijs"
+      },
+      "tariff_markup": {
+        "name": "Tarief: inkoopopslag"
+      },
+      "tariff_energy_tax": {
+        "name": "Tarief: energiebelasting"
+      },
+      "contract_start": {
+        "name": "Contract ingegaan op"
+      },
+      "grid_operator": {
+        "name": "Netbeheerder"
+      },
+      "meter_type": {
+        "name": "Metertype"
+      },
+      "estimated_feed_in": {
+        "name": "Geschatte teruglevering per jaar"
+      },
+      "unread_messages": {
+        "name": "Ongelezen berichten"
+      },
+      "service_notice": {
+        "name": "Servicemelding"
+      },
+      "trees": {
+        "name": "Bomen"
+      },
+      "ere_status": {
+        "name": "ERE-certificaten status"
+      },
+      "login_devices": {
+        "name": "Ingelogde apparaten"
+      },
+      "meter_exports": {
+        "name": "Meterstanden-exports"
+      },
+      "invoice_count": {
+        "name": "Aantal facturen"
+      },
+      "battery_battery_level": {
+        "name": "Batterijniveau"
+      },
+      "battery_status": {
+        "name": "Status"
+      },
+      "battery_activity_status": {
+        "name": "Activiteitsstatus"
+      },
+      "battery_grid_congestion_status": {
+        "name": "Netcongestie-status"
+      },
+      "battery_total_result": {
+        "name": "Totaal resultaat"
+      },
+      "battery_month_result": {
+        "name": "Resultaat deze maand"
+      },
+      "battery_month_savings": {
+        "name": "Besparing deze maand"
+      },
+      "battery_month_bonus": {
+        "name": "Bonus deze maand"
+      },
+      "battery_month_charged": {
+        "name": "Geladen deze maand"
+      },
+      "battery_month_discharged": {
+        "name": "Ontladen deze maand"
+      },
+      "battery_capacity": {
+        "name": "Capaciteit"
+      },
+      "battery_max_charge_power": {
+        "name": "Max laadvermogen"
+      },
+      "battery_max_discharge_power": {
+        "name": "Max ontlaadvermogen"
+      },
+      "battery_last_update": {
+        "name": "Laatste update"
+      },
+      "hvac_operational_status": {
+        "name": "Bedrijfsstatus"
+      },
+      "hvac_steering_status": {
+        "name": "Stuurstatus"
+      },
+      "hvac_grid_congestion_status": {
+        "name": "Netcongestie-status"
+      },
+      "hvac_total_result": {
+        "name": "Totaal resultaat"
+      },
+      "hvac_month_result": {
+        "name": "Resultaat deze maand"
+      },
+      "hvac_month_costs": {
+        "name": "Kosten deze maand"
+      },
+      "hvac_month_savings": {
+        "name": "Besparing deze maand"
+      },
+      "hvac_month_bonus": {
+        "name": "Bonus deze maand"
+      },
+      "hvac_temperature_lower_bound": {
+        "name": "Temperatuur ondergrens"
+      },
+      "hvac_temperature_upper_bound": {
+        "name": "Temperatuur bovengrens"
+      },
+      "hvac_needs_reauthentication": {
+        "name": "Opnieuw inloggen nodig"
+      },
+      "pool_operational_status": {
+        "name": "Bedrijfsstatus"
+      },
+      "pool_total_result": {
+        "name": "Totaal resultaat"
+      },
+      "pool_classification": {
+        "name": "Classificatie"
+      },
+      "charger_battery_level": {
+        "name": "Batterijniveau"
+      },
+      "charger_charge_limit": {
+        "name": "Laadlimiet"
+      },
+      "charger_range": {
+        "name": "Actieradius"
+      },
+      "charger_charge_rate": {
+        "name": "Laadsnelheid"
+      },
+      "charger_charging": {
+        "name": "Aan het laden"
+      },
+      "charger_plugged_in": {
+        "name": "Aangesloten"
+      },
+      "charger_fully_charged": {
+        "name": "Vol geladen"
+      },
+      "charger_power_delivery_state": {
+        "name": "Stroomlevering"
+      },
+      "charger_smart_charging": {
+        "name": "Slim laden"
+      },
+      "charger_solar_charging": {
+        "name": "Laden op zon"
+      },
+      "charger_reachable": {
+        "name": "Bereikbaar"
+      },
+      "charger_last_seen": {
+        "name": "Laatst gezien"
+      },
+      "vehicle_battery_level": {
+        "name": "Batterijniveau"
+      },
+      "vehicle_charge_limit": {
+        "name": "Laadlimiet"
+      },
+      "vehicle_range": {
+        "name": "Actieradius"
+      },
+      "vehicle_charge_rate": {
+        "name": "Laadsnelheid"
+      },
+      "vehicle_charging": {
+        "name": "Aan het laden"
+      },
+      "vehicle_plugged_in": {
+        "name": "Aangesloten"
+      },
+      "vehicle_fully_charged": {
+        "name": "Vol geladen"
+      },
+      "vehicle_power_delivery_state": {
+        "name": "Stroomlevering"
+      },
+      "vehicle_smart_charging": {
+        "name": "Slim laden"
+      },
+      "vehicle_solar_charging": {
+        "name": "Laden op zon"
+      },
+      "vehicle_reachable": {
+        "name": "Bereikbaar"
+      },
+      "vehicle_last_seen": {
+        "name": "Laatst gezien"
+      },
+      "smart_feed_in": {
+        "name": "Slim terugleveren"
+      },
+      "smart_trading": {
+        "name": "Slim handelen (accu)"
+      },
+      "smart_charging": {
+        "name": "Slim laden"
+      },
+      "smart_hvac": {
+        "name": "Slim verwarmen/koelen"
+      },
+      "smart_pools": {
+        "name": "Slim zwembad"
       }
+    }
+  },
+  "services": {
+    "call_operation": {
+      "name": "Voer een Frank Energie-operatie uit",
+      "description": "Voert een API-operatie van de Frank Energie-app uit. Opvragen kan direct; wijzigen vraagt confirm: true. Variabelen worden gecontroleerd; siteReference wordt automatisch ingevuld."
+    },
+    "get_invoice_pdf_url": {
+      "name": "Factuur-PDF link ophalen",
+      "description": "Geeft een kortdurende downloadlink voor een factuur (id's staan in de attributen van de sensor Aantal facturen)."
+    },
+    "set_price_resolution": {
+      "name": "Prijsinterval wijzigen",
+      "description": "Schakelt het contract tussen uurprijzen (PT60M) en kwartierprijzen (PT15M). Dit verandert hoe je wordt gefactureerd."
+    },
+    "mark_messages_read": {
+      "name": "Berichten als gelezen markeren",
+      "description": "Markeert inboxberichten als gelezen."
+    },
+    "create_meter_export": {
+      "name": "Meterstanden-export aanvragen",
+      "description": "Vraagt een export van meterstanden aan."
+    },
+    "delete_meter_export": {
+      "name": "Meterstanden-export verwijderen",
+      "description": "Verwijdert een aangevraagde export."
+    },
+    "get_meter_export_url": {
+      "name": "Export-link ophalen",
+      "description": "Geeft een kortdurende downloadlink voor een export."
+    },
+    "set_power_peak_limit": {
+      "name": "Vermogenspiek-limiet instellen",
+      "description": "Stelt de vermogenspiek-limiet (kW) in voor slimme sturing."
     }
   }
 }

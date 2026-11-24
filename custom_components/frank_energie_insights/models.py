@@ -459,6 +459,11 @@ class Contract:
     product_name: str | None = None
     start_date: str | None = None
     end_date: str | None = None
+    grid_operator: str | None = None
+    meter_type: str | None = None
+    estimated_feed_in: float | None = None
+    first_reading: str | None = None
+    last_reading: str | None = None
 
 
 @dataclass
@@ -489,6 +494,11 @@ def parse_account(raw: Any) -> Account:
                 product_name=contract.get("productName"),
                 start_date=contract.get("startDate"),
                 end_date=contract.get("endDate"),
+                grid_operator=(c.get("externalDetails") or {}).get("gridOperator"),
+                meter_type=c.get("meterType"),
+                estimated_feed_in=_f(c.get("estimatedFeedIn")),
+                first_reading=c.get("firstMeterReadingDate"),
+                last_reading=c.get("lastMeterReadingDate"),
             )
         )
     return Account(_f(me.get("advancedPaymentAmount")), me.get("countryCode"), conns)
@@ -611,3 +621,264 @@ def parse_average_prices(raw: Any) -> AveragePrices:
             out.market[key] = _f(c.get("averageMarketPrice"))
             out.all_in[key] = _f(c.get("averageAllInPrice"))
     return out
+
+
+# ---------------------------------------------------------------------------
+# Prices (customer market prices per slot, electricity and gas)
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class PricePoint:
+    """One price slot. ``all_in`` is what the customer pays (incl. markup and taxes)."""
+
+    start: datetime
+    end: datetime
+    market: float | None
+    market_plus: float | None
+    all_in: float | None
+    resolution: str | None = None
+
+
+def _dt(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def parse_price_points(raw: Any) -> list[PricePoint]:
+    """Parse a list of price slots; slots without a valid time range are dropped."""
+    out: list[PricePoint] = []
+    if not isinstance(raw, list):
+        return out
+    for x in raw:
+        if not isinstance(x, dict):
+            continue
+        start, end = _dt(x.get("from")), _dt(x.get("till"))
+        if start is None or end is None:
+            continue
+        out.append(
+            PricePoint(
+                start,
+                end,
+                _f(x.get("marketPrice")),
+                _f(x.get("marketPricePlus")),
+                _f(x.get("allInPrice")),
+                x.get("resolution"),
+            )
+        )
+    return sorted(out, key=lambda p: p.start)
+
+
+@dataclass
+class Prices:
+    """Slots for a few days, per category."""
+
+    electricity: list[PricePoint] = field(default_factory=list)
+    gas: list[PricePoint] = field(default_factory=list)
+
+    def slots(self, key: str) -> list[PricePoint]:
+        return self.electricity if key == "electricity" else self.gas
+
+
+def parse_prices(*raws: Any) -> Prices:
+    """Merge several MarketPrices answers (e.g. today and tomorrow) into one list per category."""
+    seen: dict[str, dict[datetime, PricePoint]] = {"electricity": {}, "gas": {}}
+    for raw in raws:
+        if not isinstance(raw, dict):
+            continue
+        for key, src in (("electricity", "electricityPrices"), ("gas", "gasPrices")):
+            for p in parse_price_points(raw.get(src)):
+                seen[key][p.start] = p
+    return Prices(
+        electricity=sorted(seen["electricity"].values(), key=lambda p: p.start),
+        gas=sorted(seen["gas"].values(), key=lambda p: p.start),
+    )
+
+
+def price_at(points: list[PricePoint], moment: datetime) -> PricePoint | None:
+    """The slot that contains ``moment``."""
+    for p in points:
+        if p.start <= moment < p.end:
+            return p
+    return None
+
+
+def price_after(points: list[PricePoint], moment: datetime) -> PricePoint | None:
+    """The first slot that starts after the current one."""
+    cur = price_at(points, moment)
+    after = [p for p in points if cur is not None and p.start >= cur.end]
+    return after[0] if after else None
+
+
+def day_slots(points: list[PricePoint], day_start: datetime, day_end: datetime) -> list[PricePoint]:
+    """Slots that start within [day_start, day_end)."""
+    return [p for p in points if day_start <= p.start < day_end and p.all_in is not None]
+
+
+# ---------------------------------------------------------------------------
+# Smaller account facts
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class TariffComponents:
+    """Per-kWh components of the current electricity price (from the customer price slots)."""
+
+    market: float | None = None
+    market_tax: float | None = None
+    markup: float | None = None
+    energy_tax: float | None = None
+
+    @property
+    def total(self) -> float | None:
+        parts = (self.market, self.market_tax, self.markup, self.energy_tax)
+        return None if any(p is None for p in parts) else round(sum(parts), 5)  # type: ignore[arg-type]
+
+
+def parse_tariff_components(raw: Any, moment: datetime) -> TariffComponents:
+    """Components of the slot containing ``moment`` in a SessionPrices-style answer."""
+    items = None
+    if isinstance(raw, dict):
+        items = raw.get("electricityPrices")
+    if not isinstance(items, list):
+        return TariffComponents()
+    for x in items:
+        if not isinstance(x, dict):
+            continue
+        start, end = _dt(x.get("from")), _dt(x.get("till"))
+        if start and end and start <= moment < end:
+            return TariffComponents(
+                _f(x.get("marketPrice")),
+                _f(x.get("marketPriceTax")),
+                _f(x.get("consumptionSourcingMarkupPrice")),
+                _f(x.get("energyTax")),
+            )
+    return TariffComponents()
+
+
+@dataclass
+class Inbox:
+    total: int | None = None
+    unread: int | None = None
+    notice_active: bool | None = None
+    notice_title: str | None = None
+    notice_message: str | None = None
+
+
+def parse_inbox(stats: Any, notice: Any) -> Inbox:
+    out = Inbox()
+    if isinstance(stats, dict):
+        t, u = _f(stats.get("totalMessages")), _f(stats.get("unreadMessages"))
+        out.total = int(t) if t is not None else None
+        out.unread = int(u) if u is not None else None
+    if isinstance(notice, dict):
+        out.notice_active = notice.get("active") if isinstance(notice.get("active"), bool) else None
+        out.notice_title = notice.get("title")
+        out.notice_message = notice.get("message")
+    return out
+
+
+@dataclass
+class Certificates:
+    trees: int = 0
+    tree_certificates: int = 0
+    ere_status: str | None = None
+    ere_activated: bool | None = None
+    ere_lifetime_eur: float | None = None
+
+
+def parse_certificates(trees: Any, ere: Any) -> Certificates:
+    out = Certificates()
+    if isinstance(trees, list):
+        out.tree_certificates = len([t for t in trees if isinstance(t, dict)])
+        out.trees = int(sum(_f(t.get("treesAmount")) or 0 for t in trees if isinstance(t, dict)))
+    if isinstance(ere, dict):
+        out.ere_status = ere.get("status")
+        out.ere_activated = ere.get("isActivated") if isinstance(ere.get("isActivated"), bool) else None
+        out.ere_lifetime_eur = _f(ere.get("lifetimeRealizedNetEur"))
+    return out
+
+
+@dataclass
+class LoginDevice:
+    id: str | None
+    name: str | None
+    platform: str | None
+    app_version: str | None
+    last_active: str | None
+    current: bool
+
+
+def parse_login_devices(raw: Any) -> list[LoginDevice]:
+    if not isinstance(raw, list):
+        return []
+    return [
+        LoginDevice(
+            x.get("id"),
+            x.get("deviceName"),
+            x.get("platform"),
+            x.get("appVersion"),
+            x.get("lastActiveAt"),
+            bool(x.get("isCurrentDevice")),
+        )
+        for x in raw
+        if isinstance(x, dict)
+    ]
+
+
+@dataclass
+class MeterExport:
+    id: str | None
+    segment: str | None
+    period: str | None
+    status: str | None
+    created: str | None
+    filename: str | None
+
+
+def parse_meter_exports(raw: Any) -> list[MeterExport]:
+    if not isinstance(raw, list):
+        return []
+    return [
+        MeterExport(
+            x.get("id"), x.get("segment"), x.get("period"), x.get("status"),
+            x.get("createdAt"), x.get("filename"),
+        )
+        for x in raw
+        if isinstance(x, dict)
+    ]
+
+
+# ---------------------------------------------------------------------------
+# Which smart features the account has (used to decide what to poll)
+# ---------------------------------------------------------------------------
+
+FEATURES = ("feed_in", "trading", "charging", "hvac", "pools")
+
+
+@dataclass
+class Feature:
+    activated: bool | None = None
+    available_in_country: bool | None = None
+    available_on_site: bool | None = None
+
+    @property
+    def state(self) -> str | None:
+        """active / available / not_available (None when unknown)."""
+        if self.activated:
+            return "active"
+        if self.available_in_country is None and self.available_on_site is None:
+            return None
+        return "available" if (self.available_in_country and self.available_on_site) else "not_available"
+
+
+def parse_feature(raw: Any) -> Feature:
+    if not isinstance(raw, dict):
+        return Feature()
+    b = lambda k: raw.get(k) if isinstance(raw.get(k), bool) else None  # noqa: E731
+    return Feature(b("isActivated"), b("isAvailableInCountry"), b("isAvailableOnSite"))

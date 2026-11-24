@@ -131,7 +131,305 @@
       },
       "feed_in_average_price_yesterday": {
         "name": "Feed-in average price (yesterday)"
+      },
+      "electricity_price_now": {
+        "name": "Electricity price now (all-in)"
+      },
+      "electricity_price_next": {
+        "name": "Electricity price next slot"
+      },
+      "electricity_price_lowest_today": {
+        "name": "Electricity price lowest today"
+      },
+      "electricity_price_highest_today": {
+        "name": "Electricity price highest today"
+      },
+      "electricity_price_average_today": {
+        "name": "Electricity price average today"
+      },
+      "electricity_price_average_tomorrow": {
+        "name": "Electricity price average tomorrow"
+      },
+      "electricity_price_lowest_today_at": {
+        "name": "Electricity: cheapest moment today"
+      },
+      "electricity_price_highest_today_at": {
+        "name": "Electricity: most expensive moment today"
+      },
+      "gas_price_now": {
+        "name": "Gas price now (all-in)"
+      },
+      "gas_price_next": {
+        "name": "Gas price next slot"
+      },
+      "gas_price_lowest_today": {
+        "name": "Gas price lowest today"
+      },
+      "gas_price_highest_today": {
+        "name": "Gas price highest today"
+      },
+      "gas_price_average_today": {
+        "name": "Gas price average today"
+      },
+      "gas_price_average_tomorrow": {
+        "name": "Gas price average tomorrow"
+      },
+      "gas_price_lowest_today_at": {
+        "name": "Gas: cheapest moment today"
+      },
+      "gas_price_highest_today_at": {
+        "name": "Gas: most expensive moment today"
+      },
+      "tariff_market": {
+        "name": "Tariff: market price"
+      },
+      "tariff_market_tax": {
+        "name": "Tariff: VAT on market price"
+      },
+      "tariff_markup": {
+        "name": "Tariff: sourcing markup"
+      },
+      "tariff_energy_tax": {
+        "name": "Tariff: energy tax"
+      },
+      "contract_start": {
+        "name": "Contract started"
+      },
+      "grid_operator": {
+        "name": "Grid operator"
+      },
+      "meter_type": {
+        "name": "Meter type"
+      },
+      "estimated_feed_in": {
+        "name": "Estimated feed-in per year"
+      },
+      "unread_messages": {
+        "name": "Unread messages"
+      },
+      "service_notice": {
+        "name": "Service notice"
+      },
+      "trees": {
+        "name": "Trees"
+      },
+      "ere_status": {
+        "name": "ERE certificate status"
+      },
+      "login_devices": {
+        "name": "Logged-in devices"
+      },
+      "meter_exports": {
+        "name": "Meter reading exports"
+      },
+      "invoice_count": {
+        "name": "Number of invoices"
+      },
+      "battery_battery_level": {
+        "name": "Battery level"
+      },
+      "battery_status": {
+        "name": "Status"
+      },
+      "battery_activity_status": {
+        "name": "Activity status"
+      },
+      "battery_grid_congestion_status": {
+        "name": "Grid congestion status"
+      },
+      "battery_total_result": {
+        "name": "Total result"
+      },
+      "battery_month_result": {
+        "name": "Result this month"
+      },
+      "battery_month_savings": {
+        "name": "Savings this month"
+      },
+      "battery_month_bonus": {
+        "name": "Bonus this month"
+      },
+      "battery_month_charged": {
+        "name": "Charged this month"
+      },
+      "battery_month_discharged": {
+        "name": "Discharged this month"
+      },
+      "battery_capacity": {
+        "name": "Capacity"
+      },
+      "battery_max_charge_power": {
+        "name": "Max charge power"
+      },
+      "battery_max_discharge_power": {
+        "name": "Max discharge power"
+      },
+      "battery_last_update": {
+        "name": "Last update"
+      },
+      "hvac_operational_status": {
+        "name": "Operational status"
+      },
+      "hvac_steering_status": {
+        "name": "Steering status"
+      },
+      "hvac_grid_congestion_status": {
+        "name": "Grid congestion status"
+      },
+      "hvac_total_result": {
+        "name": "Total result"
+      },
+      "hvac_month_result": {
+        "name": "Result this month"
+      },
+      "hvac_month_costs": {
+        "name": "Costs this month"
+      },
+      "hvac_month_savings": {
+        "name": "Savings this month"
+      },
+      "hvac_month_bonus": {
+        "name": "Bonus this month"
+      },
+      "hvac_temperature_lower_bound": {
+        "name": "Temperature lower bound"
+      },
+      "hvac_temperature_upper_bound": {
+        "name": "Temperature upper bound"
+      },
+      "hvac_needs_reauthentication": {
+        "name": "Needs re-login"
+      },
+      "pool_operational_status": {
+        "name": "Operational status"
+      },
+      "pool_total_result": {
+        "name": "Total result"
+      },
+      "pool_classification": {
+        "name": "Classification"
+      },
+      "charger_battery_level": {
+        "name": "Battery level"
+      },
+      "charger_charge_limit": {
+        "name": "Charge limit"
+      },
+      "charger_range": {
+        "name": "Range"
+      },
+      "charger_charge_rate": {
+        "name": "Charge rate"
+      },
+      "charger_charging": {
+        "name": "Charging"
+      },
+      "charger_plugged_in": {
+        "name": "Plugged in"
+      },
+      "charger_fully_charged": {
+        "name": "Fully charged"
+      },
+      "charger_power_delivery_state": {
+        "name": "Power delivery state"
+      },
+      "charger_smart_charging": {
+        "name": "Smart charging"
+      },
+      "charger_solar_charging": {
+        "name": "Solar charging"
+      },
+      "charger_reachable": {
+        "name": "Reachable"
+      },
+      "charger_last_seen": {
+        "name": "Last seen"
+      },
+      "vehicle_battery_level": {
+        "name": "Battery level"
+      },
+      "vehicle_charge_limit": {
+        "name": "Charge limit"
+      },
+      "vehicle_range": {
+        "name": "Range"
+      },
+      "vehicle_charge_rate": {
+        "name": "Charge rate"
+      },
+      "vehicle_charging": {
+        "name": "Charging"
+      },
+      "vehicle_plugged_in": {
+        "name": "Plugged in"
+      },
+      "vehicle_fully_charged": {
+        "name": "Fully charged"
+      },
+      "vehicle_power_delivery_state": {
+        "name": "Power delivery state"
+      },
+      "vehicle_smart_charging": {
+        "name": "Smart charging"
+      },
+      "vehicle_solar_charging": {
+        "name": "Solar charging"
+      },
+      "vehicle_reachable": {
+        "name": "Reachable"
+      },
+      "vehicle_last_seen": {
+        "name": "Last seen"
+      },
+      "smart_feed_in": {
+        "name": "Smart feed-in"
+      },
+      "smart_trading": {
+        "name": "Smart battery trading"
+      },
+      "smart_charging": {
+        "name": "Smart charging"
+      },
+      "smart_hvac": {
+        "name": "Smart heating/cooling"
+      },
+      "smart_pools": {
+        "name": "Smart pool"
       }
+    }
+  },
+  "services": {
+    "call_operation": {
+      "name": "Run any Frank Energie operation",
+      "description": "Runs one of the API operations of the Frank Energie app. Queries run directly; changes need confirm: true. Variables are checked against the operation; siteReference is filled in automatically."
+    },
+    "get_invoice_pdf_url": {
+      "name": "Get invoice PDF link",
+      "description": "Returns a short-lived download link for an invoice (ids are in the invoice count sensor attributes)."
+    },
+    "set_price_resolution": {
+      "name": "Change price interval",
+      "description": "Switches the contract between hourly (PT60M) and quarter-hourly (PT15M) prices. This changes how you are billed."
+    },
+    "mark_messages_read": {
+      "name": "Mark messages as read",
+      "description": "Marks inbox messages as read."
+    },
+    "create_meter_export": {
+      "name": "Request meter reading export",
+      "description": "Requests an export of meter readings."
+    },
+    "delete_meter_export": {
+      "name": "Delete meter reading export",
+      "description": "Deletes a requested export."
+    },
+    "get_meter_export_url": {
+      "name": "Get meter export link",
+      "description": "Returns a short-lived download link for an export."
+    },
+    "set_power_peak_limit": {
+      "name": "Set power peak limit",
+      "description": "Sets the power peak limit (kW) used by smart steering."
     }
   }
 }

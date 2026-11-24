@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfVolume
 
 from .account import AccountData
-from .models import Invoice
+from .models import FEATURES, Invoice
 from .sensor import InsightsSensorDescription
 
 EUR = "EUR"
@@ -59,6 +60,44 @@ def _contract_product(data: AccountData) -> str | None:
         if c.segment == "ELECTRICITY" and c.product_name:
             return c.product_name
     return next((c.product_name for c in data.account.connections if c.product_name), None)
+
+
+def _elec(data: AccountData):  # noqa: ANN202
+    return next((c for c in data.account.connections if c.segment == "ELECTRICITY"), None) or (
+        data.account.connections[0] if data.account.connections else None
+    )
+
+
+def _contract_start(data: AccountData) -> date | None:
+    c = _elec(data)
+    raw = c.start_date if c else None
+    try:
+        return date.fromisoformat(raw[:10]) if raw else None
+    except ValueError:
+        return None
+
+
+def _text(key: str, fn, *, attrs=None, category=EntityCategory.DIAGNOSTIC):  # noqa: ANN001, ANN202
+    return InsightsSensorDescription(
+        key=key,
+        translation_key=key,
+        entity_category=category,
+        value_fn=fn,
+        attrs_fn=attrs,
+        available_fn=lambda data: fn(data) is not None,
+    )
+
+
+def _count(key: str, fn, *, attrs=None, category=EntityCategory.DIAGNOSTIC):  # noqa: ANN001, ANN202
+    return InsightsSensorDescription(
+        key=key,
+        translation_key=key,
+        entity_category=category,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=fn,
+        attrs_fn=attrs,
+        available_fn=lambda data: fn(data) is not None,
+    )
 
 
 def _build() -> tuple[InsightsSensorDescription, ...]:
@@ -137,6 +176,96 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
             available_fn=lambda x: x.pv_summary.operational_status is not None,
         ),
     ]
+    d += [
+        InsightsSensorDescription(
+            key="contract_start",
+            translation_key="contract_start",
+            device_class=SensorDeviceClass.DATE,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value_fn=_contract_start,
+            available_fn=lambda x: _contract_start(x) is not None,
+        ),
+        _text("grid_operator", lambda x: (c.grid_operator if (c := _elec(x)) else None)),
+        _text("meter_type", lambda x: (c.meter_type if (c := _elec(x)) else None)),
+        InsightsSensorDescription(
+            key="estimated_feed_in",
+            translation_key="estimated_feed_in",
+            device_class=SensorDeviceClass.ENERGY,
+            native_unit_of_measurement=KWH,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            value_fn=lambda x: (c.estimated_feed_in if (c := _elec(x)) else None),
+            available_fn=lambda x: (c := _elec(x)) is not None and c.estimated_feed_in is not None,
+        ),
+        _count(
+            "unread_messages",
+            lambda x: x.inbox.unread,
+            attrs=lambda x: {"total": x.inbox.total},
+            category=None,
+        ),
+        _text(
+            "service_notice",
+            lambda x: (x.inbox.notice_title or "none") if x.inbox.notice_active is not None else None,
+            attrs=lambda x: {"active": x.inbox.notice_active, "message": x.inbox.notice_message},
+        ),
+        _count("trees", lambda x: x.certificates.trees),
+        _text(
+            "ere_status",
+            lambda x: x.certificates.ere_status,
+            attrs=lambda x: {
+                "activated": x.certificates.ere_activated,
+                "lifetime_realized_eur": x.certificates.ere_lifetime_eur,
+            },
+        ),
+        _count(
+            "login_devices",
+            lambda x: len(x.login_devices),
+            attrs=lambda x: {
+                "devices": [
+                    {"name": v.name, "platform": v.platform, "app": v.app_version,
+                     "last_active": v.last_active, "this_device": v.current}
+                    for v in x.login_devices
+                ]
+            },
+        ),
+        _count(
+            "meter_exports",
+            lambda x: len(x.meter_exports),
+            attrs=lambda x: {
+                "exports": [
+                    {"id": e.id, "segment": e.segment, "period": e.period,
+                     "status": e.status, "created": e.created}
+                    for e in x.meter_exports
+                ]
+            },
+        ),
+        _count(
+            "invoice_count",
+            lambda x: len(x.invoices.all) or None,
+            attrs=lambda x: {
+                "invoices": [
+                    {"id": i.id, "date": i.date, "period": i.description,
+                     "start_date": i.start_date, "total": i.total}
+                    for i in x.invoices.all
+                ]
+            },
+        ),
+    ]
+    for fname in FEATURES:
+        d.append(
+            _text(
+                f"smart_{fname}",
+                lambda x, n=fname: (f.state if (f := x.features.get(n)) else None),
+                attrs=lambda x, n=fname: (
+                    {
+                        "activated": f.activated,
+                        "available_in_country": f.available_in_country,
+                        "available_on_site": f.available_on_site,
+                    }
+                    if (f := x.features.get(n))
+                    else {}
+                ),
+            )
+        )
     for key in ("electricity", "gas", "feed_in"):
         d.append(
             InsightsSensorDescription(
