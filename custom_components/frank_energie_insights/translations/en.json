@@ -1,0 +1,83 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Log in to Frank Energie",
+        "description": "Use your Frank Energie account. The password is only used to log in and is not stored.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "site": {
+        "title": "Choose address",
+        "data": {
+          "site": "Address"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "Enter the password for {email}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong email or password",
+      "cannot_connect": "Cannot reach Frank Energie",
+      "rate_limited": "Frank Energie says: too many requests, try again later",
+      "no_sites": "No address found on this account"
+    },
+    "abort": {
+      "already_configured": "This address is already set up",
+      "reauth_successful": "Logged in again"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "electricity_usage_yesterday": {
+        "name": "Electricity usage (last full day)"
+      },
+      "electricity_cost_yesterday": {
+        "name": "Electricity cost (last full day)"
+      },
+      "electricity_data_arrived": {
+        "name": "Electricity data arrived at"
+      },
+      "gas_usage_yesterday": {
+        "name": "Gas usage (last full day)"
+      },
+      "gas_cost_yesterday": {
+        "name": "Gas cost (last full day)"
+      },
+      "gas_data_arrived": {
+        "name": "Gas data arrived at"
+      },
+      "feed_in_usage_yesterday": {
+        "name": "Feed-in (last full day)"
+      },
+      "feed_in_cost_yesterday": {
+        "name": "Feed-in revenue (last full day)"
+      },
+      "net_cost_yesterday": {
+        "name": "Net cost (last full day)"
+      },
+      "month_cost_expected": {
+        "name": "Expected cost this month so far"
+      },
+      "month_cost_actual": {
+        "name": "Actual cost this month so far"
+      },
+      "month_cost_difference": {
+        "name": "Cost difference this month (actual − expected)"
+      },
+      "last_day_with_data": {
+        "name": "Last day with data"
+      },
+      "data_completeness": {
+        "name": "Data completeness"
+      }
+    }
+  }
+}

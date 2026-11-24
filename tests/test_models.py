@@ -1,8 +1,9 @@
 from datetime import UTC, datetime
 
-from custom_components.frank_energie_today.models import (
+from custom_components.frank_energie_insights.models import (
     DayUsage,
     parse_category,
+    parse_costs_delta,
     parse_day_usage,
     parse_meter_readings,
     parse_period_summary,
@@ -82,12 +83,33 @@ def test_net_cost_can_go_negative_with_solar_surplus():
     assert day.net_cost < 0
 
 
-def test_meter_readings():
-    r = parse_meter_readings(
-        {"actualHourReadings": [0.1, 0.2, None], "expectedHourReadings": [0.1, 0.2, 0.3], "completenessPercentage": 66.7}
+def test_meter_readings_are_counts():
+    # verified against the live API: plain counts, 0 for a day that has no data yet
+    r = parse_meter_readings({"actualHourReadings": 48, "expectedHourReadings": 48, "completenessPercentage": 1})
+    assert (r.actual, r.expected, r.completeness) == (48, 48, 1.0)
+    assert parse_meter_readings({"actualHourReadings": 0}).actual == 0
+    assert parse_meter_readings({"actualHourReadings": [1, None, 3]}).actual == 2  # tolerates a list
+    assert parse_meter_readings(None).actual == 0
+
+
+def test_costs_delta():
+    delta = parse_costs_delta(
+        {
+            "expectedCostsTotal": 289.34,
+            "actualCostsTotal": 321.27,
+            "meterReadingDayCompleteness": 1,
+            "gasExcluded": False,
+            "items": [
+                {"date": "2026-11-22", "expectedCosts": 12.0, "actualCosts": 13.0},
+                {"date": "2026-11-23", "expectedCosts": 12.5, "actualCosts": None},
+            ],
+        }
     )
-    assert r.actual_hours == 2 and r.completeness == 66.7
-    assert parse_meter_readings(None).actual_hours == 0
+    assert delta.difference == 31.93
+    assert delta.last_date == "2026-11-22"  # the 23rd has no actual cost yet
+    assert delta.gas_excluded is False and len(delta.items) == 2
+    empty = parse_costs_delta(None)
+    assert empty.difference is None and empty.last_date is None
 
 
 def test_period_summary():

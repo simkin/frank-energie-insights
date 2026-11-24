@@ -1,7 +1,7 @@
 import pytest
 from python_frank_energie.exceptions import RequestException
 
-from custom_components.frank_energie_today.api import TodayClient
+from custom_components.frank_energie_insights.api import TodayClient
 
 
 class Recorder(TodayClient):
@@ -57,5 +57,13 @@ async def test_headers_identify_this_integration_not_the_app():
     headers = await client._prepare_query_headers(
         type("Q", (), {"operation_name": "UserSites"})(), None
     )
-    assert headers["x-graphql-client-name"] == "ha-frank-energie-today"
+    assert headers["x-graphql-client-name"] == "ha-frank-energie-insights"
     assert "x-graphql-client-os" not in headers
+
+
+def test_library_token_attributes_contract():
+    """The pinned library release exposes authToken / refreshToken (the repo's main differs)."""
+    from python_frank_energie.authentication import Authentication
+
+    auth = Authentication("a.b.c", "d.e.f")
+    assert auth.authToken == "a.b.c" and auth.refreshToken == "d.e.f"

@@ -1,4 +1,4 @@
-# Frank Energie Today (unofficial)
+# Frank Energie Insights (unofficial)
 
 Home Assistant integration that brings what the Frank Energie app shows about your **usage and costs**
 into Home Assistant: today, yesterday and the running invoice period, including Frank's **provisional**
@@ -23,14 +23,14 @@ costs for hours that are not invoiced yet.
 
 ## Install (local test)
 
-1. Copy `custom_components/frank_energie_today` to `<config>/custom_components/`.
+1. Copy `custom_components/frank_energie_insights` to `<config>/custom_components/`.
 2. Restart Home Assistant.
-3. *Settings → Devices & services → Add integration → Frank Energie Today*, and log in.
+3. *Settings → Devices & services → Add integration → Frank Energie Insights*, and log in.
 
 The **password is never stored**. Only the tokens are, and they are renewed automatically; if renewal
 ever fails, Home Assistant asks for the password again.
 
-The integration identifies itself as `ha-frank-energie-today` towards the API and does not pose as the
+The integration identifies itself as `ha-frank-energie-insights` towards the API and does not pose as the
 mobile app. It runs next to the existing *Frank Energie* integration without sharing anything with it.
 
 ## Roadmap (port from the app)

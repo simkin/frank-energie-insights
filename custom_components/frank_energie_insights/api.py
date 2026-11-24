@@ -79,6 +79,23 @@ query CurrentPeriodSummary($siteReference: String!) {
 """
 
 
+COSTS_DELTA_QUERY = """
+query CostsDelta($costsDeltaType: EnumCostsDeltaType!, $siteReference: String!) {
+  costsDelta(type: $costsDeltaType, siteReference: $siteReference) {
+    _id
+    expectedCostsTotal
+    actualCostsTotal
+    items { _id date expectedCosts actualCosts }
+    meterReadingDayCompleteness
+    gasExcluded
+  }
+}
+"""
+
+# Values of EnumCostsDeltaType verified against the live API: CURRENT_MONTH works.
+COSTS_DELTA_CURRENT_MONTH = "CURRENT_MONTH"
+
+
 class TodayClient(FrankEnergie):
     """`FrankEnergie` client with the extra operations of this integration."""
 
@@ -134,4 +151,16 @@ class TodayClient(FrankEnergie):
             "CurrentPeriodSummary", CURRENT_PERIOD_QUERY, {"siteReference": site_reference}
         )
         value = data.get("currentPeriodSummary")
+        return value if isinstance(value, dict) else None
+
+    async def costs_delta(
+        self, site_reference: str, period: str = COSTS_DELTA_CURRENT_MONTH
+    ) -> dict[str, Any] | None:
+        """Expected versus actual costs per day (default: the current month)."""
+        data = await self._gql(
+            "CostsDelta",
+            COSTS_DELTA_QUERY,
+            {"costsDeltaType": period, "siteReference": site_reference},
+        )
+        value = data.get("costsDelta")
         return value if isinstance(value, dict) else None

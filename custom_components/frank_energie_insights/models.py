@@ -185,16 +185,15 @@ def parse_day_usage(raw: Any) -> DayUsage:
 
 @dataclass(frozen=True)
 class MeterReadings:
-    """Hourly meter readings of a day (`actualAndExpectedMeterReadings`)."""
+    """How many hourly readings Frank has for a day (`actualAndExpectedMeterReadings`).
 
-    actual: tuple[float | None, ...] = ()
-    expected: tuple[float | None, ...] = ()
+    Verified against the live API: both fields are plain counts (for example 48 for a full
+    day with electricity and gas), and 0 for a day that has not been processed yet.
+    """
+
+    actual: int = 0
+    expected: int = 0
     completeness: float | None = None
-
-    @property
-    def actual_hours(self) -> int:
-        """Number of hours with an actual reading."""
-        return sum(1 for v in self.actual if v is not None)
 
 
 def parse_meter_readings(raw: Any) -> MeterReadings:
@@ -202,13 +201,16 @@ def parse_meter_readings(raw: Any) -> MeterReadings:
     if not isinstance(raw, dict):
         return MeterReadings()
 
-    def series(key: str) -> tuple[float | None, ...]:
+    def count(key: str) -> int:
         value = raw.get(key)
-        return tuple(_num(v) for v in value) if isinstance(value, list) else ()
+        if isinstance(value, list):  # tolerate a list form
+            return sum(1 for v in value if v is not None)
+        number = _num(value)
+        return int(number) if number is not None else 0
 
     return MeterReadings(
-        actual=series("actualHourReadings"),
-        expected=series("expectedHourReadings"),
+        actual=count("actualHourReadings"),
+        expected=count("expectedHourReadings"),
         completeness=_num(raw.get("completenessPercentage")),
     )
 
@@ -237,4 +239,56 @@ def parse_period_summary(raw: Any) -> PeriodSummary:
         last_meter_reading_date=raw.get("lastMeterReadingDate"),
         completeness=_num(raw.get("meterReadingDayCompleteness")),
         usage=usage,
+    )
+
+
+@dataclass(frozen=True)
+class CostsDeltaItem:
+    """Expected and actual cost of one day."""
+
+    date: str | None
+    expected: float | None
+    actual: float | None
+
+
+@dataclass(frozen=True)
+class CostsDelta:
+    """Expected versus actual costs over a period (`costsDelta`)."""
+
+    expected_total: float | None = None
+    actual_total: float | None = None
+    completeness: float | None = None
+    gas_excluded: bool | None = None
+    items: tuple[CostsDeltaItem, ...] = ()
+
+    @property
+    def difference(self) -> float | None:
+        """Actual minus expected; positive means you spent more than expected."""
+        if self.expected_total is None or self.actual_total is None:
+            return None
+        return round(self.actual_total - self.expected_total, 4)
+
+    @property
+    def last_date(self) -> str | None:
+        """The latest day in the period that has an actual cost."""
+        dates = [i.date for i in self.items if i.date and i.actual is not None]
+        return max(dates) if dates else None
+
+
+def parse_costs_delta(raw: Any) -> CostsDelta:
+    """Parse the `costsDelta` object."""
+    if not isinstance(raw, dict):
+        return CostsDelta()
+    items = tuple(
+        CostsDeltaItem(date=i.get("date"), expected=_num(i.get("expectedCosts")), actual=_num(i.get("actualCosts")))
+        for i in (raw.get("items") or [])
+        if isinstance(i, dict)
+    )
+    gas_excluded = raw.get("gasExcluded")
+    return CostsDelta(
+        expected_total=_num(raw.get("expectedCostsTotal")),
+        actual_total=_num(raw.get("actualCostsTotal")),
+        completeness=_num(raw.get("meterReadingDayCompleteness")),
+        gas_excluded=gas_excluded if isinstance(gas_excluded, bool) else None,
+        items=items,
     )

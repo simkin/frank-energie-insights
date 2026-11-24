@@ -4,8 +4,8 @@ import sys
 import types
 from pathlib import Path
 
-PKG = "custom_components.frank_energie_today"
-ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "frank_energie_today"
+PKG = "custom_components.frank_energie_insights"
+ROOT = Path(__file__).resolve().parents[1] / "custom_components" / "frank_energie_insights"
 
 for name, path in (("custom_components", ROOT.parent), (PKG, ROOT)):
     if name not in sys.modules:

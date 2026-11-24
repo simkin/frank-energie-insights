@@ -1,4 +1,4 @@
-"""Config flow for Frank Energie Today.
+"""Config flow for Frank Energie Insights.
 
 The password is only used to log in and is never stored: the entry keeps the tokens
 (and renews them). If they cannot be renewed any more, Home Assistant asks for the
@@ -32,7 +32,7 @@ _LOGGER = logging.getLogger(__name__)
 CONF_SITE = "site"
 
 
-class FrankTodayConfigFlow(ConfigFlow, domain=DOMAIN):
+class FrankInsightsConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow."""
 
     VERSION = 1
@@ -57,7 +57,7 @@ class FrankTodayConfigFlow(ConfigFlow, domain=DOMAIN):
             return [], "cannot_connect"
         if auth is None:
             return [], "invalid_auth"
-        self._tokens = {CONF_AUTH_TOKEN: auth.auth_token, CONF_REFRESH_TOKEN: auth.refresh_token}
+        self._tokens = {CONF_AUTH_TOKEN: auth.authToken, CONF_REFRESH_TOKEN: auth.refreshToken}
         return sites, None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

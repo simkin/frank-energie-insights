@@ -1,4 +1,4 @@
-"""Frank Energie Today: today's usage and costs from Frank Energie."""
+"""Frank Energie Insights: today's usage and costs from Frank Energie."""
 
 from __future__ import annotations
 
@@ -9,27 +9,27 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import TodayClient
 from .const import CONF_AUTH_TOKEN, CONF_REFRESH_TOKEN
-from .coordinator import FrankTodayCoordinator
+from .coordinator import FrankInsightsCoordinator
 
 PLATFORMS = [Platform.SENSOR]
 
-type FrankTodayConfigEntry = ConfigEntry[FrankTodayCoordinator]
+type FrankInsightsConfigEntry = ConfigEntry[FrankInsightsCoordinator]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: FrankTodayConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: FrankInsightsConfigEntry) -> bool:
     """Set up from a config entry."""
     client = TodayClient(
         async_get_clientsession(hass),
         auth_token=entry.data[CONF_AUTH_TOKEN],
         refresh_token=entry.data[CONF_REFRESH_TOKEN],
     )
-    coordinator = FrankTodayCoordinator(hass, entry, client)
+    coordinator = FrankInsightsCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: FrankTodayConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: FrankInsightsConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
