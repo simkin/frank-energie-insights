@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1
+- Invoices card: one button per invoice (Read when it is in Home Assistant, Fetch when not), sorted by the period an invoice is for (credit invoice under its regular invoice, year groups by period), clearer icons with a label. Card tests check order and one-button-per-row.
+
 ## 0.7.0
 - Statistics import for the Energy dashboard: hourly usage and costs, backfill, rolling re-check, idempotent; service `import_statistics`.
 - Cheapest 2/3/4-hour window sensors; two blueprints (price threshold, cheapest window).
