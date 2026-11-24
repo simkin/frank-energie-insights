@@ -12,6 +12,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from .settings import WRITE_CATEGORIES, category_of, write_allowed
+
 _PATH = Path(__file__).with_name("operations.json")
 
 
@@ -37,11 +39,13 @@ def prepare(
     *,
     site_reference: str | None = None,
     allow_mutation: bool = False,
+    options: dict[str, Any] | None = None,
 ) -> tuple[str, str, dict[str, Any]]:
     """Validate ``variables`` against the operation and return ``(name, document, variables)``.
 
     ``siteReference`` is filled in when the operation declares it and it is not given.
-    Unknown variables and missing required variables are errors.
+    Unknown variables and missing required variables are errors. A changing operation also needs its write
+    category to be enabled in ``options``.
     """
     ops = load_operations()
     op = ops.get(name)
@@ -49,6 +53,12 @@ def prepare(
         raise OperationError(f"Unknown or blocked operation: {name}")
     if op["type"] != "query" and not allow_mutation:
         raise OperationError(f"{name} changes data: pass confirm: true to run it")
+    if op["type"] != "query" and not write_allowed(options, name):
+        cat = category_of(name)
+        raise OperationError(
+            f"{name} is switched off. Enable the '{cat}' write category under Settings > Devices & services > "
+            f"Frank Energie Insights > Configure ({WRITE_CATEGORIES.get(cat or '', '?')})"
+        )
     declared: dict[str, str] = op["variables"]
     given = dict(variables or {})
     if "siteReference" in declared and "siteReference" not in given and site_reference:

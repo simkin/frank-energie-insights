@@ -44,6 +44,7 @@ async def _run(runtime, name: str, variables: dict[str, Any] | None, *, mutation
             variables,
             site_reference=runtime.insights.site_reference,
             allow_mutation=mutation_ok,
+            options=runtime.insights.config_entry.options,
         )
     except OperationError as err:
         raise ServiceValidationError(str(err)) from err
@@ -136,7 +137,11 @@ async def async_setup_services(hass: HomeAssistant) -> None:
 
         runtime = _runtime(hass, call)
         try:
-            return await save_invoices(hass, runtime, call.data.get("invoice_id"))
+            result = await save_invoices(
+                hass, runtime.insights.client, runtime.account.data.invoices.all, call.data.get("invoice_id")
+            )
+            await runtime.account.async_request_refresh()
+            return result
         except HomeAssistantError:
             raise
 

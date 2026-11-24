@@ -39,7 +39,9 @@ class FrankInvoicesCard extends HTMLElement {
 
   async _open(id, download) {
     const d = this._data();
-    const path = `/api/frank_energie_insights/invoice/${d.entry}/${id}` + (download ? "?download=1" : "");
+    const path = id === "ALL"
+      ? `/api/frank_energie_insights/invoices_zip/${d.entry}`
+      : `/api/frank_energie_insights/invoice/${d.entry}/${id}` + (download ? "?download=1" : "");
     this._busy.add(id + download); this._error = null; this._render();
     try {
       const { path: signed } = await this._hass.callWS({ type: "auth/sign_path", path, expires: 120 });
@@ -52,7 +54,7 @@ class FrankInvoicesCard extends HTMLElement {
     } catch (e) {
       this._error = "Openen mislukt: " + (e.message || e);
     } finally {
-      setTimeout(() => { this._busy.delete(id + download); this._render(); }, 800);
+      setTimeout(() => { this._busy.delete(id + download); this._render(); }, id === "ALL" ? 4000 : 1200);
     }
   }
 
@@ -60,9 +62,9 @@ class FrankInvoicesCard extends HTMLElement {
     const date = i.date ? DATE.format(new Date(i.date)) : "";
     const b = (dl, icon, label) => `<button class="ic" data-id="${i.id}" data-dl="${dl}" title="${label}" ${this._busy.has(i.id + dl) ? "disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
     return `<div class="row">
-      <div class="info"><div class="t">${i.period || "Factuur"}</div><div class="s">${date}${i.credit ? '<span class="chip">Kortingsfactuur</span>' : ""}</div></div>
+      <div class="info"><div class="t">${i.period || "Factuur"}</div><div class="s">${date}${i.archived ? '<ha-icon class="ok" icon="mdi:check-circle-outline" title="Opgeslagen in Home Assistant"></ha-icon>' : ""}${i.credit ? '<span class="chip">Kortingsfactuur</span>' : ""}</div></div>
       <div class="amt ${i.credit ? "neg" : ""}">${NL.format(i.total ?? 0)}</div>
-      ${b(false, "mdi:eye-outline", "Bekijken")}${b(true, "mdi:download", "Downloaden")}
+      ${i.archived ? b(false, "mdi:file-eye-outline", "Lezen (staat in Home Assistant)") : b(false, "mdi:eye-outline", "Bekijken") + b(true, "mdi:download", "Downloaden")}
     </div>`;
   }
 
@@ -71,7 +73,9 @@ class FrankInvoicesCard extends HTMLElement {
     const d = this._data();
     const style = `<style>
       ha-card{padding:16px}
-      h2{margin:0 0 12px;font-size:1.15rem;font-weight:500}
+      h2{margin:0;font-size:1.15rem;font-weight:500}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.sub{font-size:.78rem;color:var(--secondary-text-color)}
+      .pill{border:none;border-radius:20px;padding:8px 14px;cursor:pointer;background:var(--primary-color);color:var(--text-primary-color,#fff);display:inline-flex;align-items:center;gap:6px;font-size:.82rem;white-space:nowrap}.pill[disabled]{opacity:.6;cursor:progress}.pill ha-icon{--mdc-icon-size:18px}
+      .ok{--mdc-icon-size:14px;color:var(--success-color,#43a047);margin-left:6px;vertical-align:-2px}
       h3{margin:18px 0 6px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--secondary-text-color)}
       .feat{background:var(--primary-color);color:var(--text-primary-color,#fff);border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px}
       .feat .big{font-size:1.9rem;font-weight:600;line-height:1.1}.feat .lbl{opacity:.85;font-size:.85rem}.feat .grow{flex:1}
@@ -93,14 +97,15 @@ class FrankInvoicesCard extends HTMLElement {
     older.forEach((i) => { const y = (i.date || "").slice(0, 4) || "Overig"; (years[y] = years[y] || []).push(i); });
     const fb = (dl, icon, label) => `<button class="ic" data-id="${featured.id}" data-dl="${dl}" title="${label}" ${this._busy.has(featured.id + dl) ? "disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
     this.shadowRoot.innerHTML = `${style}<ha-card>
-      <h2>${this._config.title || "Facturen"}</h2>
-      ${featured ? `<div class="feat"><div class="grow"><div class="lbl">${featured.period || "Huidige factuur"}</div><div class="big">${NL.format(featured.total ?? 0)}</div><div class="lbl">${featured.date ? DATE.format(new Date(featured.date)) : ""}</div></div>${fb(false, "mdi:eye-outline", "Bekijken")}${fb(true, "mdi:download", "Downloaden")}</div>` : ""}
+      <div class="hd"><div><h2>${this._config.title || "Facturen"}</h2><div class="sub">${d.list.filter((i) => i.archived).length} van ${d.list.length} opgeslagen in Home Assistant</div></div>
+        <button class="pill" data-id="ALL" data-dl="false" ${this._busy.has("ALLfalse") ? "disabled" : ""}><ha-icon icon="mdi:folder-zip-outline"></ha-icon>Alles downloaden</button></div>
+      ${featured ? `<div class="feat"><div class="grow"><div class="lbl">${featured.period || "Huidige factuur"}</div><div class="big">${NL.format(featured.total ?? 0)}</div><div class="lbl">${featured.date ? DATE.format(new Date(featured.date)) : ""}</div></div>${featured.archived ? fb(false, "mdi:file-eye-outline", "Lezen") : fb(false, "mdi:eye-outline", "Bekijken") + fb(true, "mdi:download", "Downloaden")}</div>` : ""}
       ${upcoming ? `<h3>Aankomende factuur</h3>${this._row(upcoming)}` : ""}
       ${Object.keys(years).sort().reverse().map((y) => `<h3>${y}</h3>${years[y].map((i) => this._row(i)).join("")}`).join("")}
       ${older.length === 0 && !upcoming ? '<div class="empty">Er zijn nog geen oudere facturen beschikbaar.</div>' : ""}
       ${this._error ? `<div class="err">${this._error}</div>` : ""}
     </ha-card>`;
-    this.shadowRoot.querySelectorAll("button.ic[data-id]").forEach((el) =>
+    this.shadowRoot.querySelectorAll("button[data-id]").forEach((el) =>
       el.addEventListener("click", () => this._open(el.dataset.id, el.dataset.dl === "true")));
   }
 }

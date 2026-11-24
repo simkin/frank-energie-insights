@@ -21,7 +21,10 @@ from python_frank_energie.exceptions import (
 )
 
 from .api import TodayClient
-from .const import CONF_SITE_REFERENCE, DOMAIN, UPDATE_INTERVAL_ACCOUNT
+from .const import CONF_SITE_REFERENCE, DOMAIN
+from .invoices import archived_names, save_invoices
+from .models import invoice_filename
+from .settings import CONF_AUTO_ARCHIVE, CONF_INTERVAL_ACCOUNT, option, write_summary
 from .coordinator import persist_tokens
 from .models import (
     FEATURES,
@@ -82,6 +85,8 @@ class AccountData:
     meter_exports: list[MeterExport] = field(default_factory=list)
     features: dict[str, Feature] = field(default_factory=dict)
     entry_id: str = ""
+    archived: set[str] = field(default_factory=set)
+    write_access: str = "off"
     raw: dict[str, Any] = field(default_factory=dict)
 
 
@@ -100,10 +105,11 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
             _LOGGER,
             config_entry=entry,
             name=f"{DOMAIN}_account",
-            update_interval=UPDATE_INTERVAL_ACCOUNT,
+            update_interval=timedelta(minutes=option(entry.options, CONF_INTERVAL_ACCOUNT)),
         )
         self.client = client
         self.site_reference: str = entry.data[CONF_SITE_REFERENCE]
+        self._archiving = False
 
     async def _optional(self, label: str, call: Awaitable[T]) -> T | None:
         try:
@@ -166,7 +172,7 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
         finally:
             persist_tokens(self.hass, self.config_entry, self.client)
 
-        return AccountData(
+        data = AccountData(
             invoices=parse_invoices(raw_invoices),
             volumes=parse_invoicing_volumes(raw_volumes),
             month=parse_month_summary(raw_month),
@@ -184,3 +190,29 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
             entry_id=self.config_entry.entry_id if self.config_entry else "",
             raw={"month": raw_month, "resolution": raw_resolution, "pv_summary": raw_summary},
         )
+        data.write_access = write_summary(self.config_entry.options if self.config_entry else None)
+        data.archived = await archived_names(self.hass)
+        missing = [i for i in data.invoices.all if invoice_filename(i) not in data.archived]
+        if (
+            missing
+            and self.config_entry
+            and option(self.config_entry.options, CONF_AUTO_ARCHIVE)
+            and not self._archiving
+        ):
+            self._archiving = True
+            self.config_entry.async_create_background_task(
+                self.hass, self._auto_archive(data.invoices.all), f"{DOMAIN}_auto_archive"
+            )
+        return data
+
+    async def _auto_archive(self, invoices: list[Any]) -> None:
+        """Save new invoice PDFs in the background, then refresh so the card shows 'read'."""
+        try:
+            result = await save_invoices(self.hass, self.client, invoices)
+            if result["saved"]:
+                _LOGGER.info("Archived %d new invoice(s)", len(result["saved"]))
+        except Exception:  # noqa: BLE001
+            _LOGGER.debug("Automatic invoice archiving failed", exc_info=True)
+        finally:
+            self._archiving = False
+        await self.async_request_refresh()

@@ -1018,16 +1018,6 @@
        "icon": "mdi:bank"
       },
       {
-       "type": "tile",
-       "entity": "button.frank_insights_save_invoices_as_pdf",
-       "vertical": false,
-       "name": "Alle PDF's archiveren",
-       "icon": "mdi:folder-download-outline",
-       "tap_action": {
-        "action": "toggle"
-       }
-      },
-      {
        "type": "custom:frank-invoices-card",
        "entity": "sensor.frank_insights_number_of_invoices",
        "title": "Alle facturen",
@@ -1155,6 +1145,33 @@
        "vertical": false,
        "name": "Servicemelding",
        "icon": "mdi:bell-alert-outline"
+      },
+      {
+       "type": "heading",
+       "heading": "Instellingen",
+       "heading_style": "title",
+       "icon": "mdi:cog-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_write_access",
+       "vertical": false,
+       "name": "Schrijftoegang",
+       "icon": "mdi:pencil-lock-outline",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/config/integrations/integration/frank_energie_insights"
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "button.frank_insights_mark_messages_as_read",
+       "vertical": false,
+       "name": "Berichten gelezen",
+       "icon": "mdi:email-check-outline",
+       "tap_action": {
+        "action": "toggle"
+       }
       }
      ]
     }

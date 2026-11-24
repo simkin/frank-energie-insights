@@ -62,8 +62,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: FrankInsightsConfigEntry
     devices = FrankDevicesCoordinator(hass, entry, client)
     await devices.async_config_entry_first_refresh()
     entry.runtime_data = FrankRuntime(coordinator, account, prices, devices)
+    entry.async_on_unload(entry.add_update_listener(_options_changed))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def _options_changed(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload when the settings change (intervals are read at start)."""
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: FrankInsightsConfigEntry) -> bool:

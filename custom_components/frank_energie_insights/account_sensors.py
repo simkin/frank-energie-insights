@@ -9,7 +9,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import EntityCategory, UnitOfEnergy, UnitOfVolume
 
 from .account import AccountData
-from .models import FEATURES, Invoice
+from .models import FEATURES, Invoice, invoice_filename
 from .sensor import InsightsSensorDescription
 
 EUR = "EUR"
@@ -254,12 +254,20 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
                 "upcoming_id": x.invoices.upcoming.id if x.invoices.upcoming else None,
                 "invoices": [
                     {"id": i.id, "date": i.date, "period": i.description,
-                     "start_date": i.start_date, "total": i.total}
+                     "start_date": i.start_date, "total": i.total,
+                     "archived": invoice_filename(i) in x.archived}
                     for i in x.invoices.all
                 ]
             },
         ),
     ]
+    d.append(
+        _text(
+            "write_access",
+            lambda x: x.write_access,
+            attrs=lambda x: {"hint": "Change under Settings > Devices & services > Frank Energie Insights > Configure"},
+        )
+    )
     for fname in FEATURES:
         d.append(
             _text(

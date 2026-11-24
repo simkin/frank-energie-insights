@@ -401,6 +401,9 @@
       },
       "electricity_market_plus_now": {
         "name": "Stroom marktprijs+ nu"
+      },
+      "write_access": {
+        "name": "Schrijftoegang"
       }
     },
     "select": {
@@ -453,6 +456,24 @@
     "save_invoices": {
       "name": "Facturen opslaan als PDF",
       "description": "Slaat factuur-PDF's op in <config>/frank_invoices (alle, of één op id). Bestaande bestanden worden overgeslagen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instellingen",
+        "description": "Alles wat bij Frank iets wijzigt staat UIT tot je het hier aanzet. Gegevens lezen werkt altijd.",
+        "data": {
+          "write_billing": "Wijzigingen aan contract en facturering toestaan (prijsinterval, facturatievolume, certificaten)",
+          "write_smart": "Bediening van slimme apparaten toestaan (accu, laden, verwarmen, zwembad, zon)",
+          "write_messages": "Berichten, exports en meldingsinstellingen toestaan",
+          "write_account": "Andere apparaten uitloggen toestaan",
+          "auto_archive_invoices": "Nieuwe facturen automatisch als PDF opslaan in <config>/frank_invoices",
+          "interval_account": "Verversing: account, facturen, contract (minuten)",
+          "interval_prices": "Verversing: prijzen (minuten)",
+          "interval_devices": "Verversing: slimme apparaten (minuten)"
+        }
+      }
     }
   }
 }

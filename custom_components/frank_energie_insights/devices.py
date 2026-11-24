@@ -21,7 +21,8 @@ from python_frank_energie.exceptions import (
 )
 
 from .api import TodayClient
-from .const import CONF_SITE_REFERENCE, DOMAIN, UPDATE_INTERVAL_DEVICES
+from .const import CONF_SITE_REFERENCE, DOMAIN
+from .settings import CONF_INTERVAL_DEVICES, option
 from .coordinator import persist_tokens
 from .devices_model import DeviceBundle, build_bundles
 from .models import parse_feature
@@ -45,7 +46,11 @@ class FrankDevicesCoordinator(DataUpdateCoordinator[DevicesData]):
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, client: TodayClient) -> None:
         super().__init__(
-            hass, _LOGGER, config_entry=entry, name=f"{DOMAIN}_devices", update_interval=UPDATE_INTERVAL_DEVICES
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN}_devices",
+            update_interval=timedelta(minutes=option(entry.options, CONF_INTERVAL_DEVICES)),
         )
         self.client = client
         self.site_reference: str = entry.data[CONF_SITE_REFERENCE]

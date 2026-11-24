@@ -401,6 +401,9 @@
       },
       "electricity_market_plus_now": {
         "name": "Electricity market price+ now"
+      },
+      "write_access": {
+        "name": "Write access"
       }
     },
     "select": {
@@ -453,6 +456,24 @@
     "save_invoices": {
       "name": "Save invoices as PDF",
       "description": "Saves invoice PDFs in <config>/frank_invoices (all, or one by id). Files that already exist are skipped."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "description": "Everything that changes something at Frank is OFF until you switch it on here. Reading data always works.",
+        "data": {
+          "write_billing": "Allow changes to contract and billing (price interval, invoicing volume, certificates)",
+          "write_smart": "Allow control of smart devices (battery, charging, heating, pool, solar)",
+          "write_messages": "Allow messages, exports and notification settings",
+          "write_account": "Allow logging out other devices",
+          "auto_archive_invoices": "Save new invoices automatically as PDF in <config>/frank_invoices",
+          "interval_account": "Update interval: account, invoices, contract (minutes)",
+          "interval_prices": "Update interval: prices (minutes)",
+          "interval_devices": "Update interval: smart devices (minutes)"
+        }
+      }
     }
   }
 }

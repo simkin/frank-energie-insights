@@ -29,10 +29,17 @@ def test_site_reference_is_filled_in_and_query_runs_without_confirm():
     assert variables == {"siteReference": "site-1"} and "monthSummary" in doc
 
 
-def test_mutations_need_confirmation():
+def test_mutations_need_confirmation_and_an_enabled_category():
+    on = {"write_messages": True}
     with pytest.raises(OperationError, match="confirm"):
-        prepare("InboxMarkMessagesAsRead", {"ids": ["a"]})
-    assert prepare("InboxMarkMessagesAsRead", {"ids": ["a"]}, allow_mutation=True)[2] == {"ids": ["a"]}
+        prepare("InboxMarkMessagesAsRead", {"ids": ["a"]}, options=on)
+    with pytest.raises(OperationError, match="switched off"):
+        prepare("InboxMarkMessagesAsRead", {"ids": ["a"]}, allow_mutation=True)
+    with pytest.raises(OperationError, match="switched off"):
+        prepare("InboxMarkMessagesAsRead", {"ids": ["a"]}, allow_mutation=True, options={"write_billing": True})
+    assert prepare("InboxMarkMessagesAsRead", {"ids": ["a"]}, allow_mutation=True, options=on)[2] == {"ids": ["a"]}
+    # reading never needs a category
+    assert prepare("MonthSummary", {}, site_reference="s")[2] == {"siteReference": "s"}
 
 
 def test_unknown_missing_and_blocked_are_rejected():

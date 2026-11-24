@@ -20,7 +20,7 @@ prices per hour with their components, invoices and contract details, smart feed
 | **Smart feed-in (solar)** | result, savings, bonus and fed-back energy this month with per-day attribute, total result, inverter status |
 | **Smart features** | whether feed-in, battery trading, charging, heating/cooling and pool are active / available / not available for the account |
 | **Smart devices** | appear as their own devices when Frank activates them: battery level and results, HVAC status/results, pool status, EV charger and vehicle state of charge, charging, plugged in, smart-charging on/off |
-| **Invoices in HA** | a Lovelace card (`custom:frank-invoices-card`) lists invoices like the app (featured, upcoming, older by year, discount invoices marked) with **View** (new tab) and **Download**; PDFs are fetched fresh from Frank through an authenticated, signed HA link; button/service `save_invoices` archives all PDFs in `<config>/frank_invoices` |
+| **Invoices in HA** | a Lovelace card (`custom:frank-invoices-card`) lists invoices like the app (featured, upcoming, older by year, discount invoices marked) with **View** (new tab) and **Download**; PDFs are fetched fresh from Frank through an authenticated, signed HA link; an invoice that has been downloaded is kept in `<config>/frank_invoices` and the card then only offers to read it; *Alles downloaden* returns all invoices as one zip; button/service `save_invoices` archives all PDFs in `<config>/frank_invoices` |
 | **Account** | unread messages, service notice, trees, ERE certificate status, logged-in devices, meter reading exports |
 
 Price sensors read cached slots and update at every quarter hour without extra requests.
@@ -39,6 +39,22 @@ Request volume: about 20 requests per hour in total.
 Everything else the app can change on smart devices (battery mode, charge settings, heating limits, pool hours,
 connecting or removing devices) is reachable with `call_operation`; see `docs/operation-status.md` for the list and
 `custom_components/frank_energie_insights/operations.json` for the exact variables of each operation.
+
+## Settings (Configure button)
+
+Settings > Devices & services > Frank Energie Insights > **Configure**:
+
+| Setting | Default |
+|---|---|
+| Allow changes to **contract and billing** (price interval, invoicing volume, certificates, wallets) | off |
+| Allow control of **smart devices** (battery, charging, heating, pool, solar) | off |
+| Allow **messages, exports and notification** settings | off |
+| Allow **logging out other devices** | off |
+| Save new invoices automatically in `<config>/frank_invoices` | off |
+| Update interval: account / prices / smart devices | 60 / 30 / 15 min |
+
+Every changing operation belongs to one of the four categories and is refused until its category is on, even with
+`confirm: true`. Reading always works. The sensor *Write access* shows what is currently allowed.
 
 ## Controls (entities)
 

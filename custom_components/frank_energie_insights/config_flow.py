@@ -13,10 +13,19 @@ from typing import Any
 
 import voluptuous as vol
 from aiohttp import ClientError
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, SelectSelectorConfig
+from homeassistant.core import callback
+from homeassistant.helpers.selector import (
+    BooleanSelector,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    SelectOptionDict,
+    SelectSelector,
+    SelectSelectorConfig,
+)
 from python_frank_energie.exceptions import (
     AuthException,
     AuthRequiredException,
@@ -26,6 +35,20 @@ from python_frank_energie.exceptions import (
 
 from .api import TodayClient
 from .models import site_label
+from .settings import (
+    CONF_AUTO_ARCHIVE,
+    CONF_INTERVAL_ACCOUNT,
+    CONF_INTERVAL_DEVICES,
+    CONF_INTERVAL_PRICES,
+    CONF_WRITE_ACCOUNT,
+    CONF_WRITE_BILLING,
+    CONF_WRITE_MESSAGES,
+    CONF_WRITE_SMART,
+    DEFAULTS,
+    INTERVAL_LIMITS,
+    clean_intervals,
+    option,
+)
 from .const import CONF_AUTH_TOKEN, CONF_EMAIL, CONF_REFRESH_TOKEN, CONF_SITE_REFERENCE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -37,6 +60,12 @@ class FrankInsightsConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
+        """The settings page (the Configure button)."""
+        return FrankInsightsOptionsFlow()
 
     def __init__(self) -> None:
         self._email: str = ""
@@ -139,3 +168,37 @@ class FrankInsightsConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"email": entry.data[CONF_EMAIL]},
             errors=errors,
         )
+
+
+class FrankInsightsOptionsFlow(OptionsFlow):
+    """Settings: which changes are allowed, archiving and how often to poll."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data=clean_intervals(user_input))
+        opts = self.config_entry.options
+
+        def interval(key: str) -> NumberSelector:
+            low, high = INTERVAL_LIMITS[key]
+            return NumberSelector(
+                NumberSelectorConfig(
+                    min=low, max=high, step=5, mode=NumberSelectorMode.BOX, unit_of_measurement="min"
+                )
+            )
+
+        def cur(key: str) -> Any:
+            return option(opts, key)
+
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_WRITE_BILLING, default=cur(CONF_WRITE_BILLING)): BooleanSelector(),
+                vol.Required(CONF_WRITE_SMART, default=cur(CONF_WRITE_SMART)): BooleanSelector(),
+                vol.Required(CONF_WRITE_MESSAGES, default=cur(CONF_WRITE_MESSAGES)): BooleanSelector(),
+                vol.Required(CONF_WRITE_ACCOUNT, default=cur(CONF_WRITE_ACCOUNT)): BooleanSelector(),
+                vol.Required(CONF_AUTO_ARCHIVE, default=cur(CONF_AUTO_ARCHIVE)): BooleanSelector(),
+                vol.Required(CONF_INTERVAL_ACCOUNT, default=cur(CONF_INTERVAL_ACCOUNT)): interval(CONF_INTERVAL_ACCOUNT),
+                vol.Required(CONF_INTERVAL_PRICES, default=cur(CONF_INTERVAL_PRICES)): interval(CONF_INTERVAL_PRICES),
+                vol.Required(CONF_INTERVAL_DEVICES, default=cur(CONF_INTERVAL_DEVICES)): interval(CONF_INTERVAL_DEVICES),
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)

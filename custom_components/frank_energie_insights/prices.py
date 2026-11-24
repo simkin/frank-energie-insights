@@ -21,7 +21,8 @@ from python_frank_energie.exceptions import (
 )
 
 from .api import TodayClient
-from .const import CONF_SITE_REFERENCE, DOMAIN, UPDATE_INTERVAL_PRICES
+from .const import CONF_SITE_REFERENCE, DOMAIN
+from .settings import CONF_INTERVAL_PRICES, option
 from .coordinator import persist_tokens
 from .models import Prices, parse_prices
 
@@ -50,7 +51,7 @@ class FrankPricesCoordinator(DataUpdateCoordinator[PriceData]):
             _LOGGER,
             config_entry=entry,
             name=f"{DOMAIN}_prices",
-            update_interval=UPDATE_INTERVAL_PRICES,
+            update_interval=timedelta(minutes=option(entry.options, CONF_INTERVAL_PRICES)),
         )
         self.client = client
         self.site_reference: str = entry.data[CONF_SITE_REFERENCE]

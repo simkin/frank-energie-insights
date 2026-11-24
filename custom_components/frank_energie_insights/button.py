@@ -16,6 +16,7 @@ from .account import FrankAccountCoordinator
 from .const import CONF_SITE_REFERENCE, DOMAIN
 from .invoices import save_invoices
 from .operations import OperationError, prepare
+from .settings import write_allowed
 
 
 async def async_setup_entry(
@@ -51,12 +52,15 @@ class MarkMessagesReadButton(_Base):
     @property
     def available(self) -> bool:
         data = self.coordinator.data
-        return super().available and data is not None and any(m.unread for m in data.inbox.messages)
+        allowed = write_allowed(self.coordinator.config_entry.options, "InboxMarkMessagesAsRead")
+        return super().available and allowed and data is not None and any(m.unread for m in data.inbox.messages)
 
     async def async_press(self) -> None:
         ids = [m.id for m in self.coordinator.data.inbox.messages if m.unread and m.id]
         try:
-            name, doc, variables = prepare("InboxMarkMessagesAsRead", {"ids": ids}, allow_mutation=True)
+            name, doc, variables = prepare(
+                "InboxMarkMessagesAsRead", {"ids": ids}, allow_mutation=True, options=self.coordinator.config_entry.options
+            )
             await self.coordinator.client._gql(name, doc, variables)  # noqa: SLF001
         except (OperationError, FrankEnergieException) as err:
             raise HomeAssistantError(f"Could not mark messages as read: {err}") from err
@@ -73,4 +77,5 @@ class SaveInvoicesButton(_Base):
         self._runtime = runtime
 
     async def async_press(self) -> None:
-        await save_invoices(self.hass, self._runtime)
+        await save_invoices(self.hass, self.coordinator.client, self.coordinator.data.invoices.all)
+        await self.coordinator.async_request_refresh()

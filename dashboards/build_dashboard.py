@@ -125,7 +125,6 @@ invoices = [
     sec(head("Facturen", "mdi:file-document-outline"),
         tile("invoice_previous_period", "Vorige", "mdi:receipt-text-check"), tile("invoice_current_period", "Huidige", "mdi:receipt-text"),
         tile("invoice_upcoming_period", "Komende", "mdi:receipt-text-clock"), tile("monthly_advance_payment", "Termijnbedrag", "mdi:bank"),
-        tile("button.frank_insights_save_invoices_as_pdf", "Alle PDF's archiveren", "mdi:folder-download-outline", tap_action={"action": "toggle"}),
         {"type": "custom:frank-invoices-card", "entity": P + "number_of_invoices", "title": "Alle facturen", "grid_options": FULL}),
     sec(head("Contract", "mdi:file-sign"),
         tile("contract", "Product", "mdi:file-sign"), tile("contract_started", "Ingegaan", "mdi:calendar-start"),
@@ -136,7 +135,10 @@ invoices = [
         head("Account", "mdi:account-outline"),
         tile("ere_certificate_status", "ERE-certificaten", "mdi:certificate-outline"), tile("trees", "Bomen", "mdi:tree"),
         tile("meter_reading_exports", "Exports", "mdi:file-export-outline"), tile("logged_in_devices", "Ingelogde apparaten", "mdi:cellphone-lock"),
-        tile("service_notice", "Servicemelding", "mdi:bell-alert-outline")),
+        tile("service_notice", "Servicemelding", "mdi:bell-alert-outline"),
+        head("Instellingen", "mdi:cog-outline"),
+        tile("write_access", "Schrijftoegang", "mdi:pencil-lock-outline", tap_action={"action": "navigate", "navigation_path": "/config/integrations/integration/frank_energie_insights"}),
+        tile("button.frank_insights_mark_messages_as_read", "Berichten gelezen", "mdi:email-check-outline", tap_action={"action": "toggle"})),
 ]
 smart = [
     sec(head("Slim terugleveren (zon)", "mdi:solar-panel-large"),

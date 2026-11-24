@@ -35,3 +35,12 @@ def test_device_sensors_are_translated():
         have = set(json.loads((BASE / f).read_text())["entity"]["sensor"])
         missing = {f"{s.kind}_{s.key}" for s in SPECS} - have
         assert not missing, (f, missing)
+
+
+def test_options_and_write_access_are_translated():
+    from custom_components.frank_energie_insights.settings import DEFAULTS
+
+    for f in ("strings.json", "translations/en.json", "translations/nl.json"):
+        d = json.loads((BASE / f).read_text())
+        assert set(DEFAULTS) <= set(d["options"]["step"]["init"]["data"]), f
+        assert "write_access" in d["entity"]["sensor"], f
