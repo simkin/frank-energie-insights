@@ -167,7 +167,7 @@ def test_account_has_no_personal_fields_and_parses_contract():
 
 
 def test_feed_in_month_result_and_pv():
-    from custom_components.frank_energie_insights.models import parse_feed_in_month, parse_pv_summary, parse_price_resolution, parse_month_summary
+    from custom_components.frank_energie_insights.models import parse_feed_in_month, parse_pv_summary, parse_price_resolution
 
     m = parse_feed_in_month({"periodSavings": 12.5, "periodBonus": 1.25, "periodInjectedVolume": 100.0,
                              "sessions": [{"date": "2026-11-01", "result": 1.0, "bonus": 0.1, "status": "DONE"}, 3]})
@@ -175,7 +175,6 @@ def test_feed_in_month_result_and_pv():
     assert parse_feed_in_month(None).result is None
     assert parse_pv_summary({"totalResult": 42, "operationalStatus": "OK"}).total_result == 42.0
     assert parse_price_resolution({"activeOption": "PT15M", "availableOptions": ["PT15M", "PT60M", 3]}).available == ["PT15M", "PT60M"]
-    assert parse_month_summary({"actualCostsUntilLastMeterReadingDate": 10, "gasExcluded": False}).actual == 10.0
 
 
 def _slot(h, price, day=24):
@@ -273,3 +272,19 @@ def test_enum_sensor_values_match_their_declared_options():
                 {"isActivated": False, "isAvailableInCountry": False, "isAvailableOnSite": True}):
         assert m.parse_feature(raw).state in options
     assert set(m.price_levels([]).values()) <= {"low", "normal", "high"}
+
+
+def test_dutch_labels_never_hide_unknown_values():
+    import sys, types
+    from pathlib import Path
+
+    # account_sensors imports Home Assistant, so test the pure label helpers by source
+    src = (Path(__file__).parent.parent / "custom_components/frank_energie_insights/account_sensors.py").read_text()
+    ns: dict = {}
+    start = src.index("NL_FEATURE")
+    end = src.index("def _contract_attrs(")
+    exec(src[start:end], ns)  # noqa: S102 - our own source, only the dict/function definitions
+    assert ns["nl_label"](ns["NL_FEATURE"], "active") == "Actief"
+    assert ns["nl_label"](ns["NL_ERE"], "SOMETHING_NEW") == "SOMETHING_NEW"
+    assert ns["nl_label"](ns["NL_METER"], None) is None
+    assert ns["nl_write"]("off") == "Uit" and ns["nl_write"]("billing, smart") == "facturering, slimme apparaten"

@@ -1,0 +1,1341 @@
+{
+ "title": "Frank Energie",
+ "views": [
+  {
+   "title": "Today",
+   "path": "overzicht",
+   "icon": "mdi:home-lightning-bolt",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Today",
+       "heading_style": "title",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "markdown",
+       "grid_options": {
+        "columns": "full"
+       },
+       "content": "Electricity price now (all-in)\n# {{ {'low':'🟢','normal':'🟠','high':'🔴'}.get(states('sensor.frank_insights_electricity_price_level'),'⚪') }} € {{ '%.3f'|format(states('sensor.frank_insights_electricity_price_now_all_in') | float(0)) }} /kWh\nPrice level **{{ {'low':'Low','normal':'Normal','high':'High'}.get(states('sensor.frank_insights_electricity_price_level'),'-') }}** · next € {{ '%.3f'|format(states('sensor.frank_insights_electricity_price_next_slot') | float(0)) }}"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_cheapest_moment_today",
+       "vertical": false,
+       "name": "Cheapest today",
+       "icon": "mdi:arrow-down-bold",
+       "state_content": [
+        "local_time"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_most_expensive_moment_today",
+       "vertical": false,
+       "name": "Most expensive today",
+       "icon": "mdi:arrow-up-bold",
+       "state_content": [
+        "local_time"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_average_today",
+       "vertical": false,
+       "name": "Average today",
+       "icon": "mdi:chart-line-variant"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_average_tomorrow",
+       "vertical": false,
+       "name": "Average tomorrow",
+       "icon": "mdi:calendar-arrow-right"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "2d",
+       "span": {
+        "start": "day"
+       },
+       "header": {
+        "show": true,
+        "title": "Electricity price per hour (all-in, today and tomorrow)",
+        "show_states": false
+       },
+       "now": {
+        "show": true,
+        "label": "Now",
+        "color": "#4f8cff"
+       },
+       "apex_config": {
+        "chart": {
+         "height": 280,
+         "width": "100%",
+         "stacked": true
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "92%",
+          "borderRadius": 3
+         }
+        },
+        "legend": {
+         "show": true,
+         "position": "bottom"
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2,
+         "min": 0
+        },
+        "tooltip": {
+         "shared": false
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "Low",
+         "type": "column",
+         "color": "#2e9d57",
+         "show": {
+          "legend_value": false
+         },
+         "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.level==='low' ? d.all_in : 0]);"
+        },
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "Normal",
+         "type": "column",
+         "color": "#f5a524",
+         "show": {
+          "legend_value": false
+         },
+         "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.level==='normal' ? d.all_in : 0]);"
+        },
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "High",
+         "type": "column",
+         "color": "#e5484d",
+         "show": {
+          "legend_value": false
+         },
+         "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.level==='high' ? d.all_in : 0]);"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Your energy",
+       "heading_style": "title",
+       "icon": "mdi:home-lightning-bolt-outline"
+      },
+      {
+       "type": "custom:mushroom-template-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "icon": "mdi:cash-multiple",
+       "icon_color": "{{ 'red' if states('sensor.frank_insights_cost_difference_this_month_actual_expected') | float(0) > 0 else 'green' }}",
+       "primary": "€ {{ '%.2f'|format(states('sensor.frank_insights_actual_cost_this_month_so_far') | float(0)) }} this month",
+       "secondary": "{% set d = states('sensor.frank_insights_cost_difference_this_month_actual_expected') | float(0) %}€ {{ '%.2f'|format(d|abs) }} {{ 'above' if d > 0 else 'below' }} expectation (€ {{ '%.2f'|format(states('sensor.frank_insights_expected_cost_this_month_so_far') | float(0)) }})",
+       "layout": "horizontal"
+      },
+      {
+       "type": "custom:mushroom-template-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "icon": "mdi:receipt-text",
+       "primary": "Invoice € {{ '%.2f'|format(states('sensor.frank_insights_invoice_current_period') | float(0)) }}",
+       "secondary": "Upcoming € {{ '%.2f'|format(states('sensor.frank_insights_invoice_upcoming_period') | float(0)) }} · advance € {{ '%.2f'|format(states('sensor.frank_insights_monthly_advance_payment') | float(0)) }}",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/frank-energie/facturen"
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_now_all_in",
+       "vertical": false,
+       "name": "Gas price now",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_feed_in_result_this_month",
+       "vertical": false,
+       "name": "Smart feed-in (month)",
+       "icon": "mdi:solar-power"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_unread_messages",
+       "vertical": false,
+       "name": "Messages",
+       "icon": "mdi:email-outline"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Prices",
+   "path": "prijzen",
+   "icon": "mdi:chart-bar",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Electricity",
+       "heading_style": "title",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_now_all_in",
+       "vertical": false,
+       "name": "All-in now",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_market_price_now",
+       "vertical": false,
+       "name": "Market price+ now",
+       "icon": "mdi:cash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_lowest_today",
+       "vertical": false,
+       "name": "Lowest",
+       "icon": "mdi:arrow-down"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_price_highest_today",
+       "vertical": false,
+       "name": "Highest",
+       "icon": "mdi:arrow-up"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "2d",
+       "span": {
+        "start": "day"
+       },
+       "header": {
+        "show": true,
+        "title": "All-in price per hour",
+        "show_states": false
+       },
+       "now": {
+        "show": true,
+        "label": "Now",
+        "color": "#4f8cff"
+       },
+       "apex_config": {
+        "chart": {
+         "height": 280,
+         "width": "100%",
+         "stacked": true
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "92%",
+          "borderRadius": 3
+         }
+        },
+        "legend": {
+         "show": true,
+         "position": "bottom"
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2,
+         "min": 0
+        },
+        "tooltip": {
+         "shared": false
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "Low",
+         "type": "column",
+         "color": "#2e9d57",
+         "show": {
+          "legend_value": false
+         },
+         "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.level==='low' ? d.all_in : 0]);"
+        },
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "Normal",
+         "type": "column",
+         "color": "#f5a524",
+         "show": {
+          "legend_value": false
+         },
+         "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.level==='normal' ? d.all_in : 0]);"
+        },
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "High",
+         "type": "column",
+         "color": "#e5484d",
+         "show": {
+          "legend_value": false
+         },
+         "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.level==='high' ? d.all_in : 0]);"
+        }
+       ]
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "2d",
+       "span": {
+        "start": "day"
+       },
+       "header": {
+        "show": true,
+        "title": "Market price+ and all-in",
+        "show_states": false
+       },
+       "now": {
+        "show": true,
+        "label": "Now",
+        "color": "#4f8cff"
+       },
+       "apex_config": {
+        "chart": {
+         "height": 220,
+         "width": "100%"
+        },
+        "stroke": {
+         "curve": "stepline",
+         "width": 3
+        },
+        "legend": {
+         "show": true
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "All-in",
+         "type": "line",
+         "color": "#4f8cff",
+         "float_precision": 4,
+         "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.all_in]);"
+        },
+        {
+         "entity": "sensor.frank_insights_electricity_price_now_all_in",
+         "name": "Market price+",
+         "type": "line",
+         "color": "#9aa4b2",
+         "float_precision": 4,
+         "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.market_plus]);"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Gas",
+       "heading_style": "title",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_now_all_in",
+       "vertical": false,
+       "name": "All-in now",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_next_slot",
+       "vertical": false,
+       "name": "Next",
+       "icon": "mdi:fire-circle"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_lowest_today",
+       "vertical": false,
+       "name": "Lowest",
+       "icon": "mdi:arrow-down"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_price_highest_today",
+       "vertical": false,
+       "name": "Highest",
+       "icon": "mdi:arrow-up"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "2d",
+       "span": {
+        "start": "day"
+       },
+       "header": {
+        "show": true,
+        "title": "Gas price per hour",
+        "show_states": false
+       },
+       "now": {
+        "show": true,
+        "label": "Now",
+        "color": "#4f8cff"
+       },
+       "apex_config": {
+        "chart": {
+         "height": 200,
+         "width": "100%"
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "92%",
+          "borderRadius": 3
+         }
+        },
+        "legend": {
+         "show": false
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2,
+         "min": 0
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_gas_price_now_all_in",
+         "name": "Gas all-in",
+         "type": "column",
+         "color": "#f5a524",
+         "data_generator": "return (entity.attributes.prices||[]).map(d=>[new Date(d.start).getTime(), d.all_in]);"
+        }
+       ]
+      },
+      {
+       "type": "heading",
+       "heading": "Electricity price breakdown now",
+       "heading_style": "title",
+       "icon": "mdi:calculator"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "chart_type": "donut",
+       "header": {
+        "show": true,
+        "title": "What are you paying for?",
+        "show_states": false
+       },
+       "apex_config": {
+        "chart": {
+         "height": 260
+        },
+        "legend": {
+         "position": "bottom"
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "plotOptions": {
+         "pie": {
+          "donut": {
+           "size": "62%"
+          }
+         }
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_tariff_market_price",
+         "name": "Market price",
+         "float_precision": 4,
+         "color": "#4f8cff"
+        },
+        {
+         "entity": "sensor.frank_insights_tariff_vat_on_market_price",
+         "name": "VAT",
+         "float_precision": 4,
+         "color": "#9aa4b2"
+        },
+        {
+         "entity": "sensor.frank_insights_tariff_sourcing_markup",
+         "name": "Sourcing markup",
+         "float_precision": 4,
+         "color": "#f5a524"
+        },
+        {
+         "entity": "sensor.frank_insights_tariff_energy_tax",
+         "name": "Energy tax",
+         "float_precision": 4,
+         "color": "#2e9d57"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Insights",
+   "path": "inzichten",
+   "icon": "mdi:chart-areaspline",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Yesterday",
+       "heading_style": "title",
+       "icon": "mdi:calendar-today"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_usage_last_full_day",
+       "vertical": false,
+       "name": "Electricity",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_cost_last_full_day",
+       "vertical": false,
+       "name": "Electricity €",
+       "icon": "mdi:currency-eur"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_usage_last_full_day",
+       "vertical": false,
+       "name": "Gas",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_cost_last_full_day",
+       "vertical": false,
+       "name": "Gas €",
+       "icon": "mdi:currency-eur"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_feed_in_last_full_day",
+       "vertical": false,
+       "name": "Feed-in",
+       "icon": "mdi:solar-power"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_net_cost_last_full_day",
+       "vertical": false,
+       "name": "Net cost",
+       "icon": "mdi:calculator-variant"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "24h",
+       "span": {
+        "start": "day",
+        "offset": "-1d"
+       },
+       "header": {
+        "show": true,
+        "title": "Actual cost yesterday per hour (€)",
+        "show_states": false
+       },
+       "apex_config": {
+        "chart": {
+         "height": 230,
+         "width": "100%"
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "85%",
+          "borderRadius": 3
+         }
+        },
+        "legend": {
+         "show": false
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_electricity_cost_last_full_day",
+         "name": "Electricity cost",
+         "type": "column",
+         "color": "#4f8cff",
+         "data_generator": "return (entity.attributes.hours||[]).filter(d=>d.cost!==null&&d.cost!==undefined).map(d=>[new Date(d.start).getTime(), d.cost]);"
+        }
+       ]
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "24h",
+       "span": {
+        "start": "day",
+        "offset": "-1d"
+       },
+       "header": {
+        "show": true,
+        "title": "Usage yesterday per hour (kWh)",
+        "show_states": false
+       },
+       "apex_config": {
+        "chart": {
+         "height": 230,
+         "width": "100%"
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "85%",
+          "borderRadius": 3
+         }
+        },
+        "legend": {
+         "show": false
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_electricity_cost_last_full_day",
+         "name": "Electricity usage",
+         "type": "column",
+         "color": "#7c5cff",
+         "data_generator": "return (entity.attributes.hours||[]).filter(d=>d.usage!==null&&d.usage!==undefined).map(d=>[new Date(d.start).getTime(), d.usage]);"
+        }
+       ]
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "24h",
+       "span": {
+        "start": "day",
+        "offset": "-1d"
+       },
+       "header": {
+        "show": true,
+        "title": "Gas cost yesterday per hour (€)",
+        "show_states": false
+       },
+       "apex_config": {
+        "chart": {
+         "height": 200,
+         "width": "100%"
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "85%",
+          "borderRadius": 3
+         }
+        },
+        "legend": {
+         "show": false
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_gas_cost_last_full_day",
+         "name": "Gas cost",
+         "type": "column",
+         "color": "#f5a524",
+         "data_generator": "return (entity.attributes.hours||[]).filter(d=>d.cost!==null&&d.cost!==undefined).map(d=>[new Date(d.start).getTime(), d.cost]);"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "This month",
+       "heading_style": "title",
+       "icon": "mdi:calendar-month"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_actual_cost_this_month_so_far",
+       "vertical": false,
+       "name": "Actual",
+       "icon": "mdi:cash-check"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_expected_cost_this_month_so_far",
+       "vertical": false,
+       "name": "Expected",
+       "icon": "mdi:cash-clock"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_cost_difference_this_month_actual_expected",
+       "vertical": false,
+       "name": "Difference",
+       "icon": "mdi:scale-unbalanced"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_data_completeness",
+       "vertical": false,
+       "name": "Data complete",
+       "icon": "mdi:database-check-outline"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "31d",
+       "header": {
+        "show": true,
+        "title": "Cost per day: expected and actual",
+        "show_states": false
+       },
+       "apex_config": {
+        "chart": {
+         "height": 230,
+         "width": "100%"
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "70%",
+          "borderRadius": 3
+         }
+        },
+        "legend": {
+         "show": true
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "stroke": {
+         "width": [
+          0,
+          3
+         ],
+         "curve": "straight"
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "d MMM"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 0
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_expected_cost_this_month_so_far",
+         "name": "Expected",
+         "type": "line",
+         "color": "#9aa4b2",
+         "data_generator": "return (entity.attributes.days||[]).filter(d=>d.expected!==null).map(d=>[new Date(d.date).getTime(), d.expected]);"
+        },
+        {
+         "entity": "sensor.frank_insights_actual_cost_this_month_so_far",
+         "name": "Actual",
+         "type": "column",
+         "color": "#ff7043",
+         "data_generator": "return (entity.attributes.days||[]).filter(d=>d.actual!==null).map(d=>[new Date(d.date).getTime(), d.actual]);"
+        }
+       ]
+      },
+      {
+       "type": "heading",
+       "heading": "Weighted average price",
+       "heading_style": "title",
+       "icon": "mdi:scale-balance"
+      },
+      {
+       "type": "markdown",
+       "content": "When you use energy determines your average price. Average market price+ yesterday, weighted by your usage.",
+       "grid_options": {
+        "columns": "full"
+       }
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_average_price_yesterday",
+       "vertical": false,
+       "name": "Electricity (all-in)",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_average_price_yesterday",
+       "vertical": false,
+       "name": "Gas (all-in)",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "24h",
+       "span": {
+        "start": "day",
+        "offset": "-1d"
+       },
+       "header": {
+        "show": true,
+        "title": "Average market price+ per hour yesterday",
+        "show_states": false
+       },
+       "apex_config": {
+        "chart": {
+         "height": 200,
+         "width": "100%"
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "85%",
+          "borderRadius": 3
+         }
+        },
+        "legend": {
+         "show": false
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "HH:mm"
+         }
+        },
+        "yaxis": {
+         "decimalsInFloat": 2
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_electricity_average_price_yesterday",
+         "name": "Market price+",
+         "type": "line",
+         "color": "#7c5cff",
+         "data_generator": "return (entity.attributes.hours||[]).filter(d=>d.market_plus!==null&&d.market_plus!==undefined).map(d=>[new Date(d.start).getTime(), d.market_plus]);"
+        }
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_data_arrived_at",
+       "vertical": false,
+       "name": "Electricity data arrived",
+       "icon": "mdi:clock-check-outline",
+       "state_content": [
+        "local_time"
+       ]
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_data_arrived_at",
+       "vertical": false,
+       "name": "Gas data arrived",
+       "icon": "mdi:clock-check-outline",
+       "state_content": [
+        "local_time"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Invoices",
+   "path": "facturen",
+   "icon": "mdi:file-document-outline",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Invoices",
+       "heading_style": "title",
+       "icon": "mdi:file-document-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_invoice_previous_period",
+       "vertical": false,
+       "name": "Previous",
+       "icon": "mdi:receipt-text-check"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_invoice_current_period",
+       "vertical": false,
+       "name": "Current",
+       "icon": "mdi:receipt-text"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_invoice_upcoming_period",
+       "vertical": false,
+       "name": "Upcoming",
+       "icon": "mdi:receipt-text-clock"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_monthly_advance_payment",
+       "vertical": false,
+       "name": "Advance payment",
+       "icon": "mdi:bank"
+      },
+      {
+       "type": "custom:frank-invoices-card",
+       "entity": "sensor.frank_insights_number_of_invoices",
+       "title": "All invoices",
+       "language": "en",
+       "grid_options": {
+        "columns": "full"
+       }
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Contract",
+       "heading_style": "title",
+       "icon": "mdi:file-sign"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_contract",
+       "vertical": false,
+       "name": "Product",
+       "icon": "mdi:file-sign"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_contract_started",
+       "vertical": false,
+       "name": "Started",
+       "icon": "mdi:calendar-start"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_grid_operator",
+       "vertical": false,
+       "name": "Grid operator",
+       "icon": "mdi:transmission-tower"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_meter_type",
+       "vertical": false,
+       "name": "Meter",
+       "icon": "mdi:meter-electric-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_price_interval",
+       "vertical": false,
+       "name": "Price interval",
+       "icon": "mdi:timer-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_estimated_feed_in_per_year",
+       "vertical": false,
+       "name": "Est. feed-in/year",
+       "icon": "mdi:solar-power"
+      },
+      {
+       "type": "heading",
+       "heading": "Invoicing volumes",
+       "heading_style": "title",
+       "icon": "mdi:counter"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_electricity_volume_for_invoicing",
+       "vertical": false,
+       "name": "Electricity",
+       "icon": "mdi:flash"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_gas_volume_for_invoicing",
+       "vertical": false,
+       "name": "Gas",
+       "icon": "mdi:fire"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_feed_in_volume_for_invoicing",
+       "vertical": false,
+       "name": "Feed-in",
+       "icon": "mdi:solar-power"
+      },
+      {
+       "type": "heading",
+       "heading": "Account",
+       "heading_style": "title",
+       "icon": "mdi:account-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_ere_certificate_status",
+       "vertical": false,
+       "name": "ERE certificates",
+       "icon": "mdi:certificate-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_trees",
+       "vertical": false,
+       "name": "Trees",
+       "icon": "mdi:tree"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_meter_reading_exports",
+       "vertical": false,
+       "name": "Exports",
+       "icon": "mdi:file-export-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_logged_in_devices",
+       "vertical": false,
+       "name": "Devices",
+       "icon": "mdi:cellphone-lock"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_service_notice",
+       "vertical": false,
+       "name": "Service notice",
+       "icon": "mdi:bell-alert-outline"
+      },
+      {
+       "type": "heading",
+       "heading": "Settings",
+       "heading_style": "title",
+       "icon": "mdi:cog-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_write_access",
+       "vertical": false,
+       "name": "Write access",
+       "icon": "mdi:pencil-lock-outline",
+       "tap_action": {
+        "action": "navigate",
+        "navigation_path": "/config/integrations/integration/frank_energie_insights"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Solar and smart",
+   "path": "slim",
+   "icon": "mdi:solar-power",
+   "type": "sections",
+   "max_columns": 2,
+   "sections": [
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Smart feed-in (solar)",
+       "heading_style": "title",
+       "icon": "mdi:solar-panel-large"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_feed_in_result_this_month",
+       "vertical": false,
+       "name": "Result this month",
+       "icon": "mdi:trophy-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_feed_in_savings_this_month",
+       "vertical": false,
+       "name": "Savings",
+       "icon": "mdi:piggy-bank-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_feed_in_bonus_this_month",
+       "vertical": false,
+       "name": "Bonus",
+       "icon": "mdi:gift-outline"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_fed_back_this_month",
+       "vertical": false,
+       "name": "Fed back",
+       "icon": "mdi:transmission-tower-import"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_feed_in_result_total",
+       "vertical": false,
+       "name": "Total",
+       "icon": "mdi:chart-line"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_solar_system_status",
+       "vertical": false,
+       "name": "Inverter",
+       "icon": "mdi:solar-power-variant"
+      },
+      {
+       "type": "custom:apexcharts-card",
+       "grid_options": {
+        "columns": "full"
+       },
+       "graph_span": "31d",
+       "header": {
+        "show": true,
+        "title": "Result per day (€)",
+        "show_states": false
+       },
+       "apex_config": {
+        "chart": {
+         "height": 220,
+         "width": "100%"
+        },
+        "plotOptions": {
+         "bar": {
+          "columnWidth": "70%",
+          "borderRadius": 3
+         }
+        },
+        "legend": {
+         "show": false
+        },
+        "dataLabels": {
+         "enabled": false
+        },
+        "xaxis": {
+         "type": "datetime",
+         "labels": {
+          "datetimeUTC": false,
+          "format": "d MMM"
+         }
+        }
+       },
+       "series": [
+        {
+         "entity": "sensor.frank_insights_fed_back_this_month",
+         "name": "Result",
+         "type": "column",
+         "color": "#f5c518",
+         "data_generator": "return (entity.attributes.days||[]).filter(d=>d.result!==null).map(d=>[new Date(d.date).getTime(), d.result]);"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "grid",
+     "cards": [
+      {
+       "type": "heading",
+       "heading": "Smart features of your account",
+       "heading_style": "title",
+       "icon": "mdi:lightning-bolt-circle"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_feed_in",
+       "vertical": false,
+       "name": "Smart feed-in",
+       "icon": "mdi:solar-power"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_battery_trading",
+       "vertical": false,
+       "name": "Smart battery",
+       "icon": "mdi:home-battery"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_charging",
+       "vertical": false,
+       "name": "Smart charging",
+       "icon": "mdi:ev-station"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_heating_cooling",
+       "vertical": false,
+       "name": "Smart heating",
+       "icon": "mdi:heat-pump"
+      },
+      {
+       "type": "tile",
+       "entity": "sensor.frank_insights_smart_pool",
+       "vertical": false,
+       "name": "Smart pool",
+       "icon": "mdi:pool"
+      },
+      {
+       "type": "markdown",
+       "content": "Devices (battery, charger, car, heat pump, pool) appear automatically as their own device as soon as Frank activates them for your account.",
+       "grid_options": {
+        "columns": "full"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

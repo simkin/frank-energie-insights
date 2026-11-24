@@ -118,17 +118,6 @@ query InvoicingVolumes($siteReference: String!) {
 }
 """
 
-MONTH_SUMMARY_QUERY = """
-query MonthSummary($siteReference: String!) {
-  monthSummary(siteReference: $siteReference) {
-    lastMeterReadingDate
-    expectedCostsUntilLastMeterReadingDate
-    actualCostsUntilLastMeterReadingDate
-    meterReadingDayCompleteness
-    gasExcluded
-  }
-}
-"""
 
 # Deliberately no personal fields (e-mail, address, bank account): only what the sensors need.
 ACCOUNT_QUERY = """
@@ -426,12 +415,6 @@ class TodayClient(FrankEnergie):
         """Yearly volumes behind the advance payment."""
         return await self._one(
             "InvoicingVolumes", INVOICING_VOLUMES_QUERY, {"siteReference": site}, "invoicingVolumes"
-        )
-
-    async def month_summary(self, site: str) -> Any:
-        """Expected versus actual costs of the month so far."""
-        return await self._one(
-            "MonthSummary", MONTH_SUMMARY_QUERY, {"siteReference": site}, "monthSummary"
         )
 
     async def account(self, site: str) -> Any:

@@ -42,6 +42,25 @@ def _money(key: str, fn, *, attrs=None, avail=None) -> InsightsSensorDescription
     )
 
 
+NL_FEATURE = {"active": "Actief", "available": "Beschikbaar", "not_available": "Niet beschikbaar"}
+NL_METER = {"SLM": "Slimme meter", "DUMB": "Gewone meter"}
+NL_ERE = {"NOT_STARTED": "Niet gestart", "ACTIVE": "Actief", "PENDING": "In behandeling", "FAILED": "Mislukt"}
+NL_WRITE = {"billing": "facturering", "smart": "slimme apparaten", "messages": "berichten", "account": "account"}
+
+
+def nl_label(mapping: dict[str, str], value: str | None) -> str | None:
+    """Dutch label for a raw value; unknown values are shown as they are (never hidden)."""
+    return None if value is None else mapping.get(value, value)
+
+
+def nl_write(value: str | None) -> str | None:
+    if value is None:
+        return None
+    if value == "off":
+        return "Uit"
+    return ", ".join(NL_WRITE.get(part.strip(), part.strip()) for part in value.split(","))
+
+
 def _contract_attrs(data: AccountData) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for c in data.account.connections:
@@ -199,7 +218,11 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
             available_fn=lambda x: _contract_start(x) is not None,
         ),
         _text("grid_operator", lambda x: (c.grid_operator if (c := _elec(x)) else None)),
-        _text("meter_type", lambda x: (c.meter_type if (c := _elec(x)) else None)),
+        _text(
+            "meter_type",
+            lambda x: (c.meter_type if (c := _elec(x)) else None),
+            attrs=lambda x: {"label_nl": nl_label(NL_METER, c.meter_type if (c := _elec(x)) else None)},
+        ),
         InsightsSensorDescription(
             key="estimated_feed_in",
             translation_key="estimated_feed_in",
@@ -225,7 +248,11 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
         _text(
             "service_notice",
             lambda x: (x.inbox.notice_title or "none") if x.inbox.notice_active is not None else None,
-            attrs=lambda x: {"active": x.inbox.notice_active, "message": x.inbox.notice_message},
+            attrs=lambda x: {
+                "active": x.inbox.notice_active,
+                "message": x.inbox.notice_message,
+                "label_nl": (x.inbox.notice_title or "Geen melding") if x.inbox.notice_active is not None else None,
+            },
         ),
         _count("trees", lambda x: x.certificates.trees),
         _text(
@@ -234,6 +261,7 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
             attrs=lambda x: {
                 "activated": x.certificates.ere_activated,
                 "lifetime_realized_eur": x.certificates.ere_lifetime_eur,
+                "label_nl": nl_label(NL_ERE, x.certificates.ere_status),
             },
         ),
         _count(
@@ -280,7 +308,10 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
         _text(
             "write_access",
             lambda x: x.write_access,
-            attrs=lambda x: {"hint": "Change under Settings > Devices & services > Frank Energie Insights > Configure"},
+            attrs=lambda x: {
+                "hint": "Change under Settings > Devices & services > Frank Energie Insights > Configure",
+                "label_nl": nl_write(x.write_access),
+            },
         )
     )
     for fname in FEATURES:
@@ -294,6 +325,7 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
                         "activated": f.activated,
                         "available_in_country": f.available_in_country,
                         "available_on_site": f.available_on_site,
+                        "label_nl": nl_label(NL_FEATURE, f.state),
                     }
                     if (f := x.features.get(n))
                     else {}

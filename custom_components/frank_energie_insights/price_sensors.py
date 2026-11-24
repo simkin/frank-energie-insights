@@ -188,6 +188,9 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
             device_class=SensorDeviceClass.ENUM,
             options=["low", "normal", "high"],
             value_fn=_level("electricity"),
+            attrs_fn=lambda data: {
+                "label_nl": {"low": "Laag", "normal": "Normaal", "high": "Hoog"}.get(_level("electricity")(data))
+            },
             available_fn=lambda data: _level("electricity")(data) is not None,
             tick=True,
         )

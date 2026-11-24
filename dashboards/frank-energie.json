@@ -1029,6 +1029,7 @@
        "type": "custom:frank-invoices-card",
        "entity": "sensor.frank_insights_number_of_invoices",
        "title": "Alle facturen",
+       "language": "nl",
        "grid_options": {
         "columns": "full"
        }
@@ -1069,6 +1070,9 @@
        "type": "tile",
        "entity": "sensor.frank_insights_meter_type",
        "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
        "name": "Meter",
        "icon": "mdi:meter-electric-outline"
       },
@@ -1123,6 +1127,9 @@
        "type": "tile",
        "entity": "sensor.frank_insights_ere_certificate_status",
        "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
        "name": "ERE-certificaten",
        "icon": "mdi:certificate-outline"
       },
@@ -1144,13 +1151,16 @@
        "type": "tile",
        "entity": "sensor.frank_insights_logged_in_devices",
        "vertical": false,
-       "name": "Ingelogde apparaten",
+       "name": "Apparaten",
        "icon": "mdi:cellphone-lock"
       },
       {
        "type": "tile",
        "entity": "sensor.frank_insights_service_notice",
        "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
        "name": "Servicemelding",
        "icon": "mdi:bell-alert-outline"
       },
@@ -1164,6 +1174,9 @@
        "type": "tile",
        "entity": "sensor.frank_insights_write_access",
        "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
        "name": "Schrijftoegang",
        "icon": "mdi:pencil-lock-outline",
        "tap_action": {
@@ -1294,6 +1307,9 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_feed_in",
        "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
        "name": "Slim terugleveren",
        "icon": "mdi:solar-power"
       },
@@ -1301,6 +1317,9 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_battery_trading",
        "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
        "name": "Slim accu",
        "icon": "mdi:home-battery"
       },
@@ -1308,6 +1327,9 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_charging",
        "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
        "name": "Slim laden",
        "icon": "mdi:ev-station"
       },
@@ -1315,6 +1337,9 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_heating_cooling",
        "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
        "name": "Slim verwarmen",
        "icon": "mdi:heat-pump"
       },
@@ -1322,6 +1347,9 @@
        "type": "tile",
        "entity": "sensor.frank_insights_smart_pool",
        "vertical": false,
+       "state_content": [
+        "label_nl"
+       ],
        "name": "Slim zwembad",
        "icon": "mdi:pool"
       },

@@ -38,7 +38,6 @@ from .models import (
     FeedInMonth,
     Invoices,
     InvoicingVolumes,
-    MonthSummary,
     PriceResolution,
     PvSummary,
     PvSystem,
@@ -53,7 +52,6 @@ from .models import (
     parse_feed_in_month,
     parse_invoices,
     parse_invoicing_volumes,
-    parse_month_summary,
     parse_price_resolution,
     parse_pv_summary,
     parse_pv_systems,
@@ -72,7 +70,6 @@ class AccountData:
 
     invoices: Invoices = field(default_factory=Invoices)
     volumes: InvoicingVolumes = field(default_factory=InvoicingVolumes)
-    month: MonthSummary = field(default_factory=MonthSummary)
     account: Account = field(default_factory=Account)
     resolution: PriceResolution = field(default_factory=PriceResolution)
     pv_systems: list[PvSystem] = field(default_factory=list)
@@ -130,7 +127,6 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
             account = parse_account(raw_account)
             raw_invoices = await self._optional("invoices", c.invoices(site))
             raw_volumes = await self._optional("invoicing volumes", c.invoicing_volumes(site))
-            raw_month = await self._optional("month summary", c.month_summary(site))
             raw_prices = await self._optional(
                 "average prices", c.average_prices(site, today - timedelta(days=1))
             )
@@ -176,7 +172,6 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
         data = AccountData(
             invoices=parse_invoices(raw_invoices),
             volumes=parse_invoicing_volumes(raw_volumes),
-            month=parse_month_summary(raw_month),
             account=account,
             resolution=parse_price_resolution(raw_resolution),
             pv_systems=systems,
@@ -189,7 +184,7 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
             meter_exports=parse_meter_exports(raw_exports),
             features=features,
             entry_id=self.config_entry.entry_id if self.config_entry else "",
-            raw={"month": raw_month, "resolution": raw_resolution, "pv_summary": raw_summary},
+            raw={"resolution": raw_resolution, "pv_summary": raw_summary},
         )
         data.write_access = write_summary(self.config_entry.options if self.config_entry else None)
         data.cached = await cached_names(self.hass, data.invoices.all)

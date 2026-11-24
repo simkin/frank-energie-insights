@@ -1,13 +1,24 @@
 /* Frank Energie Insights: invoices card. Lists invoices like the Frank app (featured, upcoming, older by year)
    and opens or downloads the PDF through Home Assistant (signed, short-lived link). */
-const NL = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
-const DATE = new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "long", year: "numeric" });
+const TEXT = {
+  nl: { title: "Facturen", all: "Alle facturen", dlAll: "Alles downloaden", view: "Bekijken", read: "Lezen", dl: "Downloaden",
+        credit: "Kortingsfactuur", upcoming: "Aankomende factuur", invoice: "Factuur", current: "Huidige factuur",
+        none: "Er zijn nog geen oudere facturen beschikbaar.", missing: "Geen factuurgegevens (sensor niet gevonden of nog leeg).",
+        ready: "klaar in Home Assistant", downloaded: "gedownload", of: "van", cached: "Staat klaar in Home Assistant",
+        isDownloaded: "Gedownload", failed: "Openen mislukt: ", other: "Overig", locale: "nl-NL" },
+  en: { title: "Invoices", all: "All invoices", dlAll: "Download all", view: "View", read: "Read", dl: "Download",
+        credit: "Credit invoice", upcoming: "Upcoming invoice", invoice: "Invoice", current: "Current invoice",
+        none: "No older invoices available yet.", missing: "No invoice data (sensor not found or still empty).",
+        ready: "ready in Home Assistant", downloaded: "downloaded", of: "of", cached: "Ready in Home Assistant",
+        isDownloaded: "Downloaded", failed: "Could not open: ", other: "Other", locale: "en-GB" },
+};
 
 class FrankInvoicesCard extends HTMLElement {
   setConfig(config) {
     if (!config.entity) throw new Error("Set `entity` to the 'Number of invoices' sensor");
     this._config = config;
     this._busy = new Set();
+    this._lang = null;
     this._error = null;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
   }
@@ -20,6 +31,18 @@ class FrankInvoicesCard extends HTMLElement {
       this._sig = sig;
       this._render();
     }
+  }
+
+  _t() {
+    // `language: nl|en` in the card config, otherwise the Home Assistant language
+    const l = (this._config.language || (this._hass && this._hass.language) || "en").toLowerCase().startsWith("nl") ? "nl" : "en";
+    if (this._lang !== l) {
+      this._lang = l;
+      this._tx = TEXT[l];
+      this._eur = new Intl.NumberFormat(this._tx.locale, { style: "currency", currency: "EUR" });
+      this._date = new Intl.DateTimeFormat(this._tx.locale, { day: "numeric", month: "long", year: "numeric" });
+    }
+    return this._tx;
   }
 
   getCardSize() { return 8; }
@@ -38,6 +61,7 @@ class FrankInvoicesCard extends HTMLElement {
   }
 
   async _open(id, download) {
+    const t = this._t();
     const d = this._data();
     const path = id === "ALL"
       ? `/api/frank_energie_insights/invoices_zip/${d.entry}`
@@ -52,24 +76,26 @@ class FrankInvoicesCard extends HTMLElement {
         window.open(signed, "_blank", "noopener");
       }
     } catch (e) {
-      this._error = "Openen mislukt: " + (e.message || e);
+      this._error = t.failed + (e.message || e);
     } finally {
       setTimeout(() => { this._busy.delete(id + download); this._render(); }, id === "ALL" ? 4000 : 1200);
     }
   }
 
   _row(i) {
-    const date = i.date ? DATE.format(new Date(i.date)) : "";
+    const t = this._t();
+    const date = i.date ? this._date.format(new Date(i.date)) : "";
     const b = (dl, icon, label) => `<button class="ic" data-id="${i.id}" data-dl="${dl}" title="${label}" ${this._busy.has(i.id + dl) ? "disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
     return `<div class="row">
-      <div class="info"><div class="t">${i.period || "Factuur"}</div><div class="s">${date}${i.downloaded ? '<ha-icon class="ok" icon="mdi:check-circle-outline" title="Gedownload"></ha-icon>' : i.cached ? '<ha-icon class="ok cached" icon="mdi:database-check-outline" title="Staat klaar in Home Assistant"></ha-icon>' : ""}${i.credit ? '<span class="chip">Kortingsfactuur</span>' : ""}</div></div>
-      <div class="amt ${i.credit ? "neg" : ""}">${NL.format(i.total ?? 0)}</div>
-      ${i.downloaded ? b(false, "mdi:file-eye-outline", "Lezen") : b(false, "mdi:eye-outline", "Bekijken") + b(true, "mdi:download", "Downloaden")}
+      <div class="info"><div class="t">${i.period || t.invoice}</div><div class="s">${date}${i.downloaded ? `<ha-icon class="ok" icon="mdi:check-circle-outline" title="${t.isDownloaded}"></ha-icon>` : i.cached ? `<ha-icon class="ok cached" icon="mdi:database-check-outline" title="${t.cached}"></ha-icon>` : ""}${i.credit ? `<span class="chip">${t.credit}</span>` : ""}</div></div>
+      <div class="amt ${i.credit ? "neg" : ""}">${this._eur.format(i.total ?? 0)}</div>
+      ${i.downloaded ? b(false, "mdi:file-eye-outline", t.read) : b(false, "mdi:eye-outline", t.view) + b(true, "mdi:download", t.dl)}
     </div>`;
   }
 
   _render() {
     if (!this.shadowRoot || !this._hass) return;
+    const t = this._t();
     const d = this._data();
     const style = `<style>
       ha-card{padding:16px}
@@ -94,15 +120,15 @@ class FrankInvoicesCard extends HTMLElement {
     const upcoming = byId[d.upcoming] && byId[d.upcoming] !== featured ? byId[d.upcoming] : null;
     const older = d.list.filter((i) => i !== featured && i !== upcoming);
     const years = {};
-    older.forEach((i) => { const y = (i.date || "").slice(0, 4) || "Overig"; (years[y] = years[y] || []).push(i); });
+    older.forEach((i) => { const y = (i.date || "").slice(0, 4) || t.other; (years[y] = years[y] || []).push(i); });
     const fb = (dl, icon, label) => `<button class="ic" data-id="${featured.id}" data-dl="${dl}" title="${label}" ${this._busy.has(featured.id + dl) ? "disabled" : ""}><ha-icon icon="${icon}"></ha-icon></button>`;
     this.shadowRoot.innerHTML = `${style}<ha-card>
-      <div class="hd"><div><h2>${this._config.title || "Facturen"}</h2><div class="sub">${d.list.filter((i) => i.cached).length} van ${d.list.length} klaar in Home Assistant · ${d.list.filter((i) => i.downloaded).length} gedownload</div></div>
-        <button class="pill" data-id="ALL" data-dl="false" ${this._busy.has("ALLfalse") ? "disabled" : ""}><ha-icon icon="mdi:folder-zip-outline"></ha-icon>Alles downloaden</button></div>
-      ${featured ? `<div class="feat"><div class="grow"><div class="lbl">${featured.period || "Huidige factuur"}</div><div class="big">${NL.format(featured.total ?? 0)}</div><div class="lbl">${featured.date ? DATE.format(new Date(featured.date)) : ""}</div></div>${featured.downloaded ? fb(false, "mdi:file-eye-outline", "Lezen") : fb(false, "mdi:eye-outline", "Bekijken") + fb(true, "mdi:download", "Downloaden")}</div>` : ""}
-      ${upcoming ? `<h3>Aankomende factuur</h3>${this._row(upcoming)}` : ""}
+      <div class="hd"><div><h2>${this._config.title || t.title}</h2><div class="sub">${d.list.filter((i) => i.cached).length} ${t.of} ${d.list.length} ${t.ready} · ${d.list.filter((i) => i.downloaded).length} ${t.downloaded}</div></div>
+        <button class="pill" data-id="ALL" data-dl="false" ${this._busy.has("ALLfalse") ? "disabled" : ""}><ha-icon icon="mdi:folder-zip-outline"></ha-icon>${t.dlAll}</button></div>
+      ${featured ? `<div class="feat"><div class="grow"><div class="lbl">${featured.period || t.current}</div><div class="big">${this._eur.format(featured.total ?? 0)}</div><div class="lbl">${featured.date ? this._date.format(new Date(featured.date)) : ""}</div></div>${featured.downloaded ? fb(false, "mdi:file-eye-outline", t.read) : fb(false, "mdi:eye-outline", t.view) + fb(true, "mdi:download", t.dl)}</div>` : ""}
+      ${upcoming ? `<h3>${t.upcoming}</h3>${this._row(upcoming)}` : ""}
       ${Object.keys(years).sort().reverse().map((y) => `<h3>${y}</h3>${years[y].map((i) => this._row(i)).join("")}`).join("")}
-      ${older.length === 0 && !upcoming ? '<div class="empty">Er zijn nog geen oudere facturen beschikbaar.</div>' : ""}
+      ${older.length === 0 && !upcoming ? `<div class="empty">${t.none}</div>` : ""}
       ${this._error ? `<div class="err">${this._error}</div>` : ""}
     </ha-card>`;
     this.shadowRoot.querySelectorAll("button[data-id]").forEach((el) =>

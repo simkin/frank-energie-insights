@@ -403,27 +403,6 @@ def parse_invoicing_volumes(raw: Any) -> InvoicingVolumes:
 
 
 @dataclass
-class MonthSummary:
-    last_meter_reading_date: str | None = None
-    expected: float | None = None
-    actual: float | None = None
-    completeness: float | None = None
-    gas_excluded: bool | None = None
-
-
-def parse_month_summary(raw: Any) -> MonthSummary:
-    if not isinstance(raw, dict):
-        return MonthSummary()
-    return MonthSummary(
-        last_meter_reading_date=raw.get("lastMeterReadingDate"),
-        expected=_f(raw.get("expectedCostsUntilLastMeterReadingDate")),
-        actual=_f(raw.get("actualCostsUntilLastMeterReadingDate")),
-        completeness=_f(raw.get("meterReadingDayCompleteness")),
-        gas_excluded=raw.get("gasExcluded") if isinstance(raw.get("gasExcluded"), bool) else None,
-    )
-
-
-@dataclass
 class PriceResolution:
     """Whether the contract is priced per hour or per quarter hour."""
 

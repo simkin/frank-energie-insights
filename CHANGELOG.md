@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.6.0
+- Invoice PDF cache (`<config>/frank_invoices`): atomic writes, completeness check, re-fetch when the total changes, one lock per file.
+- "Downloaded" (you pressed download) is tracked separately from "cached"; the card only offers to read downloaded invoices.
+- Dutch labels for raw states (`label_nl` attribute), translated enum states, bilingual dashboard (nl/en) and bilingual invoices card.
+- Removed the unused month-summary request.
+
+## 0.5.0
+- Settings page (Configure): four write categories (all off by default), auto-cache invoices, update intervals.
+- Invoices: "download all" as a zip.
+
+## 0.4.0
+- Invoices card with view and download (signed, authenticated HA links), `save_invoices`, select for the price interval (off by default), buttons, inbox messages.
+
+## 0.3.0
+- Prices with components and level, contract details, smart devices (battery, HVAC, pool, EV; synthetic tests only), services including `call_operation` (153 bundled operations), 4-view dashboard.
+
+## 0.2.0
+- Account sensors: invoices, volumes, advance payment, smart feed-in and PV, average prices.
+
+## 0.1.0
+- Usage and costs for yesterday, month costs expected vs actual.
