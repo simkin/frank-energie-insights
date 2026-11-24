@@ -1,14 +1,17 @@
 """View and download invoices inside Home Assistant.
 
-* A downloaded invoice is kept in ``<config>/frank_invoices``; the card then only offers to read it.
-* An authenticated HTTP view serves an invoice PDF (from the archive when it is there, otherwise fetched fresh from
-  Frank server-side). The browser reaches it with a signed path. ``?download=1`` also archives the file.
+* Every PDF that is fetched from Frank is cached in ``<config>/frank_invoices`` (see ``invoice_cache``): viewing,
+  downloading, the zip and automatic saving all use the cache first, so Frank is only asked once per invoice.
+* Separately, the integration remembers which invoices the user *downloaded*; the card then only offers to read them.
+* An authenticated HTTP view serves an invoice PDF (cache first). The browser reaches it with a signed path.
+  ``?download=1`` marks the invoice as downloaded.
 * A second view returns all invoices as one zip.
 * ``frank-invoices-card.js`` is the Lovelace card that lists invoices like the app does.
 """
 
 from __future__ import annotations
 
+import asyncio
 import io
 import logging
 import zipfile
@@ -21,7 +24,9 @@ from homeassistant.components.http import HomeAssistantView, StaticPathConfig
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 
+from . import invoice_cache as cache
 from .const import DOMAIN
 from .models import Invoice, invoice_filename
 
@@ -35,17 +40,30 @@ MAX_PDF_BYTES = 10 * 1024 * 1024
 
 
 def archive_folder(hass: HomeAssistant) -> str:
+    """The cache folder (also where you find the PDFs: <config>/frank_invoices)."""
     return hass.config.path(ARCHIVE_DIR)
 
 
-def _list_names(folder: str) -> set[str]:
-    path = Path(folder)
-    return {p.name for p in path.glob("*.pdf")} if path.exists() else set()
+async def cached_names(hass: HomeAssistant, invoices: list[Invoice]) -> set[str]:
+    """File names that have a usable copy in the cache."""
+    wanted = [(invoice_filename(i), i.total) for i in invoices]
+    return await hass.async_add_executor_job(cache.valid_names, archive_folder(hass), wanted)
 
 
-async def archived_names(hass: HomeAssistant) -> set[str]:
-    """File names that are already in the archive."""
-    return await hass.async_add_executor_job(_list_names, archive_folder(hass))
+def _store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, Any]]:
+    return Store(hass, 1, f"{DOMAIN}.downloaded.{entry_id}")
+
+
+async def downloaded_names(hass: HomeAssistant, entry_id: str) -> set[str]:
+    """Invoices the user downloaded to their own device (the card then only offers to read them)."""
+    data = await _store(hass, entry_id).async_load()
+    return set((data or {}).get("names", []))
+
+
+async def mark_downloaded(hass: HomeAssistant, entry_id: str, names: list[str]) -> None:
+    store = _store(hass, entry_id)
+    current = set(((await store.async_load()) or {}).get("names", []))
+    await store.async_save({"names": sorted(current | set(names))})
 
 
 def _entry_runtime(hass: HomeAssistant, entry_id: str):  # noqa: ANN202
@@ -86,69 +104,62 @@ async def fetch_pdf(hass: HomeAssistant, client: Any, invoice: Invoice) -> bytes
     return body
 
 
-def _write_new(folder: str, files: dict[str, bytes]) -> list[str]:
-    """Write files that do not exist yet; returns the names that were written."""
-    path = Path(folder)
-    path.mkdir(parents=True, exist_ok=True)
-    written = []
-    for name, body in files.items():
-        target = path / name
-        if not target.exists():
-            target.write_bytes(body)
-            written.append(name)
-    return written
+_locks: dict[str, asyncio.Lock] = {}
 
 
-def _read(folder: str, name: str) -> bytes | None:
-    target = Path(folder) / name
-    return target.read_bytes() if target.is_file() else None
-
-
-async def get_pdf(hass: HomeAssistant, client: Any, invoice: Invoice, *, archive: bool) -> bytes:
-    """The PDF from the archive, else from Frank; optionally stored in the archive."""
+async def get_pdf(
+    hass: HomeAssistant, client: Any, invoice: Invoice, *, force: bool = False
+) -> tuple[bytes, bool]:
+    """The PDF from the cache, else from Frank (and then cached). Returns (bytes, came_from_cache)."""
     name = invoice_filename(invoice)
-    local = await hass.async_add_executor_job(_read, archive_folder(hass), name)
-    if local is not None:
-        return local
-    body = await fetch_pdf(hass, client, invoice)
-    if archive:
-        await hass.async_add_executor_job(_write_new, archive_folder(hass), {name: body})
-    return body
+    folder = archive_folder(hass)
+    async with _locks.setdefault(name, asyncio.Lock()):
+        if not force:
+            hit = await hass.async_add_executor_job(cache.read_valid, folder, name, invoice.total)
+            if hit is not None:
+                return hit, True
+        body = await fetch_pdf(hass, client, invoice)
+        await hass.async_add_executor_job(cache.write, folder, name, body, invoice.total, invoice.id)
+        return body, False
 
 
 async def save_invoices(
-    hass: HomeAssistant, client: Any, invoices: list[Invoice], invoice_id: str | None = None
+    hass: HomeAssistant,
+    client: Any,
+    invoices: list[Invoice],
+    invoice_id: str | None = None,
+    force: bool = False,
 ) -> dict[str, Any]:
-    """Archive invoice PDFs; files that already exist are skipped."""
+    """Make sure the PDFs are in the cache. Already cached (and unchanged) files are skipped unless ``force``."""
     chosen = [i for i in invoices if invoice_id in (None, i.id)]
     if invoice_id and not chosen:
         raise HomeAssistantError("Unknown invoice id")
-    existing = await archived_names(hass)
-    wanted = [i for i in chosen if invoice_filename(i) not in existing]
-    files: dict[str, bytes] = {}
+    have = set() if force else await cached_names(hass, chosen)
+    saved: list[str] = []
     failed: list[str] = []
-    for inv in wanted:
+    for inv in chosen:
+        name = invoice_filename(inv)
+        if name in have:
+            continue
         try:
-            files[invoice_filename(inv)] = await fetch_pdf(hass, client, inv)
-        except HomeAssistantError as err:
-            _LOGGER.warning("Invoice %s not saved: %s", invoice_filename(inv), err)
-            failed.append(invoice_filename(inv))
-    written = await hass.async_add_executor_job(_write_new, archive_folder(hass), files)
+            await get_pdf(hass, client, inv, force=True)
+            saved.append(name)
+        except (HomeAssistantError, ValueError) as err:
+            _LOGGER.warning("Invoice %s not cached: %s", name, err)
+            failed.append(name)
     return {
         "folder": archive_folder(hass),
-        "saved": sorted(written),
-        "already_there": len(chosen) - len(wanted),
+        "saved": sorted(saved),
+        "already_there": len(chosen) - len(saved) - len(failed),
         "failed": failed,
     }
 
 
-def _zip_files(folder: str, names: list[str]) -> bytes:
+def _zip_bytes(folder: str, names: list[str]) -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-        for name in names:
-            body = _read(folder, name)
-            if body is not None:
-                zf.writestr(name, body)
+        for name, body in cache.read_many(folder, names).items():
+            zf.writestr(name, body)
     return buf.getvalue()
 
 
@@ -167,11 +178,13 @@ class InvoiceView(HomeAssistantView):
             return web.Response(status=HTTPStatus.NOT_FOUND, text="Unknown invoice")
         download = bool(request.query.get("download"))
         try:
-            body = await get_pdf(hass, runtime.insights.client, invoice, archive=download)
-        except HomeAssistantError as err:
+            body, from_cache = await get_pdf(hass, runtime.insights.client, invoice)
+        except (HomeAssistantError, ValueError) as err:
             return web.Response(status=HTTPStatus.BAD_GATEWAY, text=str(err))
         if download:
-            # The card shows "read" instead of "download" once the file is in the archive.
+            # Once downloaded, the card only offers to read it. Either way the file is now in the cache.
+            await mark_downloaded(hass, entry_id, [invoice_filename(invoice)])
+        if download or not from_cache:
             hass.async_create_task(runtime.account.async_request_refresh())
         return web.Response(
             body=body,
@@ -179,6 +192,7 @@ class InvoiceView(HomeAssistantView):
             headers={
                 "Content-Disposition": f'{"attachment" if download else "inline"}; filename="{invoice_filename(invoice)}"',
                 "Cache-Control": "private, no-store",
+                "X-Frank-Cache": "hit" if from_cache else "miss",
             },
         )
 
@@ -198,7 +212,8 @@ class InvoicesZipView(HomeAssistantView):
         invoices = runtime.account.data.invoices.all
         result = await save_invoices(hass, runtime.insights.client, invoices)
         names = [invoice_filename(i) for i in invoices]
-        body = await hass.async_add_executor_job(_zip_files, archive_folder(hass), names)
+        body = await hass.async_add_executor_job(_zip_bytes, archive_folder(hass), names)
+        await mark_downloaded(hass, entry_id, names)
         hass.async_create_task(runtime.account.async_request_refresh())
         headers = {
             "Content-Disposition": 'attachment; filename="Frank-facturen.zip"',

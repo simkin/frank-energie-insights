@@ -20,7 +20,7 @@ prices per hour with their components, invoices and contract details, smart feed
 | **Smart feed-in (solar)** | result, savings, bonus and fed-back energy this month with per-day attribute, total result, inverter status |
 | **Smart features** | whether feed-in, battery trading, charging, heating/cooling and pool are active / available / not available for the account |
 | **Smart devices** | appear as their own devices when Frank activates them: battery level and results, HVAC status/results, pool status, EV charger and vehicle state of charge, charging, plugged in, smart-charging on/off |
-| **Invoices in HA** | a Lovelace card (`custom:frank-invoices-card`) lists invoices like the app (featured, upcoming, older by year, discount invoices marked) with **View** (new tab) and **Download**; PDFs are fetched fresh from Frank through an authenticated, signed HA link; an invoice that has been downloaded is kept in `<config>/frank_invoices` and the card then only offers to read it; *Alles downloaden* returns all invoices as one zip; button/service `save_invoices` archives all PDFs in `<config>/frank_invoices` |
+| **Invoices in HA** | a Lovelace card (`custom:frank-invoices-card`) lists invoices like the app (featured, upcoming, older by year, discount invoices marked) with **View** (new tab) and **Download**; PDFs are fetched fresh from Frank through an authenticated, signed HA link; **every PDF is cached** in `<config>/frank_invoices` the first time it is fetched (viewing, downloading, zip and auto-save all use the cache first, so Frank is asked once per invoice; incomplete files are repaired and an invoice whose total changed is fetched again); invoices you *downloaded* are remembered and the card then only offers to read them; *Alles downloaden* returns all invoices as one zip; button/service `save_invoices` archives all PDFs in `<config>/frank_invoices` |
 | **Account** | unread messages, service notice, trees, ERE certificate status, logged-in devices, meter reading exports |
 
 Price sensors read cached slots and update at every quarter hour without extra requests.
@@ -33,7 +33,7 @@ Request volume: about 20 requests per hour in total.
 | `frank_energie_insights.call_operation` | run **any** operation of the app (153 are bundled: all reads and writes except login, password, e-mail, phone, address, push tokens, legal consent and similar). Variables are validated against the operation, `siteReference` is filled in, writes need `confirm: true`. Returns the data. |
 | `get_invoice_pdf_url` | short-lived download link for an invoice |
 | `set_price_resolution` | switch between hourly (`PT60M`) and quarter-hourly (`PT15M`) prices. **Changes how you are billed.** |
-| `save_invoices` | archive invoice PDFs in `<config>/frank_invoices` (skips existing files) |
+| `save_invoices` | put invoice PDFs in the cache `<config>/frank_invoices` (skips cached, unchanged files; `force: true` refreshes) |
 | `mark_messages_read`, `create_meter_export`, `delete_meter_export`, `get_meter_export_url`, `set_power_peak_limit` | the matching app actions |
 
 Everything else the app can change on smart devices (battery mode, charge settings, heating limits, pool hours,
@@ -50,7 +50,7 @@ Settings > Devices & services > Frank Energie Insights > **Configure**:
 | Allow control of **smart devices** (battery, charging, heating, pool, solar) | off |
 | Allow **messages, exports and notification** settings | off |
 | Allow **logging out other devices** | off |
-| Save new invoices automatically in `<config>/frank_invoices` | off |
+| Cache new invoices automatically in `<config>/frank_invoices` | off |
 | Update interval: account / prices / smart devices | 60 / 30 / 15 min |
 
 Every changing operation belongs to one of the four categories and is refused until its category is on, even with

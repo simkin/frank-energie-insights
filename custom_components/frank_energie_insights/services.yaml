@@ -47,4 +47,5 @@ set_power_peak_limit:
 save_invoices:
   fields:
     invoice_id: {selector: {text: {}}}
+    force: {default: false, selector: {boolean: {}}}
     config_entry_id: {selector: {config_entry: {integration: frank_energie_insights}}}

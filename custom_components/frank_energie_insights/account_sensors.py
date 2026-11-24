@@ -255,7 +255,8 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
                 "invoices": [
                     {"id": i.id, "date": i.date, "period": i.description,
                      "start_date": i.start_date, "total": i.total,
-                     "archived": invoice_filename(i) in x.archived}
+                     "cached": invoice_filename(i) in x.cached,
+                     "downloaded": invoice_filename(i) in x.downloaded}
                     for i in x.invoices.all
                 ]
             },

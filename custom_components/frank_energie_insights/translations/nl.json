@@ -416,7 +416,7 @@
         "name": "Berichten als gelezen markeren"
       },
       "save_invoices": {
-        "name": "Facturen opslaan als PDF"
+        "name": "Facturen in cache zetten"
       }
     }
   },
@@ -454,8 +454,8 @@
       "description": "Stelt de vermogenspiek-limiet (kW) in voor slimme sturing."
     },
     "save_invoices": {
-      "name": "Facturen opslaan als PDF",
-      "description": "Slaat factuur-PDF's op in <config>/frank_invoices (alle, of één op id). Bestaande bestanden worden overgeslagen."
+      "name": "Facturen in de cache zetten",
+      "description": "Zorgt dat factuur-PDF's in de cache <config>/frank_invoices staan (alle, of één op id). Bestaande, ongewijzigde bestanden worden overgeslagen tenzij force aan staat."
     }
   },
   "options": {
@@ -468,7 +468,7 @@
           "write_smart": "Bediening van slimme apparaten toestaan (accu, laden, verwarmen, zwembad, zon)",
           "write_messages": "Berichten, exports en meldingsinstellingen toestaan",
           "write_account": "Andere apparaten uitloggen toestaan",
-          "auto_archive_invoices": "Nieuwe facturen automatisch als PDF opslaan in <config>/frank_invoices",
+          "auto_archive_invoices": "Nieuwe facturen automatisch in de cache zetten (<config>/frank_invoices)",
           "interval_account": "Verversing: account, facturen, contract (minuten)",
           "interval_prices": "Verversing: prijzen (minuten)",
           "interval_devices": "Verversing: slimme apparaten (minuten)"

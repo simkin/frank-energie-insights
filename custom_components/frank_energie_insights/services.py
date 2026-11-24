@@ -138,7 +138,8 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         runtime = _runtime(hass, call)
         try:
             result = await save_invoices(
-                hass, runtime.insights.client, runtime.account.data.invoices.all, call.data.get("invoice_id")
+                hass, runtime.insights.client, runtime.account.data.invoices.all,
+                call.data.get("invoice_id"), bool(call.data.get("force"))
             )
             await runtime.account.async_request_refresh()
             return result
@@ -177,4 +178,5 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     reg(DOMAIN, "set_power_peak_limit", set_power_peak_limit,
         vol.Schema({vol.Required("limit"): vol.Coerce(float), **ENTRY}), supports_response=resp)
     reg(DOMAIN, "save_invoices", save_invoices_service,
-        vol.Schema({vol.Optional("invoice_id"): str, **ENTRY}), supports_response=resp)
+        vol.Schema({vol.Optional("invoice_id"): str, vol.Optional("force", default=False): bool, **ENTRY}),
+        supports_response=resp)

@@ -22,7 +22,7 @@ from python_frank_energie.exceptions import (
 
 from .api import TodayClient
 from .const import CONF_SITE_REFERENCE, DOMAIN
-from .invoices import archived_names, save_invoices
+from .invoices import cached_names, downloaded_names, save_invoices
 from .models import invoice_filename
 from .settings import CONF_AUTO_ARCHIVE, CONF_INTERVAL_ACCOUNT, option, write_summary
 from .coordinator import persist_tokens
@@ -85,7 +85,8 @@ class AccountData:
     meter_exports: list[MeterExport] = field(default_factory=list)
     features: dict[str, Feature] = field(default_factory=dict)
     entry_id: str = ""
-    archived: set[str] = field(default_factory=set)
+    cached: set[str] = field(default_factory=set)
+    downloaded: set[str] = field(default_factory=set)
     write_access: str = "off"
     raw: dict[str, Any] = field(default_factory=dict)
 
@@ -191,8 +192,9 @@ class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
             raw={"month": raw_month, "resolution": raw_resolution, "pv_summary": raw_summary},
         )
         data.write_access = write_summary(self.config_entry.options if self.config_entry else None)
-        data.archived = await archived_names(self.hass)
-        missing = [i for i in data.invoices.all if invoice_filename(i) not in data.archived]
+        data.cached = await cached_names(self.hass, data.invoices.all)
+        data.downloaded = await downloaded_names(self.hass, self.config_entry.entry_id) if self.config_entry else set()
+        missing = [i for i in data.invoices.all if invoice_filename(i) not in data.cached]
         if (
             missing
             and self.config_entry

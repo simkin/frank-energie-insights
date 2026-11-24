@@ -416,7 +416,7 @@
         "name": "Mark messages as read"
       },
       "save_invoices": {
-        "name": "Save invoices as PDF"
+        "name": "Cache invoices"
       }
     }
   },
@@ -454,8 +454,8 @@
       "description": "Sets the power peak limit (kW) used by smart steering."
     },
     "save_invoices": {
-      "name": "Save invoices as PDF",
-      "description": "Saves invoice PDFs in <config>/frank_invoices (all, or one by id). Files that already exist are skipped."
+      "name": "Cache invoices as PDF",
+      "description": "Makes sure invoice PDFs are in the cache <config>/frank_invoices (all, or one by id). Cached, unchanged files are skipped unless force is on."
     }
   },
   "options": {
@@ -468,7 +468,7 @@
           "write_smart": "Allow control of smart devices (battery, charging, heating, pool, solar)",
           "write_messages": "Allow messages, exports and notification settings",
           "write_account": "Allow logging out other devices",
-          "auto_archive_invoices": "Save new invoices automatically as PDF in <config>/frank_invoices",
+          "auto_archive_invoices": "Cache new invoices automatically in <config>/frank_invoices",
           "interval_account": "Update interval: account, invoices, contract (minutes)",
           "interval_prices": "Update interval: prices (minutes)",
           "interval_devices": "Update interval: smart devices (minutes)"
