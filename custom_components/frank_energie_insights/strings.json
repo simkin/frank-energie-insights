@@ -77,6 +77,60 @@
       },
       "data_completeness": {
         "name": "Data completeness"
+      },
+      "invoice_current": {
+        "name": "Invoice, current period"
+      },
+      "invoice_previous": {
+        "name": "Invoice, previous period"
+      },
+      "invoice_upcoming": {
+        "name": "Invoice, upcoming period"
+      },
+      "advance_payment": {
+        "name": "Monthly advance payment"
+      },
+      "contract": {
+        "name": "Contract"
+      },
+      "price_interval": {
+        "name": "Price interval"
+      },
+      "feed_in_month_result": {
+        "name": "Smart feed-in result this month"
+      },
+      "feed_in_month_bonus": {
+        "name": "Smart feed-in bonus this month"
+      },
+      "feed_in_month_savings": {
+        "name": "Smart feed-in savings this month"
+      },
+      "feed_in_month_injected": {
+        "name": "Fed back this month"
+      },
+      "pv_total_result": {
+        "name": "Smart feed-in result, total"
+      },
+      "pv_status": {
+        "name": "Solar system status"
+      },
+      "electricity_invoicing_volume": {
+        "name": "Electricity volume for invoicing"
+      },
+      "gas_invoicing_volume": {
+        "name": "Gas volume for invoicing"
+      },
+      "feed_in_invoicing_volume": {
+        "name": "Feed-in volume for invoicing"
+      },
+      "electricity_average_price_yesterday": {
+        "name": "Electricity average price (yesterday)"
+      },
+      "gas_average_price_yesterday": {
+        "name": "Gas average price (yesterday)"
+      },
+      "feed_in_average_price_yesterday": {
+        "name": "Feed-in average price (yesterday)"
       }
     }
   }

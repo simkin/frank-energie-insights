@@ -161,10 +161,14 @@ class FrankInsightsCoordinator(DataUpdateCoordinator[InsightsData]):
 
     def _persist_tokens(self) -> None:
         """Save renewed tokens, so a restart does not need a new login."""
-        auth = getattr(self.client, "_auth", None)
-        entry = self.config_entry
-        if auth is None or entry is None:
-            return
-        new = {CONF_AUTH_TOKEN: auth.authToken, CONF_REFRESH_TOKEN: auth.refreshToken}
-        if any(entry.data.get(k) != v for k, v in new.items()):
-            self.hass.config_entries.async_update_entry(entry, data={**entry.data, **new})
+        persist_tokens(self.hass, self.config_entry, self.client)
+
+
+def persist_tokens(hass: HomeAssistant, entry: ConfigEntry | None, client: TodayClient) -> None:
+    """Store renewed tokens in the config entry (shared by all coordinators)."""
+    auth = getattr(client, "_auth", None)
+    if auth is None or entry is None:
+        return
+    new = {CONF_AUTH_TOKEN: auth.authToken, CONF_REFRESH_TOKEN: auth.refreshToken}
+    if any(entry.data.get(k) != v for k, v in new.items()):
+        hass.config_entries.async_update_entry(entry, data={**entry.data, **new})

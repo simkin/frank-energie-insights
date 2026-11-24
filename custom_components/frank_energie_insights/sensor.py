@@ -40,9 +40,9 @@ CATEGORY_UNITS = {
 class InsightsSensorDescription(SensorEntityDescription):
     """Sensor description with a value function and optional attributes."""
 
-    value_fn: Callable[[InsightsData], float | datetime | date | None]
-    attrs_fn: Callable[[InsightsData], dict[str, Any]] | None = None
-    available_fn: Callable[[InsightsData], bool] = lambda data: True
+    value_fn: Callable[[Any], float | str | datetime | date | None]
+    attrs_fn: Callable[[Any], dict[str, Any]] | None = None
+    available_fn: Callable[[Any], bool] = lambda data: True
 
 
 def _yesterday_cat(key: str) -> Callable[[InsightsData], CategoryUsage | None]:
@@ -232,11 +232,14 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the sensors."""
-    coordinator = entry.runtime_data
-    async_add_entities(InsightsSensor(coordinator, entry, desc) for desc in SENSORS)
+    from .account_sensors import ACCOUNT_SENSORS
+
+    runtime = entry.runtime_data
+    async_add_entities(InsightsSensor(runtime.insights, entry, desc) for desc in SENSORS)
+    async_add_entities(InsightsSensor(runtime.account, entry, desc) for desc in ACCOUNT_SENSORS)
 
 
-class InsightsSensor(CoordinatorEntity[FrankInsightsCoordinator], SensorEntity):
+class InsightsSensor(CoordinatorEntity[Any], SensorEntity):
     """A Frank Energie Insights sensor."""
 
     _attr_has_entity_name = True
@@ -244,7 +247,7 @@ class InsightsSensor(CoordinatorEntity[FrankInsightsCoordinator], SensorEntity):
 
     def __init__(
         self,
-        coordinator: FrankInsightsCoordinator,
+        coordinator: Any,
         entry: FrankInsightsConfigEntry,
         description: InsightsSensorDescription,
     ) -> None:
@@ -254,7 +257,8 @@ class InsightsSensor(CoordinatorEntity[FrankInsightsCoordinator], SensorEntity):
         self._attr_unique_id = f"{site}_{description.key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, site)},
-            name=entry.title,
+            name="Frank Insights",
+            model=entry.title,
             manufacturer="Frank Energie (unofficial)",
             entry_type=DeviceEntryType.SERVICE,
         )

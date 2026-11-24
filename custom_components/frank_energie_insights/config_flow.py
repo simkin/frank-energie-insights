@@ -25,6 +25,7 @@ from python_frank_energie.exceptions import (
 )
 
 from .api import TodayClient
+from .models import site_label
 from .const import CONF_AUTH_TOKEN, CONF_EMAIL, CONF_REFRESH_TOKEN, CONF_SITE_REFERENCE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -95,7 +96,7 @@ class FrankInsightsConfigFlow(ConfigFlow, domain=DOMAIN):
         options = [
             SelectOptionDict(
                 value=s["reference"],
-                label=((s.get("address") or {}).get("addressFormatted") or s["reference"]),
+                label=site_label(s),
             )
             for s in self._sites
         ]
@@ -110,7 +111,7 @@ class FrankInsightsConfigFlow(ConfigFlow, domain=DOMAIN):
         reference = site["reference"]
         await self.async_set_unique_id(reference)
         self._abort_if_unique_id_configured()
-        title = (site.get("address") or {}).get("addressFormatted") or "Frank Energie"
+        title = site_label(site)
         return self.async_create_entry(
             title=title,
             data={CONF_EMAIL: self._email, CONF_SITE_REFERENCE: reference, **self._tokens},

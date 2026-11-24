@@ -126,3 +126,53 @@ def test_period_summary():
     assert p.usage["electricity"] == (123.4, "KWH")
     assert "feed_in" not in p.usage
     assert p.last_meter_reading_date == "2026-11-23"
+
+
+def test_site_label_handles_address_lines_as_list():
+    from custom_components.frank_energie_insights.models import site_label
+
+    assert site_label({"reference": "r", "address": {"addressFormatted": ["Voorbeeldstraat 10", "1234 AB VOORBEELDSTAD"]}}) == "Voorbeeldstraat 10, 1234 AB VOORBEELDSTAD"
+    assert site_label({"reference": "r", "address": {"addressFormatted": "Straat 1"}}) == "Straat 1"
+    assert site_label({"reference": "r"}) == "r"
+
+
+def test_invoices_and_volumes():
+    from custom_components.frank_energie_insights.models import parse_invoices, parse_invoicing_volumes
+
+    inv = parse_invoices(
+        {
+            "currentPeriodInvoice": {"id": "a", "invoiceDate": "2026-11-01", "periodDescription": "nov", "startDate": "2026-11-01", "totalAmount": 411.14},
+            "upcomingPeriodInvoice": {"totalAmount": "537.83"},
+            "allInvoices": [{"id": "x", "totalAmount": 1}, "junk"],
+        }
+    )
+    assert inv.current.total == 411.14 and inv.upcoming.total == 537.83
+    assert inv.previous is None and len(inv.all) == 1
+    vol = parse_invoicing_volumes({"canBeUpdatedFrom": "2027-01-01", "feedIn": {"gridOperatorVolume": 3000, "invoicingVolume": 2500, "unit": "kWh"}, "gas": None})
+    assert vol.categories["feed_in"].invoicing_volume == 2500 and "gas" not in vol.categories
+    assert parse_invoices(None).current is None
+
+
+def test_account_has_no_personal_fields_and_parses_contract():
+    from custom_components.frank_energie_insights.models import parse_account
+
+    acc = parse_account(
+        {"me": {"advancedPaymentAmount": 250, "countryCode": "NL", "email": "x@y",
+                "connections": [{"connectionId": "c1", "segment": "ELECTRICITY", "status": "ACTIVE",
+                                 "externalDetails": {"contract": {"contractType": "DYNAMIC", "productName": "Marktprijs", "startDate": "2025-01-01"}}}]}}
+    )
+    assert acc.advance_payment == 250 and acc.connections[0].product_name == "Marktprijs"
+    assert not hasattr(acc, "email")
+    assert parse_account({}).connections == []
+
+
+def test_feed_in_month_result_and_pv():
+    from custom_components.frank_energie_insights.models import parse_feed_in_month, parse_pv_summary, parse_price_resolution, parse_month_summary
+
+    m = parse_feed_in_month({"periodSavings": 12.5, "periodBonus": 1.25, "periodInjectedVolume": 100.0,
+                             "sessions": [{"date": "2026-11-01", "result": 1.0, "bonus": 0.1, "status": "DONE"}, 3]})
+    assert m.result == 13.75 and len(m.sessions) == 1
+    assert parse_feed_in_month(None).result is None
+    assert parse_pv_summary({"totalResult": 42, "operationalStatus": "OK"}).total_result == 42.0
+    assert parse_price_resolution({"activeOption": "PT15M", "availableOptions": ["PT15M", "PT60M", 3]}).available == ["PT15M", "PT60M"]
+    assert parse_month_summary({"actualCostsUntilLastMeterReadingDate": 10, "gasExcluded": False}).actual == 10.0

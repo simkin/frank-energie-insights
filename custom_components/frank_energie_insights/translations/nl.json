@@ -77,6 +77,60 @@
       },
       "data_completeness": {
         "name": "Volledigheid data"
+      },
+      "invoice_current": {
+        "name": "Factuur, huidige periode"
+      },
+      "invoice_previous": {
+        "name": "Factuur, vorige periode"
+      },
+      "invoice_upcoming": {
+        "name": "Factuur, komende periode"
+      },
+      "advance_payment": {
+        "name": "Maandelijks termijnbedrag"
+      },
+      "contract": {
+        "name": "Contract"
+      },
+      "price_interval": {
+        "name": "Prijsinterval"
+      },
+      "feed_in_month_result": {
+        "name": "Slim terugleveren resultaat deze maand"
+      },
+      "feed_in_month_bonus": {
+        "name": "Slim terugleveren bonus deze maand"
+      },
+      "feed_in_month_savings": {
+        "name": "Slim terugleveren besparing deze maand"
+      },
+      "feed_in_month_injected": {
+        "name": "Teruggeleverd deze maand"
+      },
+      "pv_total_result": {
+        "name": "Slim terugleveren resultaat, totaal"
+      },
+      "pv_status": {
+        "name": "Status zonnestroomsysteem"
+      },
+      "electricity_invoicing_volume": {
+        "name": "Stroomvolume voor facturering"
+      },
+      "gas_invoicing_volume": {
+        "name": "Gasvolume voor facturering"
+      },
+      "feed_in_invoicing_volume": {
+        "name": "Terugleververvolume voor facturering"
+      },
+      "electricity_average_price_yesterday": {
+        "name": "Gemiddelde stroomprijs (gisteren)"
+      },
+      "gas_average_price_yesterday": {
+        "name": "Gemiddelde gasprijs (gisteren)"
+      },
+      "feed_in_average_price_yesterday": {
+        "name": "Gemiddelde terugleverprijs (gisteren)"
       }
     }
   }

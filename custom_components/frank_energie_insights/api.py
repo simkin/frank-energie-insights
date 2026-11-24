@@ -96,6 +96,100 @@ query CostsDelta($costsDeltaType: EnumCostsDeltaType!, $siteReference: String!) 
 COSTS_DELTA_CURRENT_MONTH = "CURRENT_MONTH"
 
 
+INVOICES_QUERY = """
+query Invoices($siteReference: String!) {
+  invoices(siteReference: $siteReference) {
+    previousPeriodInvoice { id invoiceDate periodDescription startDate totalAmount }
+    currentPeriodInvoice { id invoiceDate periodDescription startDate totalAmount }
+    upcomingPeriodInvoice { id invoiceDate periodDescription startDate totalAmount }
+    allInvoices { id invoiceDate periodDescription startDate totalAmount }
+  }
+}
+"""
+
+INVOICING_VOLUMES_QUERY = """
+query InvoicingVolumes($siteReference: String!) {
+  invoicingVolumes(siteReference: $siteReference) {
+    canBeUpdatedFrom
+    electricity { gridOperatorVolume invoicingVolume unit maxDeviationRange minVolume }
+    feedIn { gridOperatorVolume invoicingVolume unit maxDeviationRange minVolume }
+    gas { gridOperatorVolume invoicingVolume unit maxDeviationRange minVolume }
+  }
+}
+"""
+
+MONTH_SUMMARY_QUERY = """
+query MonthSummary($siteReference: String!) {
+  monthSummary(siteReference: $siteReference) {
+    lastMeterReadingDate
+    expectedCostsUntilLastMeterReadingDate
+    actualCostsUntilLastMeterReadingDate
+    meterReadingDayCompleteness
+    gasExcluded
+  }
+}
+"""
+
+# Deliberately no personal fields (e-mail, address, bank account): only what the sensors need.
+ACCOUNT_QUERY = """
+query Me($siteReference: String) {
+  me {
+    countryCode
+    advancedPaymentAmount(siteReference: $siteReference)
+    connections(siteReference: $siteReference) {
+      connectionId segment status contractStatus
+      externalDetails { contract { contractType productName startDate endDate } }
+    }
+  }
+}
+"""
+
+PRICE_RESOLUTION_QUERY = """
+query ContractPriceResolutionState($connectionId: String!) {
+  contractPriceResolutionState(connectionId: $connectionId) {
+    activeOption availableOptions changeRequestEffectiveDate isChangeRequestPossible
+    upcomingChange upcomingChangeEffectiveDate
+  }
+}
+"""
+
+PV_SYSTEMS_QUERY = """
+query SmartPvSystems($siteReference: String!) {
+  smartPvSystems(siteReference: $siteReference) {
+    id brand provider onboardingStatus steeringStatus
+  }
+}
+"""
+
+PV_SUMMARY_QUERY = """
+query SmartPvSystemSummary($deviceId: String!) {
+  smartPvSystemSummary(deviceId: $deviceId) {
+    firstSessionDate lastSessionDate operationalStatus steeringStatus totalResult
+  }
+}
+"""
+
+FEED_IN_SESSIONS_QUERY = """
+query SmartFeedInSessions($deviceId: String!, $startDate: String!, $endDate: String!) {
+  smartFeedInSessions(deviceId: $deviceId, startDate: $startDate, endDate: $endDate) {
+    periodStartDate periodEndDate periodGeneratedVolume periodGeneratedVolumeEstimate
+    periodInjectedVolume periodSavings periodBonus
+    sessions { date result bonus status }
+  }
+}
+"""
+
+AVERAGE_PRICES_QUERY = """
+query WeightedAveragePrices($date: String!, $siteReference: String!) {
+  weightedAveragePrices(date: $date, siteReference: $siteReference) {
+    gas { averageMarketPrice averageAllInPrice perUnit }
+    electricity { averageMarketPrice averageAllInPrice perUnit }
+    feedIn { averageMarketPrice averageAllInPrice perUnit }
+  }
+}
+"""
+
+
 class TodayClient(FrankEnergie):
     """`FrankEnergie` client with the extra operations of this integration."""
 
@@ -164,3 +258,67 @@ class TodayClient(FrankEnergie):
         )
         value = data.get("costsDelta")
         return value if isinstance(value, dict) else None
+
+    async def _one(self, op: str, query: str, variables: dict[str, Any], key: str) -> Any:
+        data = await self._gql(op, query, variables)
+        return data.get(key)
+
+    async def invoices(self, site: str) -> Any:
+        """Previous, current, upcoming and all invoices (advance-payment terms)."""
+        return await self._one("Invoices", INVOICES_QUERY, {"siteReference": site}, "invoices")
+
+    async def invoicing_volumes(self, site: str) -> Any:
+        """Yearly volumes behind the advance payment."""
+        return await self._one(
+            "InvoicingVolumes", INVOICING_VOLUMES_QUERY, {"siteReference": site}, "invoicingVolumes"
+        )
+
+    async def month_summary(self, site: str) -> Any:
+        """Expected versus actual costs of the month so far."""
+        return await self._one(
+            "MonthSummary", MONTH_SUMMARY_QUERY, {"siteReference": site}, "monthSummary"
+        )
+
+    async def account(self, site: str) -> Any:
+        """Advance payment and contract facts (no personal data)."""
+        data = await self._gql("Me", ACCOUNT_QUERY, {"siteReference": site})
+        return data
+
+    async def price_resolution(self, connection_id: str) -> Any:
+        """Whether the contract is priced per hour or per quarter hour."""
+        return await self._one(
+            "ContractPriceResolutionState",
+            PRICE_RESOLUTION_QUERY,
+            {"connectionId": connection_id},
+            "contractPriceResolutionState",
+        )
+
+    async def pv_systems(self, site: str) -> Any:
+        """Connected smart PV systems."""
+        return await self._one(
+            "SmartPvSystems", PV_SYSTEMS_QUERY, {"siteReference": site}, "smartPvSystems"
+        )
+
+    async def pv_summary(self, device_id: str) -> Any:
+        """Lifetime summary of a smart PV system."""
+        return await self._one(
+            "SmartPvSystemSummary", PV_SUMMARY_QUERY, {"deviceId": device_id}, "smartPvSystemSummary"
+        )
+
+    async def feed_in_sessions(self, device_id: str, start: date | str, end: date | str) -> Any:
+        """Smart feed-in sessions between two dates."""
+        return await self._one(
+            "SmartFeedInSessions",
+            FEED_IN_SESSIONS_QUERY,
+            {"deviceId": device_id, "startDate": str(start), "endDate": str(end)},
+            "smartFeedInSessions",
+        )
+
+    async def average_prices(self, site: str, day: date | str) -> Any:
+        """Weighted average prices of one day."""
+        return await self._one(
+            "WeightedAveragePrices",
+            AVERAGE_PRICES_QUERY,
+            {"siteReference": site, "date": str(day)},
+            "weightedAveragePrices",
+        )

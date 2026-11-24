@@ -9,11 +9,23 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import TodayClient
 from .const import CONF_AUTH_TOKEN, CONF_REFRESH_TOKEN
+from dataclasses import dataclass
+
+from .account import FrankAccountCoordinator
 from .coordinator import FrankInsightsCoordinator
 
 PLATFORMS = [Platform.SENSOR]
 
-type FrankInsightsConfigEntry = ConfigEntry[FrankInsightsCoordinator]
+
+@dataclass
+class FrankRuntime:
+    """The coordinators of one entry."""
+
+    insights: FrankInsightsCoordinator
+    account: FrankAccountCoordinator
+
+
+type FrankInsightsConfigEntry = ConfigEntry[FrankRuntime]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: FrankInsightsConfigEntry) -> bool:
@@ -25,7 +37,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: FrankInsightsConfigEntry
     )
     coordinator = FrankInsightsCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
-    entry.runtime_data = coordinator
+    account = FrankAccountCoordinator(hass, entry, client)
+    await account.async_config_entry_first_refresh()
+    entry.runtime_data = FrankRuntime(coordinator, account)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

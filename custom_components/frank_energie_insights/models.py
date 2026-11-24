@@ -292,3 +292,322 @@ def parse_costs_delta(raw: Any) -> CostsDelta:
         gas_excluded=gas_excluded if isinstance(gas_excluded, bool) else None,
         items=items,
     )
+
+
+def site_label(site: dict[str, Any]) -> str:
+    """Readable name for a site; Frank returns addressFormatted as a list of lines."""
+    raw = (site.get("address") or {}).get("addressFormatted")
+    if isinstance(raw, (list, tuple)):
+        raw = ", ".join(str(p) for p in raw if p)
+    return str(raw) if raw else str(site.get("reference") or "Frank Energie")
+
+
+
+# ---------------------------------------------------------------------------
+# Account-level data: invoices, invoicing volumes, month summary, price resolution,
+# contract and smart feed-in / PV. All fields are treated as optional.
+# ---------------------------------------------------------------------------
+
+
+def _f(value: Any) -> float | None:
+    """Number or None (also accepts numeric strings)."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return None
+    return None
+
+
+@dataclass
+class Invoice:
+    """One invoice (or advance-payment term) as listed by Frank."""
+
+    id: str | None
+    date: str | None
+    description: str | None
+    start_date: str | None
+    total: float | None
+
+
+def _invoice(raw: Any) -> Invoice | None:
+    if not isinstance(raw, dict):
+        return None
+    return Invoice(
+        id=raw.get("id"),
+        date=raw.get("invoiceDate"),
+        description=raw.get("periodDescription"),
+        start_date=raw.get("startDate"),
+        total=_f(raw.get("totalAmount")),
+    )
+
+
+@dataclass
+class Invoices:
+    """Previous, current and upcoming invoice plus the full list."""
+
+    previous: Invoice | None = None
+    current: Invoice | None = None
+    upcoming: Invoice | None = None
+    all: list[Invoice] = field(default_factory=list)
+
+
+def parse_invoices(raw: Any) -> Invoices:
+    if not isinstance(raw, dict):
+        return Invoices()
+    items = raw.get("allInvoices")
+    return Invoices(
+        previous=_invoice(raw.get("previousPeriodInvoice")),
+        current=_invoice(raw.get("currentPeriodInvoice")),
+        upcoming=_invoice(raw.get("upcomingPeriodInvoice")),
+        all=[i for i in (_invoice(x) for x in items) if i] if isinstance(items, list) else [],
+    )
+
+
+@dataclass
+class VolumeSetting:
+    """Yearly volume used for the advance payment, for one category."""
+
+    grid_operator_volume: float | None
+    invoicing_volume: float | None
+    unit: str | None
+    max_deviation_range: float | None
+    min_volume: float | None
+
+
+@dataclass
+class InvoicingVolumes:
+    can_be_updated_from: str | None = None
+    categories: dict[str, VolumeSetting] = field(default_factory=dict)
+
+
+def parse_invoicing_volumes(raw: Any) -> InvoicingVolumes:
+    if not isinstance(raw, dict):
+        return InvoicingVolumes()
+    cats: dict[str, VolumeSetting] = {}
+    for key, src in (("electricity", "electricity"), ("gas", "gas"), ("feed_in", "feedIn")):
+        c = raw.get(src)
+        if isinstance(c, dict):
+            cats[key] = VolumeSetting(
+                grid_operator_volume=_f(c.get("gridOperatorVolume")),
+                invoicing_volume=_f(c.get("invoicingVolume")),
+                unit=c.get("unit"),
+                max_deviation_range=_f(c.get("maxDeviationRange")),
+                min_volume=_f(c.get("minVolume")),
+            )
+    return InvoicingVolumes(raw.get("canBeUpdatedFrom"), cats)
+
+
+@dataclass
+class MonthSummary:
+    last_meter_reading_date: str | None = None
+    expected: float | None = None
+    actual: float | None = None
+    completeness: float | None = None
+    gas_excluded: bool | None = None
+
+
+def parse_month_summary(raw: Any) -> MonthSummary:
+    if not isinstance(raw, dict):
+        return MonthSummary()
+    return MonthSummary(
+        last_meter_reading_date=raw.get("lastMeterReadingDate"),
+        expected=_f(raw.get("expectedCostsUntilLastMeterReadingDate")),
+        actual=_f(raw.get("actualCostsUntilLastMeterReadingDate")),
+        completeness=_f(raw.get("meterReadingDayCompleteness")),
+        gas_excluded=raw.get("gasExcluded") if isinstance(raw.get("gasExcluded"), bool) else None,
+    )
+
+
+@dataclass
+class PriceResolution:
+    """Whether the contract is priced per hour or per quarter hour."""
+
+    active: str | None = None
+    available: list[str] = field(default_factory=list)
+    change_possible: bool | None = None
+    upcoming: str | None = None
+    upcoming_effective: str | None = None
+
+
+def parse_price_resolution(raw: Any) -> PriceResolution:
+    if not isinstance(raw, dict):
+        return PriceResolution()
+    opts = raw.get("availableOptions")
+    return PriceResolution(
+        active=raw.get("activeOption"),
+        available=[o for o in opts if isinstance(o, str)] if isinstance(opts, list) else [],
+        change_possible=raw.get("isChangeRequestPossible"),
+        upcoming=raw.get("upcomingChange"),
+        upcoming_effective=raw.get("upcomingChangeEffectiveDate"),
+    )
+
+
+@dataclass
+class Contract:
+    """Contract facts of one connection (no personal data)."""
+
+    connection_id: str | None = None
+    segment: str | None = None
+    status: str | None = None
+    contract_status: str | None = None
+    contract_type: str | None = None
+    product_name: str | None = None
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+@dataclass
+class Account:
+    """Account-level facts that are not personal data."""
+
+    advance_payment: float | None = None
+    country: str | None = None
+    connections: list[Contract] = field(default_factory=list)
+
+
+def parse_account(raw: Any) -> Account:
+    me = raw.get("me") if isinstance(raw, dict) else None
+    if not isinstance(me, dict):
+        return Account()
+    conns: list[Contract] = []
+    for c in me.get("connections") or []:
+        if not isinstance(c, dict):
+            continue
+        contract = ((c.get("externalDetails") or {}).get("contract")) or {}
+        conns.append(
+            Contract(
+                connection_id=c.get("connectionId"),
+                segment=c.get("segment"),
+                status=c.get("status"),
+                contract_status=c.get("contractStatus"),
+                contract_type=contract.get("contractType"),
+                product_name=contract.get("productName"),
+                start_date=contract.get("startDate"),
+                end_date=contract.get("endDate"),
+            )
+        )
+    return Account(_f(me.get("advancedPaymentAmount")), me.get("countryCode"), conns)
+
+
+@dataclass
+class PvSystem:
+    id: str | None
+    brand: str | None
+    provider: str | None
+    onboarding_status: str | None
+    steering_status: str | None
+
+
+@dataclass
+class PvSummary:
+    first_session_date: str | None = None
+    last_session_date: str | None = None
+    operational_status: str | None = None
+    steering_status: str | None = None
+    total_result: float | None = None
+
+
+def parse_pv_systems(raw: Any) -> list[PvSystem]:
+    if not isinstance(raw, list):
+        return []
+    return [
+        PvSystem(
+            x.get("id"),
+            x.get("brand"),
+            x.get("provider"),
+            x.get("onboardingStatus"),
+            x.get("steeringStatus"),
+        )
+        for x in raw
+        if isinstance(x, dict)
+    ]
+
+
+def parse_pv_summary(raw: Any) -> PvSummary:
+    if not isinstance(raw, dict):
+        return PvSummary()
+    return PvSummary(
+        raw.get("firstSessionDate"),
+        raw.get("lastSessionDate"),
+        raw.get("operationalStatus"),
+        raw.get("steeringStatus"),
+        _f(raw.get("totalResult")),
+    )
+
+
+@dataclass
+class FeedInSession:
+    date: str | None
+    result: float | None
+    bonus: float | None
+    status: str | None
+
+
+@dataclass
+class FeedInMonth:
+    """Smart feed-in result of a period (default: this month)."""
+
+    period_start: str | None = None
+    period_end: str | None = None
+    generated: float | None = None
+    generated_estimate: float | None = None
+    injected: float | None = None
+    savings: float | None = None
+    bonus: float | None = None
+    sessions: list[FeedInSession] = field(default_factory=list)
+
+    @property
+    def result(self) -> float | None:
+        """Savings plus bonus, when both are known."""
+        if self.savings is None and self.bonus is None:
+            return None
+        return (self.savings or 0.0) + (self.bonus or 0.0)
+
+
+def parse_feed_in_month(raw: Any) -> FeedInMonth:
+    if not isinstance(raw, dict):
+        return FeedInMonth()
+    sess = raw.get("sessions")
+    return FeedInMonth(
+        period_start=raw.get("periodStartDate"),
+        period_end=raw.get("periodEndDate"),
+        generated=_f(raw.get("periodGeneratedVolume")),
+        generated_estimate=_f(raw.get("periodGeneratedVolumeEstimate")),
+        injected=_f(raw.get("periodInjectedVolume")),
+        savings=_f(raw.get("periodSavings")),
+        bonus=_f(raw.get("periodBonus")),
+        sessions=[
+            FeedInSession(s.get("date"), _f(s.get("result")), _f(s.get("bonus")), s.get("status"))
+            for s in sess
+            if isinstance(s, dict)
+        ]
+        if isinstance(sess, list)
+        else [],
+    )
+
+
+@dataclass
+class AveragePrices:
+    """Weighted average price of one day per category (EUR per unit)."""
+
+    per_unit: dict[str, str | None] = field(default_factory=dict)
+    market: dict[str, float | None] = field(default_factory=dict)
+    all_in: dict[str, float | None] = field(default_factory=dict)
+
+
+def parse_average_prices(raw: Any) -> AveragePrices:
+    out = AveragePrices()
+    if not isinstance(raw, dict):
+        return out
+    for key, src in (("electricity", "electricity"), ("gas", "gas"), ("feed_in", "feedIn")):
+        c = raw.get(src)
+        if isinstance(c, dict):
+            out.per_unit[key] = c.get("perUnit")
+            out.market[key] = _f(c.get("averageMarketPrice"))
+            out.all_in[key] = _f(c.get("averageAllInPrice"))
+    return out

@@ -1,0 +1,146 @@
+"""Slow-moving account data: invoices, volumes, contract, month summary, smart feed-in / PV."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Awaitable
+from dataclasses import dataclass, field
+from datetime import timedelta
+from typing import TYPE_CHECKING, Any, TypeVar
+
+from aiohttp import ClientError
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
+from python_frank_energie.exceptions import (
+    AuthException,
+    AuthRequiredException,
+    FrankEnergieException,
+    RateLimitException,
+)
+
+from .api import TodayClient
+from .const import CONF_SITE_REFERENCE, DOMAIN, UPDATE_INTERVAL_ACCOUNT
+from .coordinator import persist_tokens
+from .models import (
+    Account,
+    AveragePrices,
+    FeedInMonth,
+    Invoices,
+    InvoicingVolumes,
+    MonthSummary,
+    PriceResolution,
+    PvSummary,
+    PvSystem,
+    parse_account,
+    parse_average_prices,
+    parse_feed_in_month,
+    parse_invoices,
+    parse_invoicing_volumes,
+    parse_month_summary,
+    parse_price_resolution,
+    parse_pv_summary,
+    parse_pv_systems,
+)
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
+
+_LOGGER = logging.getLogger(__name__)
+T = TypeVar("T")
+
+
+@dataclass
+class AccountData:
+    """Everything the account sensors need."""
+
+    invoices: Invoices = field(default_factory=Invoices)
+    volumes: InvoicingVolumes = field(default_factory=InvoicingVolumes)
+    month: MonthSummary = field(default_factory=MonthSummary)
+    account: Account = field(default_factory=Account)
+    resolution: PriceResolution = field(default_factory=PriceResolution)
+    pv_systems: list[PvSystem] = field(default_factory=list)
+    pv_summary: PvSummary = field(default_factory=PvSummary)
+    feed_in: FeedInMonth = field(default_factory=FeedInMonth)
+    average_prices: AveragePrices = field(default_factory=AveragePrices)
+    raw: dict[str, Any] = field(default_factory=dict)
+
+
+class FrankAccountCoordinator(DataUpdateCoordinator[AccountData]):
+    """Fetch the slow-moving account data. Every call is optional: a country or contract
+    without a feature (no solar, no smart feed-in) simply leaves those sensors unavailable."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, client: TodayClient) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN}_account",
+            update_interval=UPDATE_INTERVAL_ACCOUNT,
+        )
+        self.client = client
+        self.site_reference: str = entry.data[CONF_SITE_REFERENCE]
+
+    async def _optional(self, label: str, call: Awaitable[T]) -> T | None:
+        try:
+            return await call
+        except (AuthException, AuthRequiredException, RateLimitException):
+            raise
+        except (FrankEnergieException, ClientError, TimeoutError) as err:
+            _LOGGER.debug("%s unavailable: %s", label, err)
+            return None
+
+    async def _async_update_data(self) -> AccountData:
+        site = self.site_reference
+        c = self.client
+        today = dt_util.now().date()
+        try:
+            raw_account = await self._optional("account", c.account(site))
+            account = parse_account(raw_account)
+            raw_invoices = await self._optional("invoices", c.invoices(site))
+            raw_volumes = await self._optional("invoicing volumes", c.invoicing_volumes(site))
+            raw_month = await self._optional("month summary", c.month_summary(site))
+            raw_prices = await self._optional(
+                "average prices", c.average_prices(site, today - timedelta(days=1))
+            )
+            raw_resolution = None
+            # The price resolution belongs to the electricity connection (or the first one).
+            conn = next(
+                (x for x in account.connections if x.segment == "ELECTRICITY" and x.connection_id),
+                next((x for x in account.connections if x.connection_id), None),
+            )
+            if conn and conn.connection_id:
+                raw_resolution = await self._optional(
+                    "price resolution", c.price_resolution(conn.connection_id)
+                )
+            raw_pv = await self._optional("pv systems", c.pv_systems(site))
+            systems = parse_pv_systems(raw_pv)
+            raw_summary = raw_feed_in = None
+            if systems and systems[0].id:
+                raw_summary = await self._optional("pv summary", c.pv_summary(systems[0].id))
+                raw_feed_in = await self._optional(
+                    "feed-in sessions",
+                    c.feed_in_sessions(systems[0].id, today.replace(day=1), today),
+                )
+        except (AuthException, AuthRequiredException) as err:
+            raise ConfigEntryAuthFailed("Frank Energie login expired") from err
+        except RateLimitException as err:
+            raise UpdateFailed("Frank Energie rate limit") from err
+        except (FrankEnergieException, ClientError, TimeoutError) as err:
+            raise UpdateFailed(f"Error talking to Frank Energie: {err}") from err
+        finally:
+            persist_tokens(self.hass, self.config_entry, self.client)
+
+        return AccountData(
+            invoices=parse_invoices(raw_invoices),
+            volumes=parse_invoicing_volumes(raw_volumes),
+            month=parse_month_summary(raw_month),
+            account=account,
+            resolution=parse_price_resolution(raw_resolution),
+            pv_systems=systems,
+            pv_summary=parse_pv_summary(raw_summary),
+            feed_in=parse_feed_in_month(raw_feed_in),
+            average_prices=parse_average_prices(raw_prices),
+            raw={"month": raw_month, "resolution": raw_resolution, "pv_summary": raw_summary},
+        )
