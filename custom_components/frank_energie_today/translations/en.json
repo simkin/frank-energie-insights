@@ -1,0 +1,101 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Log in to Frank Energie",
+        "description": "Use your Frank Energie account. The password is only used to log in and is not stored.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "site": {
+        "title": "Choose address",
+        "data": {
+          "site": "Address"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in again",
+        "description": "Enter the password for {email}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong email or password",
+      "cannot_connect": "Cannot reach Frank Energie",
+      "rate_limited": "Frank Energie says: too many requests, try again later",
+      "no_sites": "No address found on this account"
+    },
+    "abort": {
+      "already_configured": "This address is already set up",
+      "reauth_successful": "Logged in again"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "electricity_usage_today": {
+        "name": "Electricity usage today"
+      },
+      "electricity_cost_today": {
+        "name": "Electricity cost today"
+      },
+      "electricity_cost_yesterday": {
+        "name": "Electricity cost yesterday"
+      },
+      "electricity_usage_yesterday": {
+        "name": "Electricity usage yesterday"
+      },
+      "gas_usage_today": {
+        "name": "Gas usage today"
+      },
+      "gas_cost_today": {
+        "name": "Gas cost today"
+      },
+      "gas_cost_yesterday": {
+        "name": "Gas cost yesterday"
+      },
+      "gas_usage_yesterday": {
+        "name": "Gas usage yesterday"
+      },
+      "feed_in_usage_today": {
+        "name": "Feed-in today"
+      },
+      "feed_in_cost_today": {
+        "name": "Feed-in revenue today"
+      },
+      "feed_in_cost_yesterday": {
+        "name": "Feed-in revenue yesterday"
+      },
+      "feed_in_usage_yesterday": {
+        "name": "Feed-in yesterday"
+      },
+      "net_cost_today": {
+        "name": "Net cost today"
+      },
+      "net_cost_yesterday": {
+        "name": "Net cost yesterday"
+      },
+      "last_data_time": {
+        "name": "Latest data from Frank"
+      },
+      "meter_hours_today": {
+        "name": "Meter readings today (hours)"
+      },
+      "meter_completeness_today": {
+        "name": "Meter data completeness today"
+      },
+      "electricity_usage_period": {
+        "name": "Electricity usage this period"
+      },
+      "gas_usage_period": {
+        "name": "Gas usage this period"
+      },
+      "feed_in_usage_period": {
+        "name": "Feed-in this period"
+      }
+    }
+  }
+}
