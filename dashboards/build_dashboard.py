@@ -137,7 +137,7 @@ invoices = [
         tile("meter_reading_exports", "Exports", "mdi:file-export-outline"), tile("logged_in_devices", "Ingelogde apparaten", "mdi:cellphone-lock"),
         tile("service_notice", "Servicemelding", "mdi:bell-alert-outline"),
         head("Instellingen", "mdi:cog-outline"),
-        tile("write_access", "Schrijftoegang", "mdi:pencil-lock-outline", tap_action={"action": "navigate", "navigation_path": "/config/integrations/integration/frank_energie_insights"}))),
+        tile("write_access", "Schrijftoegang", "mdi:pencil-lock-outline", tap_action={"action": "navigate", "navigation_path": "/config/integrations/integration/frank_energie_insights"})),
 ]
 smart = [
     sec(head("Slim terugleveren (zon)", "mdi:solar-panel-large"),

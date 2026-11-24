@@ -1162,16 +1162,6 @@
         "action": "navigate",
         "navigation_path": "/config/integrations/integration/frank_energie_insights"
        }
-      },
-      {
-       "type": "tile",
-       "entity": "button.frank_insights_mark_messages_as_read",
-       "vertical": false,
-       "name": "Berichten gelezen",
-       "icon": "mdi:email-check-outline",
-       "tap_action": {
-        "action": "toggle"
-       }
       }
      ]
     }
