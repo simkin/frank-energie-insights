@@ -63,6 +63,15 @@ def _cost_attrs(key: str) -> Callable[[InsightsData], dict[str, Any]]:
             "provisional_slots": c.provisional_hours,
             "slots_with_usage": c.data_slots,
             "data_until": c.last_data_end.isoformat() if c.last_data_end else None,
+            "hours": [
+                {
+                    "start": i.start.isoformat() if i.start else None,
+                    "usage": i.usage,
+                    "cost": i.cost if i.cost is not None else i.cost_provisional,
+                }
+                for i in c.items
+                if i.start is not None
+            ],
         }
 
     return attrs

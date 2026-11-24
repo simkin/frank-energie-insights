@@ -395,6 +395,12 @@
       },
       "smart_pools": {
         "name": "Smart pool"
+      },
+      "electricity_price_level": {
+        "name": "Electricity price level"
+      },
+      "electricity_market_plus_now": {
+        "name": "Electricity market price+ now"
       }
     },
     "select": {

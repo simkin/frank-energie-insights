@@ -395,6 +395,12 @@
       },
       "smart_pools": {
         "name": "Slim zwembad"
+      },
+      "electricity_price_level": {
+        "name": "Stroomprijs-niveau"
+      },
+      "electricity_market_plus_now": {
+        "name": "Stroom marktprijs+ nu"
       }
     },
     "select": {

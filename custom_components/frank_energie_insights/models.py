@@ -607,7 +607,9 @@ class AveragePrices:
 
     per_unit: dict[str, str | None] = field(default_factory=dict)
     market: dict[str, float | None] = field(default_factory=dict)
+    market_plus: dict[str, float | None] = field(default_factory=dict)
     all_in: dict[str, float | None] = field(default_factory=dict)
+    hourly: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
 
 
 def parse_average_prices(raw: Any) -> AveragePrices:
@@ -620,6 +622,17 @@ def parse_average_prices(raw: Any) -> AveragePrices:
             out.per_unit[key] = c.get("perUnit")
             out.market[key] = _f(c.get("averageMarketPrice"))
             out.all_in[key] = _f(c.get("averageAllInPrice"))
+            out.market_plus[key] = _f(c.get("averageMarketPricePlus"))
+            items = c.get("items")
+            out.hourly[key] = [
+                {
+                    "start": i.get("from"),
+                    "market_plus": _f(i.get("averageMarketPricePlus")),
+                    "all_in": _f(i.get("averageAllInPrice")),
+                }
+                for i in (items if isinstance(items, list) else [])
+                if isinstance(i, dict) and i.get("from")
+            ]
     return out
 
 
@@ -927,3 +940,23 @@ def invoice_filename(invoice: Invoice) -> str:
     period = re.sub(r"[^A-Za-z0-9]+", "-", invoice.description or "").strip("-")
     parts = ["Frank", kind, day] + ([period] if period else [])
     return "-".join(parts) + ".pdf"
+
+
+# ---------------------------------------------------------------------------
+# Price level (cheap / normal / expensive) and hourly series for charts
+# ---------------------------------------------------------------------------
+
+
+def price_levels(points: list[PricePoint]) -> dict[datetime, str]:
+    """Classify each slot as low / normal / high using the terciles of the given slots."""
+    values = sorted(p.all_in for p in points if p.all_in is not None)
+    if len(values) < 3:
+        return {p.start: "normal" for p in points}
+    low = values[len(values) // 3]
+    high = values[(2 * len(values)) // 3]
+    out: dict[datetime, str] = {}
+    for p in points:
+        if p.all_in is None:
+            continue
+        out[p.start] = "low" if p.all_in < low else "high" if p.all_in >= high else "normal"
+    return out

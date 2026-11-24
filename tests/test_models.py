@@ -249,3 +249,17 @@ def test_inbox_messages():
     msgs = parse_inbox_messages([{"id": "1", "title": "Hoi", "status": "UNREAD"}, {"id": "2", "status": "READ"}, {"title": "no id"}, 7])
     assert [m.id for m in msgs] == ["1", "2"] and msgs[0].unread and not msgs[1].unread
     assert parse_inbox_messages(None) == []
+
+
+def test_price_levels_terciles_and_average_hourly():
+    from datetime import UTC, datetime, timedelta
+    from custom_components.frank_energie_insights import models as m
+
+    t0 = datetime(2026, 11, 24, tzinfo=UTC)
+    pts = [m.PricePoint(t0 + timedelta(hours=h), t0 + timedelta(hours=h + 1), None, None, v) for h, v in enumerate([0.1, 0.2, 0.3, 0.4, 0.5, 0.6])]
+    lv = m.price_levels(pts)
+    assert [lv[p.start] for p in pts] == ["low", "low", "normal", "normal", "high", "high"]
+    assert set(m.price_levels(pts[:2]).values()) == {"normal"}
+    avg = m.parse_average_prices({"electricity": {"averageAllInPrice": 0.3, "averageMarketPricePlus": 0.2, "perUnit": "KWH",
+                                                   "items": [{"from": "2026-11-23T00:00:00Z", "averageAllInPrice": 0.31, "averageMarketPricePlus": 0.21}, "x"]}})
+    assert avg.market_plus["electricity"] == 0.2 and avg.hourly["electricity"][0]["all_in"] == 0.31

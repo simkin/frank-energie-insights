@@ -308,7 +308,11 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
                 suggested_display_precision=4,
                 state_class=SensorStateClass.MEASUREMENT,
                 value_fn=lambda x, k=key: x.average_prices.all_in.get(k),
-                attrs_fn=lambda x, k=key: {"average_market_price": x.average_prices.market.get(k)},
+                attrs_fn=lambda x, k=key: {
+                    "average_market_price": x.average_prices.market.get(k),
+                    "average_market_price_plus": x.average_prices.market_plus.get(k),
+                    "hours": x.average_prices.hourly.get(k, []),
+                },
                 available_fn=lambda x, k=key: x.average_prices.all_in.get(k) is not None,
             )
         )

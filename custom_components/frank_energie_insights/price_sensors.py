@@ -11,6 +11,7 @@ from homeassistant.util import dt as dt_util
 
 from .models import (
     PricePoint,
+    price_levels,
     day_slots,
     parse_tariff_components,
     price_after,
@@ -59,6 +60,7 @@ def _next_price(key: str):  # noqa: ANN202
 def _series(key: str):  # noqa: ANN202
     def attrs(data: PriceData) -> dict[str, Any]:
         cur = price_at(data.prices.slots(key), _now())
+        levels = price_levels([p for p in data.prices.slots(key) if p.all_in is not None])
         return {
             "resolution": cur.resolution if cur else None,
             "tomorrow_available": data.tomorrow_available,
@@ -68,6 +70,8 @@ def _series(key: str):  # noqa: ANN202
                     "end": p.end.isoformat(),
                     "all_in": p.all_in,
                     "market": p.market,
+                    "market_plus": p.market_plus,
+                    "level": levels.get(p.start),
                 }
                 for p in data.prices.slots(key)
                 if p.all_in is not None
@@ -75,6 +79,15 @@ def _series(key: str):  # noqa: ANN202
         }
 
     return attrs
+
+
+def _level(key: str):  # noqa: ANN202
+    def value(data: PriceData) -> str | None:
+        slots = [p for p in data.prices.slots(key) if p.all_in is not None]
+        cur = price_at(slots, _now())
+        return price_levels(slots).get(cur.start) if cur else None
+
+    return value
 
 
 def _extreme(key: str, fn, *, tomorrow: bool = False):  # noqa: ANN001, ANN202
@@ -168,6 +181,27 @@ def _build() -> tuple[InsightsSensorDescription, ...]:
                 available_fn=lambda data, kk=k: bool(_today(data, kk)),
             ),
         ]
+    d.append(
+        InsightsSensorDescription(
+            key="electricity_price_level",
+            translation_key="electricity_price_level",
+            value_fn=_level("electricity"),
+            available_fn=lambda data: _level("electricity")(data) is not None,
+            tick=True,
+        )
+    )
+    d.append(
+        InsightsSensorDescription(
+            key="electricity_market_plus_now",
+            translation_key="electricity_market_plus_now",
+            native_unit_of_measurement=UNITS["electricity"],
+            suggested_display_precision=4,
+            state_class=SensorStateClass.MEASUREMENT,
+            value_fn=_now_price("electricity", "market_plus"),
+            available_fn=lambda data: _now_price("electricity", "market_plus")(data) is not None,
+            tick=True,
+        )
+    )
     for name in ("market", "market_tax", "markup", "energy_tax"):
         d.append(
             InsightsSensorDescription(

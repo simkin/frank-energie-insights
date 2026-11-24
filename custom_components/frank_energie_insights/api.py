@@ -183,9 +183,12 @@ query SmartFeedInSessions($deviceId: String!, $startDate: String!, $endDate: Str
 AVERAGE_PRICES_QUERY = """
 query WeightedAveragePrices($date: String!, $siteReference: String!) {
   weightedAveragePrices(date: $date, siteReference: $siteReference) {
-    gas { averageMarketPrice averageAllInPrice perUnit }
-    electricity { averageMarketPrice averageAllInPrice perUnit }
-    feedIn { averageMarketPrice averageAllInPrice perUnit }
+    gas { averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit
+          items { from averageMarketPricePlus averageAllInPrice } }
+    electricity { averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit
+          items { from averageMarketPricePlus averageAllInPrice } }
+    feedIn { averageMarketPrice averageMarketPricePlus averageAllInPrice perUnit
+          items { from averageMarketPricePlus averageAllInPrice } }
   }
 }
 """
