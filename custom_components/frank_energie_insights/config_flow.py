@@ -17,6 +17,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResu
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
     BooleanSelector,
     NumberSelector,
@@ -46,9 +47,13 @@ from .settings import (
     CONF_WRITE_BILLING,
     CONF_WRITE_MESSAGES,
     CONF_WRITE_SMART,
+    COLLAPSED,
     DEFAULTS,
     INTERVAL_LIMITS,
+    SECTIONS,
     clean_intervals,
+    flatten,
+    nest,
     option,
 )
 from .const import CONF_AUTH_TOKEN, CONF_EMAIL, CONF_REFRESH_TOKEN, CONF_SITE_REFERENCE, DOMAIN
@@ -199,38 +204,44 @@ class FrankInsightsConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class FrankInsightsOptionsFlow(OptionsFlow):
-    """Settings: which changes are allowed, archiving and how often to poll."""
+    """Settings: which changes are allowed, invoices and statistics, and how often to poll."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data=clean_intervals(user_input))
-        opts = self.config_entry.options
+            return self.async_create_entry(data=clean_intervals(flatten(user_input)))
+        now = nest(self.config_entry.options)
 
         def interval(key: str) -> NumberSelector:
             low, high = INTERVAL_LIMITS[key]
             return NumberSelector(
-                NumberSelectorConfig(
-                    min=low, max=high, step=5, mode=NumberSelectorMode.BOX, unit_of_measurement="min"
-                )
+                NumberSelectorConfig(min=low, max=high, step=5, mode=NumberSelectorMode.BOX, unit_of_measurement="min")
             )
 
-        def cur(key: str) -> Any:
-            return option(opts, key)
+        def toggle(section_name: str, key: str) -> Any:
+            return vol.Required(key, default=now[section_name][key])
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_WRITE_BILLING, default=cur(CONF_WRITE_BILLING)): BooleanSelector(),
-                vol.Required(CONF_WRITE_SMART, default=cur(CONF_WRITE_SMART)): BooleanSelector(),
-                vol.Required(CONF_WRITE_MESSAGES, default=cur(CONF_WRITE_MESSAGES)): BooleanSelector(),
-                vol.Required(CONF_WRITE_ACCOUNT, default=cur(CONF_WRITE_ACCOUNT)): BooleanSelector(),
-                vol.Required(CONF_AUTO_ARCHIVE, default=cur(CONF_AUTO_ARCHIVE)): BooleanSelector(),
-                vol.Required(CONF_IMPORT_STATS, default=cur(CONF_IMPORT_STATS)): BooleanSelector(),
-                vol.Required(CONF_STATS_DAYS, default=cur(CONF_STATS_DAYS)): NumberSelector(
-                    NumberSelectorConfig(min=1, max=365, step=1, mode=NumberSelectorMode.BOX, unit_of_measurement="days")
+                vol.Required("changes"): section(
+                    vol.Schema({toggle("changes", k): BooleanSelector() for k in SECTIONS["changes"]}),
+                    {"collapsed": COLLAPSED["changes"]},
                 ),
-                vol.Required(CONF_INTERVAL_ACCOUNT, default=cur(CONF_INTERVAL_ACCOUNT)): interval(CONF_INTERVAL_ACCOUNT),
-                vol.Required(CONF_INTERVAL_PRICES, default=cur(CONF_INTERVAL_PRICES)): interval(CONF_INTERVAL_PRICES),
-                vol.Required(CONF_INTERVAL_DEVICES, default=cur(CONF_INTERVAL_DEVICES)): interval(CONF_INTERVAL_DEVICES),
+                vol.Required("invoices"): section(
+                    vol.Schema(
+                        {
+                            toggle("invoices", CONF_AUTO_ARCHIVE): BooleanSelector(),
+                            toggle("invoices", CONF_IMPORT_STATS): BooleanSelector(),
+                            toggle("invoices", CONF_STATS_DAYS): NumberSelector(
+                                NumberSelectorConfig(min=1, max=365, step=1, mode=NumberSelectorMode.BOX)
+                            ),
+                        }
+                    ),
+                    {"collapsed": COLLAPSED["invoices"]},
+                ),
+                vol.Required("refresh"): section(
+                    vol.Schema({toggle("refresh", k): interval(k) for k in SECTIONS["refresh"]}),
+                    {"collapsed": COLLAPSED["refresh"]},
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

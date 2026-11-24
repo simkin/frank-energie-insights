@@ -1,14 +1,14 @@
-/* Frank Energie Insights: invoices card. Lists invoices like the Frank app (featured, upcoming, older by year).
+/* Frank Energie Insights: invoices card. One continuous list of invoices, newest period first (current and upcoming are labelled in place).
    One button per invoice: "Read" when the PDF is already in Home Assistant, "Fetch" when it still has to be
    fetched from Frank (it is then kept in Home Assistant). "All as zip" downloads everything. */
 const TEXT = {
   nl: { title: "Facturen", dlAll: "Alles als zip", read: "Lezen", fetch: "Ophalen", credit: "Kortingsfactuur",
-        upcoming: "Aankomende factuur", invoice: "Factuur", current: "Huidige factuur",
+        upcoming: "Aankomend", invoice: "Factuur", current: "Huidig",
         none: "Er zijn nog geen oudere facturen beschikbaar.", missing: "Geen factuurgegevens (sensor niet gevonden of nog leeg).",
         ready: "staan in Home Assistant", of: "van", failed: "Openen mislukt: ", other: "Overig", locale: "nl-NL",
         readTip: "PDF openen (staat in Home Assistant)", fetchTip: "PDF ophalen bij Frank en openen", zipTip: "Alle facturen als zip downloaden" },
   en: { title: "Invoices", dlAll: "All as zip", read: "Read", fetch: "Fetch", credit: "Credit invoice",
-        upcoming: "Upcoming invoice", invoice: "Invoice", current: "Current invoice",
+        upcoming: "Upcoming", invoice: "Invoice", current: "Current",
         none: "No older invoices available yet.", missing: "No invoice data (sensor not found or still empty).",
         ready: "are in Home Assistant", of: "of", failed: "Could not open: ", other: "Other", locale: "en-GB",
         readTip: "Open the PDF (it is in Home Assistant)", fetchTip: "Fetch the PDF from Frank and open it", zipTip: "Download all invoices as a zip" },
@@ -23,9 +23,9 @@ function periodKey(i) {
   const d = i.date ? new Date(i.date) : null;
   return d && !isNaN(d) ? d.getFullYear() * 12 + d.getMonth() + 1 : 0;
 }
-/* Newest period first; within a period the regular invoice before its credit invoice; then newest date first. */
+/* One list, strictly newest first: by the period an invoice is for, and inside a period the most recently issued first. */
 function byPeriod(x, y) {
-  return (periodKey(y) - periodKey(x)) || ((x.credit ? 1 : 0) - (y.credit ? 1 : 0)) || String(y.date).localeCompare(String(x.date));
+  return (periodKey(y) - periodKey(x)) || String(y.date).localeCompare(String(x.date));
 }
 
 class FrankInvoicesCard extends HTMLElement {
@@ -99,11 +99,14 @@ class FrankInvoicesCard extends HTMLElement {
       <ha-icon icon="${cached ? "mdi:file-pdf-box" : "mdi:cloud-download-outline"}"></ha-icon><span>${cached ? t.read : t.fetch}</span></button>`;
   }
 
-  _row(i) {
+  _row(i, d) {
     const t = this._t();
     const date = i.date ? this._date.format(new Date(i.date)) : "";
-    return `<div class="row">
-      <div class="info"><div class="t">${i.period || t.invoice}</div><div class="s">${date}${i.credit ? `<span class="chip">${t.credit}</span>` : ""}</div></div>
+    const chips = (i.id === d.upcoming ? `<span class="chip upcoming">${t.upcoming}</span>` : "")
+      + (i.id === d.current ? `<span class="chip current">${t.current}</span>` : "")
+      + (i.credit ? `<span class="chip credit">${t.credit}</span>` : "");
+    return `<div class="row ${i.id === d.current ? "is-current" : ""}">
+      <div class="info"><div class="t">${i.period || t.invoice}</div><div class="s">${date}${chips}</div></div>
       <div class="amt ${i.credit ? "neg" : ""}">${this._eur.format(i.total ?? 0)}</div>
       ${this._action(i)}
     </div>`;
@@ -123,29 +126,22 @@ class FrankInvoicesCard extends HTMLElement {
       .act.read{background:var(--secondary-background-color);color:var(--primary-text-color)}
       .act.fetch{background:transparent;color:var(--primary-color);box-shadow:inset 0 0 0 1.5px var(--primary-color)}
       .pill:hover,.act:hover{filter:brightness(.93)}.pill[disabled],.act[disabled]{opacity:.55;cursor:progress}
-      .feat{background:var(--primary-color);color:var(--text-primary-color,#fff);border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px}
-      .feat .big{font-size:1.9rem;font-weight:600;line-height:1.1}.feat .lbl{opacity:.85;font-size:.85rem}.feat .grow{flex:1}
-      .feat .act{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
       .row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--divider-color)}
       .row:last-child{border-bottom:none}.info{flex:1;min-width:0}.t{font-weight:500}.s{font-size:.8rem;color:var(--secondary-text-color)}
       .amt{font-variant-numeric:tabular-nums;font-weight:500;min-width:76px;text-align:right}.neg{color:var(--success-color,#43a047)}
       .chip{margin-left:8px;font-size:.68rem;padding:1px 8px;border-radius:10px;background:var(--secondary-background-color);color:var(--secondary-text-color);vertical-align:middle}
+      .chip.current{background:var(--primary-color);color:var(--text-primary-color,#fff)}.chip.upcoming{background:transparent;box-shadow:inset 0 0 0 1px var(--primary-color);color:var(--primary-color)}
+      .row.is-current{background:color-mix(in srgb,var(--primary-color) 10%,transparent);border-radius:12px;padding-left:10px;padding-right:10px;margin:2px -10px}
       .err{margin-top:10px;color:var(--error-color)}.empty{color:var(--secondary-text-color);padding:8px 0}
     </style>`;
     if (!d) { this.shadowRoot.innerHTML = `${style}<ha-card><div class="empty">${t.missing}</div></ha-card>`; return; }
-    const byId = Object.fromEntries(d.list.map((i) => [i.id, i]));
-    const featured = byId[d.current] || d.list.find((i) => !i.credit) || d.list[0];
-    const upcoming = byId[d.upcoming] && byId[d.upcoming] !== featured ? byId[d.upcoming] : null;
-    const older = d.list.filter((i) => i !== featured && i !== upcoming);
     const years = {};
-    older.forEach((i) => { const k = periodKey(i); const y = k ? String(Math.floor((k - 1) / 12)) : t.other; (years[y] = years[y] || []).push(i); });
+    d.list.forEach((i) => { const k = periodKey(i); const y = k ? String(Math.floor((k - 1) / 12)) : t.other; (years[y] = years[y] || []).push(i); });
     this.shadowRoot.innerHTML = `${style}<ha-card>
       <div class="hd"><div><h2>${this._config.title || t.title}</h2><div class="sub">${d.list.filter((i) => i.cached).length} ${t.of} ${d.list.length} ${t.ready}</div></div>
         <button class="pill" data-id="ALL" data-action="zip" title="${t.zipTip}" ${this._busy.has("ALL") ? "disabled" : ""}><ha-icon icon="mdi:folder-zip-outline"></ha-icon><span>${t.dlAll}</span></button></div>
-      ${featured ? `<div class="feat"><div class="grow"><div class="lbl">${featured.period || t.current}</div><div class="big">${this._eur.format(featured.total ?? 0)}</div><div class="lbl">${featured.date ? this._date.format(new Date(featured.date)) : ""}</div></div>${this._action(featured)}</div>` : ""}
-      ${upcoming ? `<h3>${t.upcoming}</h3>${this._row(upcoming)}` : ""}
-      ${Object.keys(years).sort().reverse().map((y) => `<h3>${y}</h3>${years[y].map((i) => this._row(i)).join("")}`).join("")}
-      ${older.length === 0 && !upcoming ? `<div class="empty">${t.none}</div>` : ""}
+      ${Object.keys(years).sort().reverse().map((y) => `<h3>${y}</h3>${years[y].map((i) => this._row(i, d)).join("")}`).join("")}
+      ${d.list.length === 0 ? `<div class="empty">${t.none}</div>` : ""}
       ${this._error ? `<div class="err">${this._error}</div>` : ""}
     </ha-card>`;
     this.shadowRoot.querySelectorAll("button[data-id]").forEach((el) => el.addEventListener("click", () => this._open(el.dataset.id)));

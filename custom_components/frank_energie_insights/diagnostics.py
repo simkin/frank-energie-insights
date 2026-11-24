@@ -22,6 +22,18 @@ async def async_get_config_entry_diagnostics(
     return async_redact_data(
         {
             "entry": entry.as_dict(),
+            "options": dict(entry.options),
+            "update_interval_minutes": {
+                name: round(coordinator.update_interval.total_seconds() / 60)
+                for name, coordinator in (
+                    ("usage", entry.runtime_data.insights),
+                    ("account", entry.runtime_data.account),
+                    ("prices", entry.runtime_data.prices),
+                    ("devices", entry.runtime_data.devices),
+                )
+                if coordinator.update_interval
+            },
+            "statistics_last_run": str(entry.runtime_data.stats_last_run),
             "day": data.day if data else None,
             "raw": data.raw if data else None,
             "account_raw": account.raw if account else None,

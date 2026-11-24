@@ -15,7 +15,11 @@ for (const lang of ['nl', 'en']) for (const scenario of ['full', 'empty']) {
   c.hass = { language: 'en-GB', states: { 'sensor.x': { last_updated: 'a', state: '9', attributes: { entry_id: 'e', current_id: 'g', upcoming_id: 'f', invoices: scenario === 'full' ? LIST : [] } } } };
   const html = c.shadowRoot.innerHTML;
   const rows = [...html.matchAll(/<div class="row">([\s\S]*?)<\/div>\s*<\/div>/g)].map((m) => m[1]);
-  const sequence = [...html.matchAll(/<div class="t">([^<]+)<\/div><div class="s">[^<]*(<span class="chip">[^<]*<\/span>)?/g)].map((m) => m[1] + (m[2] ? ' [credit]' : ''));
+  const sequence = html.split('<div class="row').slice(1).map((chunk) => {
+    const title = (chunk.match(/<div class="t">([^<]+)<\/div>/) || [])[1];
+    const chips = [...chunk.matchAll(/<span class="chip (\w+)">/g)].map((m) => m[1]);
+    return title + (chips.length ? ' [' + chips.join(',') + ']' : '');
+  });
   const headings = [...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
   const actions = [...html.matchAll(/data-action="(read|fetch)"/g)].map((m) => m[1]);
   const perRow = html.split('<div class="row">').slice(1).map((chunk) => (chunk.split('<h3>')[0].match(/data-action="(read|fetch)"/g) || []).length);

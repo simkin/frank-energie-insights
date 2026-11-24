@@ -106,3 +106,33 @@ def clean_intervals(options: dict[str, Any]) -> dict[str, Any]:
         if key in out:
             out[key] = max(low, min(high, int(out[key])))
     return out
+
+
+# The settings page is shown in sections; the stored options stay flat.
+SECTIONS: dict[str, tuple[str, ...]] = {
+    "changes": (CONF_WRITE_BILLING, CONF_WRITE_SMART, CONF_WRITE_MESSAGES, CONF_WRITE_ACCOUNT),
+    "invoices": (CONF_AUTO_ARCHIVE, CONF_IMPORT_STATS, CONF_STATS_DAYS),
+    "refresh": (CONF_INTERVAL_ACCOUNT, CONF_INTERVAL_PRICES, CONF_INTERVAL_DEVICES),
+}
+COLLAPSED = {"changes": False, "invoices": False, "refresh": True}
+
+
+def flatten(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Turn the sectioned form answer into flat options (a flat answer is accepted as well)."""
+    out: dict[str, Any] = {}
+    for key, value in user_input.items():
+        if key in SECTIONS and isinstance(value, dict):
+            out.update(value)
+        else:
+            out[key] = value
+    return out
+
+
+def nest(options: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    """The current values per section, defaults filled in (to prefill the form)."""
+    return {name: {k: option(options, k) for k in keys} for name, keys in SECTIONS.items()}
+
+
+def import_due(options: dict[str, Any] | None, today: Any, last_run: Any, running: bool, has_yesterday: bool) -> bool:
+    """Whether the daily statistics import should start now."""
+    return bool(option(options, CONF_IMPORT_STATS)) and not running and last_run != today and has_yesterday

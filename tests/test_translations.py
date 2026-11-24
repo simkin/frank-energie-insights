@@ -38,10 +38,53 @@ def test_device_sensors_are_translated():
         assert not missing, (f, missing)
 
 
-def test_options_and_write_access_are_translated():
-    from custom_components.frank_energie_insights.settings import DEFAULTS
+def _files():
+    return ("strings.json", "translations/en.json", "translations/nl.json")
 
-    for f in ("strings.json", "translations/en.json", "translations/nl.json"):
+
+def test_options_page_is_complete_in_every_language():
+    from custom_components.frank_energie_insights.settings import DEFAULTS, SECTIONS
+
+    for f in _files():
         d = json.loads((BASE / f).read_text())
-        assert set(DEFAULTS) <= set(d["options"]["step"]["init"]["data"]), f
+        step = d["options"]["step"]["init"]
+        assert step["title"] and step["description"], f
+        assert set(step["sections"]) == set(SECTIONS), f
+        for name, keys in SECTIONS.items():
+            sec = step["sections"][name]
+            assert sec["name"] and sec["description"], (f, name)
+            assert set(sec["data"]) == set(keys), (f, name, "labels")
+            assert set(sec["data_description"]) == set(keys), (f, name, "help text under every field")
+        all_keys = {k for keys in SECTIONS.values() for k in keys}
+        assert all_keys == set(DEFAULTS), "every option is on the page"
         assert "write_access" in d["entity"]["sensor"], f
+
+
+def test_no_translation_contains_markup_that_home_assistant_would_parse():
+    """<config> once showed up as 'Translation error: UNCLOSED_TAG'. Only the {email} placeholder is allowed."""
+    problems = []
+
+    def walk(o, path):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, path + [k])
+        elif isinstance(o, str):
+            if re.search(r"[<>]", o) or re.search(r"\{(?!email\})[^}]*\}", o) or re.search(r"'\s*[{<]", o):
+                problems.append((".".join(path), o[:60]))
+
+    for f in _files():
+        walk(json.loads((BASE / f).read_text()), [f])
+    assert not problems, problems
+
+
+def test_every_service_field_has_a_name_and_description():
+    import yaml
+
+    spec = yaml.safe_load((BASE / "services.yaml").read_text())
+    for f in _files():
+        services = json.loads((BASE / f).read_text())["services"]
+        for svc, body in spec.items():
+            assert services[svc]["name"] and services[svc]["description"], (f, svc)
+            for field in body.get("fields", {}):
+                text = services[svc].get("fields", {}).get(field, {})
+                assert text.get("name") and text.get("description"), (f, svc, field)

@@ -30,7 +30,7 @@ from python_frank_energie.exceptions import (
 )
 
 from .const import DOMAIN
-from .settings import CONF_IMPORT_STATS, CONF_STATS_DAYS, option
+from .settings import CONF_STATS_DAYS, import_due, option
 from .models import DayUsage, parse_day_usage
 from .stats_model import SERIES, accumulate, days_to_import, merge_days
 
@@ -168,13 +168,12 @@ def schedule_if_due(hass: HomeAssistant, runtime: Any) -> None:
     """Start the daily import in the background once yesterday's numbers are there."""
     entry = runtime.insights.config_entry
     data = runtime.insights.data
-    if (
-        entry is None
-        or not option(entry.options, CONF_IMPORT_STATS)
-        or runtime.stats_lock.locked()
-        or runtime.stats_last_run == dt_util.now().date()
-        or data is None
-        or data.yesterday.electricity is None
+    if entry is None or not import_due(
+        entry.options,
+        dt_util.now().date(),
+        runtime.stats_last_run,
+        runtime.stats_lock.locked(),
+        data is not None and data.yesterday.electricity is not None,
     ):
         return
     entry.async_create_background_task(hass, async_run(hass, runtime), f"{DOMAIN}_statistics")

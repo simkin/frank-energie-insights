@@ -498,63 +498,293 @@
   "services": {
     "call_operation": {
       "name": "Voer een Frank Energie-operatie uit",
-      "description": "Voert een API-operatie van de Frank Energie-app uit. Opvragen kan direct; wijzigen vraagt confirm: true. Variabelen worden gecontroleerd; siteReference wordt automatisch ingevuld."
+      "description": "Voert een API-operatie van de Frank Energie-app uit. Opvragen kan direct; wijzigen vraagt confirm: true. Variabelen worden gecontroleerd; siteReference wordt automatisch ingevuld.",
+      "fields": {
+        "operation": {
+          "name": "Operatie",
+          "description": "De naam van de operatie, bijvoorbeeld MonthSummary."
+        },
+        "variables": {
+          "name": "Variabelen",
+          "description": "De variabelen van de operatie. siteReference wordt automatisch ingevuld."
+        },
+        "confirm": {
+          "name": "Bevestigen",
+          "description": "Vereist voor operaties die iets wijzigen."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "get_invoice_pdf_url": {
       "name": "Factuur-PDF link ophalen",
-      "description": "Geeft een kortdurende downloadlink voor een factuur (id's staan in de attributen van de sensor Aantal facturen)."
+      "description": "Geeft een kortdurende downloadlink voor een factuur (id's staan in de attributen van de sensor Aantal facturen).",
+      "fields": {
+        "invoice_id": {
+          "name": "Factuur-id",
+          "description": "Staat in de attributen van de sensor \"Aantal facturen\"."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "set_price_resolution": {
       "name": "Prijsinterval wijzigen",
-      "description": "Schakelt het contract tussen uurprijzen (PT60M) en kwartierprijzen (PT15M). Dit verandert hoe je wordt gefactureerd."
+      "description": "Schakelt het contract tussen uurprijzen (PT60M) en kwartierprijzen (PT15M). Dit verandert hoe je wordt gefactureerd.",
+      "fields": {
+        "resolution": {
+          "name": "Prijsinterval",
+          "description": "PT60M zijn uurprijzen, PT15M zijn kwartierprijzen."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "mark_messages_read": {
       "name": "Berichten als gelezen markeren",
-      "description": "Markeert inboxberichten als gelezen."
+      "description": "Markeert inboxberichten als gelezen.",
+      "fields": {
+        "ids": {
+          "name": "Bericht-ids",
+          "description": "De ids van de berichten die als gelezen gemarkeerd worden."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "create_meter_export": {
       "name": "Meterstanden-export aanvragen",
-      "description": "Vraagt een export van meterstanden aan."
+      "description": "Vraagt een export van meterstanden aan.",
+      "fields": {
+        "ean": {
+          "name": "EAN",
+          "description": "De EAN van de aansluiting."
+        },
+        "period": {
+          "name": "Periode",
+          "description": "De periode die geëxporteerd wordt, zoals de app erom vraagt."
+        },
+        "format": {
+          "name": "Formaat",
+          "description": "Het exportformaat (optioneel)."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "delete_meter_export": {
       "name": "Meterstanden-export verwijderen",
-      "description": "Verwijdert een aangevraagde export."
+      "description": "Verwijdert een aangevraagde export.",
+      "fields": {
+        "id": {
+          "name": "Export-id",
+          "description": "De id van de export, uit de sensor \"Meterstanden-exports\"."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "get_meter_export_url": {
       "name": "Export-link ophalen",
-      "description": "Geeft een kortdurende downloadlink voor een export."
+      "description": "Geeft een kortdurende downloadlink voor een export.",
+      "fields": {
+        "id": {
+          "name": "Export-id",
+          "description": "De id van de export, uit de sensor \"Meterstanden-exports\"."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "set_power_peak_limit": {
       "name": "Vermogenspiek-limiet instellen",
-      "description": "Stelt de vermogenspiek-limiet (kW) in voor slimme sturing."
+      "description": "Stelt de vermogenspiek-limiet (kW) in voor slimme sturing.",
+      "fields": {
+        "limit": {
+          "name": "Limiet",
+          "description": "De vermogenspiek-limiet in kW."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "save_invoices": {
       "name": "Facturen in de cache zetten",
-      "description": "Zorgt dat factuur-PDF's in de cache <config>/frank_invoices staan (alle, of één op id). Bestaande, ongewijzigde bestanden worden overgeslagen tenzij force aan staat."
+      "description": "Zorgt dat factuur-PDF's in de cache de map frank_invoices in je config-map staan (alle, of één op id). Bestaande, ongewijzigde bestanden worden overgeslagen tenzij force aan staat.",
+      "fields": {
+        "invoice_id": {
+          "name": "Factuur-id",
+          "description": "Staat in de attributen van de sensor \"Aantal facturen\"."
+        },
+        "force": {
+          "name": "Forceren",
+          "description": "Opnieuw ophalen, ook als de PDF al in Home Assistant staat."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "import_statistics": {
       "name": "Statistieken importeren",
-      "description": "Importeert het verbruik en de kosten per uur van Frank als langetermijnstatistieken voor het Energie-dashboard (ontbrekende dagen; de laatste 3 dagen worden altijd opnieuw gecontroleerd). full: negeer eerdere imports en schrijf de periode opnieuw."
+      "description": "Importeert het verbruik en de kosten per uur van Frank als langetermijnstatistieken voor het Energie-dashboard (ontbrekende dagen; de laatste 3 dagen worden altijd opnieuw gecontroleerd). full: negeer eerdere imports en schrijf de periode opnieuw.",
+      "fields": {
+        "days": {
+          "name": "Dagen",
+          "description": "Hoeveel dagen terug geïmporteerd wordt. Leeg: het aantal uit de instellingen."
+        },
+        "full": {
+          "name": "Volledige import",
+          "description": "Negeer eerdere imports en schrijf de hele periode opnieuw."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "update_battery_settings": {
       "name": "Accu-instellingen wijzigen",
-      "description": "Wijzigt de modus, drempelprijs of strategie van de slimme accu; al het andere blijft zoals het is. Opbouw uit de app gelezen, niet op een apparaat geverifieerd. Vereist de schrijfcategorie slimme apparaten en een accu op het account."
+      "description": "Wijzigt de modus, drempelprijs of strategie van de slimme accu; al het andere blijft zoals het is. Opbouw uit de app gelezen, niet op een apparaat geverifieerd. Vereist de schrijfcategorie slimme apparaten en een accu op het account.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat-id",
+          "description": "Alleen nodig als je meerdere apparaten van dit soort hebt."
+        },
+        "battery_mode": {
+          "name": "Accumodus",
+          "description": "Een kiesbare modus van je accu, bijvoorbeeld SELF_CONSUMPTION of TRADING."
+        },
+        "self_consumption_threshold_price": {
+          "name": "Drempelprijs",
+          "description": "De prijs (EUR/kWh) waarboven de accu ontlaadt voor eigen verbruik."
+        },
+        "imbalance_trading_strategy": {
+          "name": "Handelsstrategie",
+          "description": "Alleen gebruikt in de handelsmodi."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "update_hvac_temperatures": {
       "name": "HVAC-temperatuurgrenzen wijzigen",
-      "description": "Stelt de onder- en/of bovengrens in van het slimme verwarmings-/koelapparaat. Opbouw uit de app gelezen, niet op een apparaat geverifieerd. Vereist de schrijfcategorie slimme apparaten. Optioneel: de modus."
+      "description": "Stelt de onder- en/of bovengrens in van het slimme verwarmings-/koelapparaat. Opbouw uit de app gelezen, niet op een apparaat geverifieerd. Vereist de schrijfcategorie slimme apparaten. Optioneel: de modus.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat-id",
+          "description": "Alleen nodig als je meerdere apparaten van dit soort hebt."
+        },
+        "lower": {
+          "name": "Ondergrens",
+          "description": "De laagste temperatuur in graden Celsius."
+        },
+        "upper": {
+          "name": "Bovengrens",
+          "description": "De hoogste temperatuur in graden Celsius."
+        },
+        "mode": {
+          "name": "Modus",
+          "description": "De bedrijfsmodus (optioneel)."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "update_invoicing_volumes": {
       "name": "Facturatievolumes wijzigen",
-      "description": "Vraagt een nieuw verwacht jaarvolume per categorie aan (verandert je termijnbedrag). Eerst gecontroleerd tegen het toegestane bereik. Vereist de schrijfcategorie facturering."
+      "description": "Vraagt een nieuw verwacht jaarvolume per categorie aan (verandert je termijnbedrag). Eerst gecontroleerd tegen het toegestane bereik. Vereist de schrijfcategorie facturering.",
+      "fields": {
+        "electricity": {
+          "name": "Stroomvolume",
+          "description": "Verwacht jaarverbruik stroom in kWh."
+        },
+        "gas": {
+          "name": "Gasvolume",
+          "description": "Verwacht jaarverbruik gas in m³."
+        },
+        "feed_in": {
+          "name": "Terugleververvolume",
+          "description": "Verwachte jaarlijkse teruglevering in kWh."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "update_charge_settings": {
       "name": "Laadinstellingen wijzigen",
-      "description": "Wijzigt slim laden, laden op zon, laadlimieten of de deadline van een laadpaal of auto. Alle 13 velden worden meegestuurd (de API kent geen gedeeltelijke updates), vanaf de huidige waarden. Opbouw bevestigd door de Frank-bibliotheek; niet op een echte laadpaal uitgevoerd. Vereist de schrijfcategorie slimme apparaten."
+      "description": "Wijzigt slim laden, laden op zon, laadlimieten of de deadline van een laadpaal of auto. Alle 13 velden worden meegestuurd (de API kent geen gedeeltelijke updates), vanaf de huidige waarden. Opbouw bevestigd door de Frank-bibliotheek; niet op een echte laadpaal uitgevoerd. Vereist de schrijfcategorie slimme apparaten.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "Laadpaal of auto."
+        },
+        "device_id": {
+          "name": "Apparaat-id",
+          "description": "Alleen nodig als je meerdere apparaten van dit soort hebt."
+        },
+        "smart_charging": {
+          "name": "Slim laden",
+          "description": "Zet slim laden voor dit apparaat aan of uit."
+        },
+        "solar_charging": {
+          "name": "Laden op zon",
+          "description": "Laden op zonne-overschot."
+        },
+        "min_charge_limit": {
+          "name": "Minimale lading",
+          "description": "Procent (0 tot 100)."
+        },
+        "max_charge_limit": {
+          "name": "Maximale lading",
+          "description": "Procent (0 tot 100)."
+        },
+        "deadline": {
+          "name": "Deadline",
+          "description": "Wanneer de auto geladen moet zijn, als ISO-datum en tijd."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     },
     "set_smart_charging": {
       "name": "Slim laden aan of uit",
-      "description": "Zet slim laden voor het account aan of uit. Vereist de schrijfcategorie slimme apparaten."
+      "description": "Zet slim laden voor het account aan of uit. Vereist de schrijfcategorie slimme apparaten.",
+      "fields": {
+        "enabled": {
+          "name": "Aan",
+          "description": "Aan of uit."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Alleen nodig als je meerdere Frank-accounts hebt."
+        }
+      }
     }
   },
   "options": {
@@ -562,17 +792,51 @@
       "init": {
         "title": "Instellingen",
         "description": "Alles wat bij Frank iets wijzigt staat UIT tot je het hier aanzet. Gegevens lezen werkt altijd.",
-        "data": {
-          "write_billing": "Wijzigingen aan contract en facturering toestaan (prijsinterval, facturatievolume, certificaten)",
-          "write_smart": "Bediening van slimme apparaten toestaan (accu, laden, verwarmen, zwembad, zon)",
-          "write_messages": "Berichten, exports en meldingsinstellingen toestaan",
-          "write_account": "Andere apparaten uitloggen toestaan",
-          "auto_archive_invoices": "Nieuwe facturen automatisch in de cache zetten (<config>/frank_invoices)",
-          "interval_account": "Verversing: account, facturen, contract (minuten)",
-          "interval_prices": "Verversing: prijzen (minuten)",
-          "interval_devices": "Verversing: slimme apparaten (minuten)",
-          "import_statistics": "Verbruik en kosten importeren als statistieken voor het Energie-dashboard",
-          "statistics_backfill_days": "Statistieken: aantal dagen bij de eerste import"
+        "sections": {
+          "changes": {
+            "name": "Wijzigingen bij Frank toestaan",
+            "description": "Een wijziging kan alleen als de groep aan staat, en dan alleen na bevestiging (services) of als je zelf op de knop drukt.",
+            "data": {
+              "write_billing": "Contract en facturering",
+              "write_smart": "Slimme apparaten",
+              "write_messages": "Berichten en exports",
+              "write_account": "Account (andere apparaten)"
+            },
+            "data_description": {
+              "write_billing": "Prijsinterval, facturatievolumes, certificaten en wallets. Dit verandert hoe je wordt gefactureerd.",
+              "write_smart": "Instellingen en koppelingen van accu, laden, verwarmen/koelen, zwembad en zon.",
+              "write_messages": "Berichten als gelezen markeren, meterstanden-exports en meldingsinstellingen.",
+              "write_account": "De andere apparaten uitloggen die bij je account zijn ingelogd."
+            }
+          },
+          "invoices": {
+            "name": "Facturen en Energie-dashboard",
+            "description": "Wat de integratie voor je bewaart in Home Assistant.",
+            "data": {
+              "auto_archive_invoices": "Nieuwe facturen automatisch opslaan",
+              "import_statistics": "Verbruik en kosten importeren voor het Energie-dashboard",
+              "statistics_backfill_days": "Dagen bij de eerste import"
+            },
+            "data_description": {
+              "auto_archive_invoices": "Nieuwe facturen worden opgehaald en bewaard in de map frank_invoices in je config-map, zodat de kaart ze kan openen zonder Frank te vragen.",
+              "import_statistics": "Verbruik en kosten per uur als langetermijnstatistieken, één keer per dag toegevoegd.",
+              "statistics_backfill_days": "Hoe ver terug de eerste import gaat (1 tot 365 dagen). Latere imports gaan daar vanaf verder."
+            }
+          },
+          "refresh": {
+            "name": "Verversing",
+            "description": "Hoe vaak gegevens bij Frank worden opgehaald. De standaardwaarden zijn voor de meeste mensen goed.",
+            "data": {
+              "interval_account": "Account en facturen (minuten)",
+              "interval_prices": "Prijzen (minuten)",
+              "interval_devices": "Slimme apparaten (minuten)"
+            },
+            "data_description": {
+              "interval_account": "Facturen, contract en accountgegevens (15 tot 720).",
+              "interval_prices": "Prijzen van vandaag en morgen (15 tot 240).",
+              "interval_devices": "Laadniveau, laadstatus enzovoort (5 tot 120)."
+            }
+          }
         }
       }
     }

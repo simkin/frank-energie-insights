@@ -498,63 +498,293 @@
   "services": {
     "call_operation": {
       "name": "Run any Frank Energie operation",
-      "description": "Runs one of the API operations of the Frank Energie app. Queries run directly; changes need confirm: true. Variables are checked against the operation; siteReference is filled in automatically."
+      "description": "Runs one of the API operations of the Frank Energie app. Queries run directly; changes need confirm: true. Variables are checked against the operation; siteReference is filled in automatically.",
+      "fields": {
+        "operation": {
+          "name": "Operation",
+          "description": "The name of the operation, for example MonthSummary."
+        },
+        "variables": {
+          "name": "Variables",
+          "description": "The variables of the operation. siteReference is filled in automatically."
+        },
+        "confirm": {
+          "name": "Confirm",
+          "description": "Required for operations that change something."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "get_invoice_pdf_url": {
       "name": "Get invoice PDF link",
-      "description": "Returns a short-lived download link for an invoice (ids are in the invoice count sensor attributes)."
+      "description": "Returns a short-lived download link for an invoice (ids are in the invoice count sensor attributes).",
+      "fields": {
+        "invoice_id": {
+          "name": "Invoice id",
+          "description": "Listed in the attributes of the \"Number of invoices\" sensor."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "set_price_resolution": {
       "name": "Change price interval",
-      "description": "Switches the contract between hourly (PT60M) and quarter-hourly (PT15M) prices. This changes how you are billed."
+      "description": "Switches the contract between hourly (PT60M) and quarter-hourly (PT15M) prices. This changes how you are billed.",
+      "fields": {
+        "resolution": {
+          "name": "Price interval",
+          "description": "PT60M is hourly prices, PT15M is quarter-hourly prices."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "mark_messages_read": {
       "name": "Mark messages as read",
-      "description": "Marks inbox messages as read."
+      "description": "Marks inbox messages as read.",
+      "fields": {
+        "ids": {
+          "name": "Message ids",
+          "description": "The ids of the messages to mark as read."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "create_meter_export": {
       "name": "Request meter reading export",
-      "description": "Requests an export of meter readings."
+      "description": "Requests an export of meter readings.",
+      "fields": {
+        "ean": {
+          "name": "EAN",
+          "description": "The EAN of the connection."
+        },
+        "period": {
+          "name": "Period",
+          "description": "The period to export, as the app asks for it."
+        },
+        "format": {
+          "name": "Format",
+          "description": "The export format (optional)."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "delete_meter_export": {
       "name": "Delete meter reading export",
-      "description": "Deletes a requested export."
+      "description": "Deletes a requested export.",
+      "fields": {
+        "id": {
+          "name": "Export id",
+          "description": "The id of the export, from the \"Meter reading exports\" sensor."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "get_meter_export_url": {
       "name": "Get meter export link",
-      "description": "Returns a short-lived download link for an export."
+      "description": "Returns a short-lived download link for an export.",
+      "fields": {
+        "id": {
+          "name": "Export id",
+          "description": "The id of the export, from the \"Meter reading exports\" sensor."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "set_power_peak_limit": {
       "name": "Set power peak limit",
-      "description": "Sets the power peak limit (kW) used by smart steering."
+      "description": "Sets the power peak limit (kW) used by smart steering.",
+      "fields": {
+        "limit": {
+          "name": "Limit",
+          "description": "The power peak limit in kW."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "save_invoices": {
       "name": "Cache invoices as PDF",
-      "description": "Makes sure invoice PDFs are in the cache <config>/frank_invoices (all, or one by id). Cached, unchanged files are skipped unless force is on."
+      "description": "Makes sure invoice PDFs are in the cache the folder frank_invoices in your config folder (all, or one by id). Cached, unchanged files are skipped unless force is on.",
+      "fields": {
+        "invoice_id": {
+          "name": "Invoice id",
+          "description": "Listed in the attributes of the \"Number of invoices\" sensor."
+        },
+        "force": {
+          "name": "Force",
+          "description": "Fetch again even when the PDF is already in Home Assistant."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "import_statistics": {
       "name": "Import statistics",
-      "description": "Imports the hourly usage and costs of Frank as long-term statistics for the Energy dashboard (missing days; the last 3 days are always re-checked). full: ignore what was imported before and rewrite the period."
+      "description": "Imports the hourly usage and costs of Frank as long-term statistics for the Energy dashboard (missing days; the last 3 days are always re-checked). full: ignore what was imported before and rewrite the period.",
+      "fields": {
+        "days": {
+          "name": "Days",
+          "description": "How many days back to import. Empty: the number from the settings."
+        },
+        "full": {
+          "name": "Full import",
+          "description": "Ignore what was imported before and rewrite the whole period."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "update_battery_settings": {
       "name": "Change battery settings",
-      "description": "Changes the mode, threshold price or strategy of the smart battery; everything else stays as it is. Request shape read from the app, not verified on a device. Needs the smart write category and a battery on the account."
+      "description": "Changes the mode, threshold price or strategy of the smart battery; everything else stays as it is. Request shape read from the app, not verified on a device. Needs the smart write category and a battery on the account.",
+      "fields": {
+        "device_id": {
+          "name": "Device id",
+          "description": "Only needed when you have several devices of this kind."
+        },
+        "battery_mode": {
+          "name": "Battery mode",
+          "description": "A selectable mode of your battery, for example SELF_CONSUMPTION or TRADING."
+        },
+        "self_consumption_threshold_price": {
+          "name": "Threshold price",
+          "description": "The price (EUR/kWh) above which the battery discharges for self-consumption."
+        },
+        "imbalance_trading_strategy": {
+          "name": "Trading strategy",
+          "description": "Only used in the trading modes."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "update_hvac_temperatures": {
       "name": "Change HVAC temperature bounds",
-      "description": "Sets the lower and/or upper temperature bound of the smart heating/cooling device. Request shape read from the app, not verified on a device. Needs the smart write category. Optional: the mode."
+      "description": "Sets the lower and/or upper temperature bound of the smart heating/cooling device. Request shape read from the app, not verified on a device. Needs the smart write category. Optional: the mode.",
+      "fields": {
+        "device_id": {
+          "name": "Device id",
+          "description": "Only needed when you have several devices of this kind."
+        },
+        "lower": {
+          "name": "Lower bound",
+          "description": "The lowest temperature in degrees Celsius."
+        },
+        "upper": {
+          "name": "Upper bound",
+          "description": "The highest temperature in degrees Celsius."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "The operating mode (optional)."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "update_invoicing_volumes": {
       "name": "Change invoicing volumes",
-      "description": "Requests a new expected yearly volume per category (changes your advance payment). Checked against the allowed range first. Needs the billing write category."
+      "description": "Requests a new expected yearly volume per category (changes your advance payment). Checked against the allowed range first. Needs the billing write category.",
+      "fields": {
+        "electricity": {
+          "name": "Electricity volume",
+          "description": "Expected yearly electricity usage in kWh."
+        },
+        "gas": {
+          "name": "Gas volume",
+          "description": "Expected yearly gas usage in m³."
+        },
+        "feed_in": {
+          "name": "Feed-in volume",
+          "description": "Expected yearly feed-in in kWh."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "update_charge_settings": {
       "name": "Change charge settings",
-      "description": "Changes smart charging, solar charging, charge limits or the deadline of a charger or vehicle. All 13 fields are sent (the API takes no partial updates), starting from the current values. Shape confirmed by the Frank library; not run on a real charger. Needs the smart write category."
+      "description": "Changes smart charging, solar charging, charge limits or the deadline of a charger or vehicle. All 13 fields are sent (the API takes no partial updates), starting from the current values. Shape confirmed by the Frank library; not run on a real charger. Needs the smart write category.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "Charger or vehicle."
+        },
+        "device_id": {
+          "name": "Device id",
+          "description": "Only needed when you have several devices of this kind."
+        },
+        "smart_charging": {
+          "name": "Smart charging",
+          "description": "Switch smart charging for this device on or off."
+        },
+        "solar_charging": {
+          "name": "Solar charging",
+          "description": "Charge on solar surplus."
+        },
+        "min_charge_limit": {
+          "name": "Minimum charge",
+          "description": "Percent (0 to 100)."
+        },
+        "max_charge_limit": {
+          "name": "Maximum charge",
+          "description": "Percent (0 to 100)."
+        },
+        "deadline": {
+          "name": "Deadline",
+          "description": "When the vehicle must be charged, as an ISO date-time."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     },
     "set_smart_charging": {
       "name": "Turn smart charging on or off",
-      "description": "Enables or disables smart charging for the account. Needs the smart write category."
+      "description": "Enables or disables smart charging for the account. Needs the smart write category.",
+      "fields": {
+        "enabled": {
+          "name": "Enabled",
+          "description": "On or off."
+        },
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Only needed when you have several Frank accounts."
+        }
+      }
     }
   },
   "options": {
@@ -562,17 +792,51 @@
       "init": {
         "title": "Settings",
         "description": "Everything that changes something at Frank is OFF until you switch it on here. Reading data always works.",
-        "data": {
-          "write_billing": "Allow changes to contract and billing (price interval, invoicing volume, certificates)",
-          "write_smart": "Allow control of smart devices (battery, charging, heating, pool, solar)",
-          "write_messages": "Allow messages, exports and notification settings",
-          "write_account": "Allow logging out other devices",
-          "auto_archive_invoices": "Cache new invoices automatically in <config>/frank_invoices",
-          "interval_account": "Update interval: account, invoices, contract (minutes)",
-          "interval_prices": "Update interval: prices (minutes)",
-          "interval_devices": "Update interval: smart devices (minutes)",
-          "import_statistics": "Import usage and costs as statistics for the Energy dashboard",
-          "statistics_backfill_days": "Statistics: days to import the first time"
+        "sections": {
+          "changes": {
+            "name": "Allow changes at Frank",
+            "description": "A change is only possible when its group is switched on, and then only when you confirm it (services) or press the control yourself.",
+            "data": {
+              "write_billing": "Contract and billing",
+              "write_smart": "Smart devices",
+              "write_messages": "Messages and exports",
+              "write_account": "Account (other devices)"
+            },
+            "data_description": {
+              "write_billing": "Price interval, invoicing volumes, certificates and wallets. This changes how you are billed.",
+              "write_smart": "Battery, charging, heating/cooling, pool and solar settings and connections.",
+              "write_messages": "Mark messages as read, meter reading exports and notification settings.",
+              "write_account": "Log out the other devices that are logged in to your account."
+            }
+          },
+          "invoices": {
+            "name": "Invoices and Energy dashboard",
+            "description": "What the integration keeps for you in Home Assistant.",
+            "data": {
+              "auto_archive_invoices": "Save new invoices automatically",
+              "import_statistics": "Import usage and costs for the Energy dashboard",
+              "statistics_backfill_days": "Days to import the first time"
+            },
+            "data_description": {
+              "auto_archive_invoices": "New invoices are fetched and kept in the folder frank_invoices in your config folder, so the card can open them without asking Frank.",
+              "import_statistics": "Hourly usage and costs as long-term statistics, added once a day.",
+              "statistics_backfill_days": "How far back the first import goes (1 to 365 days). Later imports continue from there."
+            }
+          },
+          "refresh": {
+            "name": "Update frequency",
+            "description": "How often data is fetched from Frank. The defaults are fine for most people.",
+            "data": {
+              "interval_account": "Account and invoices (minutes)",
+              "interval_prices": "Prices (minutes)",
+              "interval_devices": "Smart devices (minutes)"
+            },
+            "data_description": {
+              "interval_account": "Invoices, contract and account data (15 to 720).",
+              "interval_prices": "Today and tomorrow prices (15 to 240).",
+              "interval_devices": "State of charge, charging state and so on (5 to 120)."
+            }
+          }
         }
       }
     }
