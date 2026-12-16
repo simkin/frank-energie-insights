@@ -96,11 +96,17 @@ dashboard: [apexcharts-card](https://github.com/RomRider/apexcharts-card) (HACS 
 
 ### 1. Get the code
 
-This repository is private, so HACS cannot install it. Use git on any machine that can reach the HA config folder
-(Samba share, SSH add-on, or the HA host itself):
+**With HACS (recommended)**
+
+1. HACS → ⋮ → *Custom repositories*.
+2. Repository `https://github.com/simkin/frank-energie-insights`, type *Integration* → *Add*.
+3. Search for *Frank Energie Insights* in HACS → *Download*.
+
+HACS then also offers updates.
+
+**Manually**
 
 ```sh
-gh auth login                                   # once, or use a GitHub token with git
 git clone https://github.com/simkin/frank-energie-insights.git
 cp -r frank-energie-insights/custom_components/frank_energie_insights <config>/custom_components/
 ```
@@ -136,6 +142,8 @@ Copy `blueprints/automation/frank_energie_insights/` to `<config>/blueprints/aut
 under *Settings → Automations → Blueprints* (cheapest window, price threshold).
 
 ### Update
+
+HACS: *Update* on the integration. Manually:
 
 ```sh
 cd frank-energie-insights && git pull
