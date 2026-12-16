@@ -6,7 +6,7 @@ Home Assistant integration that brings what the Frank Energie app does into Home
 prices per hour with their components, invoices and contract details, smart feed-in (solar), smart devices
 (battery, heating/cooling, pool, EV charging)** and every other operation of the app as a **service**.
 
-> **Status: 0.7.0.** Everything that works for a Dutch account with solar panels is verified live (83 entities).
+> **Status: 0.7.2.** Everything that works for a Dutch account with solar panels is verified live (83 entities).
 > Smart battery, HVAC, pool and EV charging are built from the operation descriptions and tested with synthetic
 > data only, because the test account does not have those devices. Writes were verified once with a harmless call (`InboxMarkMessagesAsRead` with an empty list: success); all other changing
 > operations were **not executed** against a real account. The safeguards (write categories, `confirm: true`, blocked
@@ -89,11 +89,66 @@ takes `language: nl|en` (default: the HA language).
 `docs/operations-coverage.md` (all 177 operations of the app: where used, verified, ported), `docs/write-operations.md`,
 `docs/app-parity.md` (per screen), `docs/feature-map.md`, `docs/operation-status.md`.
 
-## Install (local)
+## Install
 
-1. Copy `custom_components/frank_energie_insights` to `<config>/custom_components/`.
-2. Restart Home Assistant.
-3. *Settings → Devices & services → Add integration → Frank Energie Insights*, and log in.
+**Requirements:** Home Assistant 2026.9 or newer, a Frank Energie account (e-mail and password of the app). For the
+dashboard: [apexcharts-card](https://github.com/RomRider/apexcharts-card) (HACS → Frontend).
+
+### 1. Get the code
+
+This repository is private, so HACS cannot install it. Use git on any machine that can reach the HA config folder
+(Samba share, SSH add-on, or the HA host itself):
+
+```sh
+gh auth login                                   # once, or use a GitHub token with git
+git clone https://github.com/simkin/frank-energie-insights.git
+cp -r frank-energie-insights/custom_components/frank_energie_insights <config>/custom_components/
+```
+
+`<config>` is the HA configuration folder (`/config` in the SSH add-on, `\\<ha-ip>\config` over Samba).
+Use `cp`, not `rsync`, on a Samba mount.
+
+### 2. Add the integration
+
+1. Restart Home Assistant (*Settings → System → ⏻ → Restart*). New Python code is only loaded on restart.
+2. *Settings → Devices & services → Add integration → Frank Energie Insights*.
+3. Log in with your Frank e-mail and password and pick the address (only asked when the account has more than one).
+4. The sensors appear as `sensor.frank_insights_*` within a minute; invoices and contract data follow on the first
+   account refresh.
+5. Optional: open *Configure* on the integration to allow changes at Frank, auto-save invoices or change the
+   Energy-dashboard import (see [Settings](#settings-configure-button)). Everything that changes something at Frank is off by default.
+
+### 3. Dashboard (optional)
+
+1. Add the resource *Settings → Dashboards → ⋮ → Resources → Add*:
+   URL `/local/frank_energie_insights/frank-invoices-card.js?v=0.7.2`, type *JavaScript module*.
+2. *Settings → Dashboards → Add dashboard → New dashboard from scratch*, open it, *⋮ → Edit → ⋮ → Raw configuration
+   editor*, and paste the contents of `dashboards/frank-energie.json` (Dutch) or `dashboards/frank-energie.en.json` (English).
+
+### 4. Energy dashboard (optional)
+
+With *Import usage and costs* on (default), the statistics `frank_energie_insights:*` appear under
+*Settings → Dashboards → Energy* as consumption sources and cost statistics. The first import covers 60 days.
+
+### 5. Blueprints (optional)
+
+Copy `blueprints/automation/frank_energie_insights/` to `<config>/blueprints/automation/` and restart; they then show up
+under *Settings → Automations → Blueprints* (cheapest window, price threshold).
+
+### Update
+
+```sh
+cd frank-energie-insights && git pull
+cp -r custom_components/frank_energie_insights <config>/custom_components/
+```
+
+Restart Home Assistant, and raise the `?v=` number of the card resource so phones fetch the new card.
+
+### Uninstall
+
+Remove the integration under *Devices & services*, delete
+`<config>/custom_components/frank_energie_insights`, the card resource and, if you want, `<config>/frank_invoices`. Imported statistics stay in the recorder; remove them under
+*Developer tools → Statistics* if needed.
 
 The **password is never stored**. Only the tokens are, and they are renewed automatically; if renewal fails,
 Home Assistant asks for the password again. No personal data (e-mail, address, bank account) is requested
